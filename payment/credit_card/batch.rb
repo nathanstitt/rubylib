@@ -35,11 +35,11 @@ class Batch
 	where
 	    time_queued > to_date('#{first.strftime('%d%m%Y')}', 'DDMMYYYY') 
 	and
-	    time_queued <= to_date('#{last.strftime('%d%m%Y')}', 'DDMMYYYY')
+	    time_queued < to_date('#{last.strftime('%d%m%Y')}', 'DDMMYYYY')
 	and
 	    complete='t'
 	EOS
-
+$stderr.puts sql
 	res = DB.instance.exec( sql )
 	res.each do| row |
 	    yield Batch.new( Util.DB2Hash( res, row ) )
