@@ -41,7 +41,7 @@ class Sale
     def tax
 	tot = 0.0
 	for s in skus
-	    tot += s.tax
+	    tot = sprintf('%.2f', tot).to_f + s.formated_tax.to_f
 	end
 	tot
     end
@@ -49,9 +49,9 @@ class Sale
     def formated_tax
 	sprintf( "%0.2f",tax )
     end
-    
+
     def total
-	tax+subtotal
+	 formated_tax.to_f + formated_subtotal.to_f
     end
 
     def formated_total

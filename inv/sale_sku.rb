@@ -153,7 +153,6 @@ class SaleSKU
 	sprintf( '%0.2f', undiscounted_total )
     end
 
-
     def formated_discount
 	sprintf( '%i%%', discount )
     end
