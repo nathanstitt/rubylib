@@ -251,7 +251,7 @@ class Item < ItemBase
 	    tuple = res[0]
 	    return WebFile.new( Util.DB2Hash( res, tuple ) )
 	else
-	    return nil
+	    return NAS::WWW::IMG_BLANK_THUMB
 	end
     end
 

@@ -1,4 +1,5 @@
-
+require 'net/smtp'
+require 'nas/local_config'
 
 module NAS
 
@@ -74,6 +75,12 @@ module Util
 	s
     end
 
+
+    def Util.sendmail( to, subj, msg, from=NAS::LocalConfig::ADMIN_EMAIL )
+	smtp = Net::SMTP.start( NAS::LocalConfig::SMTP_SERVER,25 ) do | smtp |
+	    smtp.send_message("Subject: #{subj}\r\n\r\n" + msg, from, to)
+	end
+    end
 	
     def Util.englishify(collection)
 	size=collection.size-1
