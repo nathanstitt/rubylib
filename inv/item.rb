@@ -290,7 +290,7 @@ class Item < ItemBase
 	    pskus=skus_with_values( values )
 	end
 	pskus.each do | sku |
-	    price = user.price_for_sku( sku )
+	    price = sku.price( user )
 	    low = price if low > price || low.zero?
 	    high = price if high < price
 	end
