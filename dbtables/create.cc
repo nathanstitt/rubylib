@@ -186,7 +186,7 @@ make_date( char *value ){
 	stringstream s;
 	bool time=true;
 	for ( unsigned int x = 0; x < strlen(value); ++x ){
-		if ( value[x] < 48 || value[x] > 57 ){
+		if ( ( value[x] < 48 || value[x] > 57 ) && value[x] != 46 ) {
 			s << "   d=ParseDate::parsedate( '" << value << "',true )\n"
 			  << "   Time.local( d[0],d[1], d[2], d[3], d[4], d[5] )";
 			time=false;

@@ -117,12 +117,7 @@ class WebOrder <  DBTables::WebOrder
     end
 
     def WebOrder.pending_with_dupkilla( killa )
-	orders = WebOrder.matching( 'dupskilla'=> killa,'category_id'=>WebOrderCategory::NEW_ORDER_CATEGORY_ID )
-	if orders.empty?
-	    return nil
-	else
-	    return orders.first
-	end
+	return  WebOrder.find_one_matching( 'dupskilla'=> killa,'category_id'=>WebOrderCategory::NEW_ORDER_CATEGORY_ID )
     end
 
     def WebOrder.place( user, ip, payment, cred_card, cart, dupskilla, name, email, phone, bill_address, comments, ship_address=nil )
@@ -160,7 +155,7 @@ class WebOrder <  DBTables::WebOrder
 	}
 
 	if cred_card
-	    `#{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{order.db_pk} #{cred_card.db_pk}`
+	    `#{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{order.db_pk} #{cred_card.db_pk} #{user.db_pk}`
 	end
 
 	return order

@@ -252,10 +252,10 @@ DBTable_matching_sql( VALUE klass, VALUE where ){
 	return exec_query( klass, table, sql.str() );
 }
 
-VALUE
-DBTable_matching( VALUE klass, VALUE val ){
+
+std::string
+construct_hash_query( VALUE klass, VALUE val,Table *table ){
  	stringstream sql;
-	Table *table = get_table( klass );
 	Comma comma;
 	VALUE (*m1)(long unsigned int);
 	VALUE (*m2)(...);
@@ -273,7 +273,26 @@ DBTable_matching( VALUE klass, VALUE val ){
 			if ( first ) first = false;
 		}
 	}
-	return exec_query( klass, table, sql.str() );
+	return sql.str();
+}
+
+VALUE
+DBTable_find_one_matching( VALUE klass, VALUE val ){
+	Table *table = get_table( klass );
+	std::string sql = construct_hash_query( klass, val,table );
+	sql += " limit 1";
+	VALUE array =exec_query( klass, table, sql );
+	if ( RARRAY( array )->len )
+		return  rb_ary_entry( array, 0 );
+	else
+		return Qnil;
+
+}
+
+VALUE
+DBTable_matching( VALUE klass, VALUE val ){
+	Table *table = get_table( klass );
+	return exec_query( klass, table, construct_hash_query( klass, val,table ) );
 }
 
 VALUE
@@ -515,6 +534,7 @@ DBTable_create( const std::string &name ){
 	rb_define_singleton_method(obj, "table", RB_METHOD(DBTable_singleton_table),0);
 	rb_define_singleton_method(obj, "pk_name", RB_METHOD(DBTable_singleton_pk_name),0);
 	rb_define_singleton_method(obj, "matching", RB_METHOD(DBTable_matching),1);
+	rb_define_singleton_method(obj, "find_one_matching", RB_METHOD(DBTable_find_one_matching),1);
 	rb_define_singleton_method(obj, "all", RB_METHOD(DBTable_all),-1);
 	rb_define_singleton_method(obj, "each", RB_METHOD(DBTable_all),-1);
 	rb_define_singleton_method(obj, "matching_sql", RB_METHOD(DBTable_matching_sql),1);

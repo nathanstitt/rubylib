@@ -81,7 +81,7 @@ class Authorization
 	end
     end
 
-    def Authorization.CreateFromWeb( results, order,card )
+    def Authorization.CreateFromWeb( results, order,card, user )
 
 	if results.has_key? 'error' && ! results['error'].empty?
 	    desc=results['error']
@@ -92,7 +92,9 @@ class Authorization
 	if results['approved']=='APPROVED'
 	    proc_appr='t'
 	    avs=results['avs'][0..1]
-	    appr='t' if avs == "YY" || avs == "YN"
+	    if avs == "YY" || avs == "YN" || user.reseler?
+		appr='t'
+	    end
 	else
 	    proc_appr='f'
 	end

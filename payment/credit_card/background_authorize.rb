@@ -54,7 +54,7 @@ class BackgroundAuthorization < DBTables::BackgroundAuthorizations
 	DB.instance.exec( "delete from background_authorizations where id = #{db_pk}" )
     end
 
-    def BackgroundAuthorization.start( order,card )
+    def BackgroundAuthorization.start( order,card,user )
 	pid = fork
 	if pid
 	    sleep 0.4 # wait for child to record it's info
@@ -77,7 +77,7 @@ class BackgroundAuthorization < DBTables::BackgroundAuthorizations
 					       'web_order_id'=>order.db_pk,
 					   ] )
 	    results=YourPay.AuthorizeFromInternet( order, card )
-	    auth = NAS::Payment::CreditCard::Authorization.CreateFromWeb( results, order, card )
+	    auth = NAS::Payment::CreditCard::Authorization.CreateFromWeb( results, order, card, user )
 	    me.authorization_id = auth.db_pk
 	    DB.instance.exec( "insert into web_order_authorizations( web_order_id, authorization_id ) values ( #{order.db_pk}, #{auth.db_pk} )" )
 	end
