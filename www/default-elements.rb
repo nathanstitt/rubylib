@@ -20,11 +20,17 @@ module WWW
     IMG_STAR_LG          = WebFile.new( 7 )
     IMG_STAR_SM          = WebFile.new( 8 )
 
-    IMG_UP_FNCY_ARROW    = IMG_UP_ARROW #WebFile.new( 9 )
-    IMG_DOWN_FNCY_ARROW  = IMG_DOWN_ARROW #WebFile.new( 10 )
+    IMG_FNCY_UP      = WebFile.new( 9 )
+    IMG_FNCY_RIGHT   = WebFile.new( 10 )
+    IMG_FNCY_DOWN    = WebFile.new( 11 )
+    IMG_FNCY_LEFT    = WebFile.new( 12 )
+    IMG_PROCESS      = WebFile.new( 13 )
 
     HTML_HEADER = WWW::Template.new( 'default-header.html' )
     HTML_FOOTER = WWW::Template.new( 'default-footer.html' )
+
+    MINI_HEADER = WWW::Template.new( 'mini-header.html' )
+    MINI_FOOTER = WWW::Template.new( 'mini-footer.html' )
 
 end # module WWW
 

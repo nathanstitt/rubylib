@@ -48,6 +48,7 @@ class WebOrder <  DBTables::WebOrder
     def WebOrder.place( user, cart, name, email, phone, bill_address, discount, ship_address=nil )
 	data=Hash[
 	    'user_id'=>user.db_pk,
+	    'category_id'=>WebOrderCategory::NEW_ORDER_CATEGORY_ID,
 	    'bill_addr_id'=>bill_address.pk,
 	    'received_on'=>Time.now,
 	    'tax_charged'=>cart.tax(user),
@@ -75,7 +76,7 @@ class WebOrder <  DBTables::WebOrder
     end
 
     def WebOrder.new_orders
-	NAS::INV::WebOrder.matching_sql('category is null')
+	NAS::INV::WebOrder.matching_sql('category_id is null')
     end
 
     def WebOrder.in_category( category )
@@ -95,6 +96,10 @@ class WebOrder <  DBTables::WebOrder
 	subtotal=Money.new
 	@skus.each{ | s | subtotal+=s.total_price }
 	subtotal
+    end
+
+    def total
+	subtotal + tax_charged 
     end
 
     def each_sku
