@@ -63,7 +63,7 @@ class SalesSummary
 	total = 0.0
 	for sale in @sales
 	    for payment in sale.payments
-		total += payment.amtreceived if payment.payment_method.is_a? type
+		total += payment.total if payment.payment_method.is_a? type
 	    end
 	end
 	total

@@ -114,7 +114,7 @@ class SaleSKU
     end
 
     def price
-	( @price * ( ( 100 - @discount ).to_f / 100 ) )
+	sprintf('%.2f', ( @price * ( ( 100 - @discount ).to_f / 100 ) ) ).to_f
     end
 
     def formated_price

@@ -89,6 +89,7 @@ class Check
 end
 
 
+
 class BillingAcct
     attr_reader :db_pk, :name, :needs, :open_drawer
 
@@ -117,6 +118,34 @@ class BillingAcct
     end
 
 end
+
+
+
+class GiftCertificate
+    attr_reader :db_pk, :name, :needs, :open_drawer
+
+    def initialize
+	@db_pk = 5
+	@open_drawer = false
+	@name = 'Gift Certificate'
+	@needs = Array[ 'Certificate Code' ]
+    end
+
+    def get_customer( elements )
+	LocalConfig::Accounts.gift_certificate
+    end
+
+    def transaction_id(elements)
+	elements.first
+    end
+
+    def validate( elements )
+	    ''
+    end
+
+end
+
+
 
 
 end

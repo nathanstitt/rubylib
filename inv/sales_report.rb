@@ -16,7 +16,7 @@ class SalesReport
 			     sku.code,
 			     WWW::CGI.unescape( sku.descrip ),
 			     sku.um,
-			     sku.formated_undiscounted_price,
+			     sku.formated_undiscounted_price, 
 			     sku.discount,
 			     sku.formated_price,
 			     sku.qty.to_s,
@@ -59,7 +59,7 @@ class SalesReport
 	    for payment in payments
 		line =  sprintf('      <b>Payment: %-20s %10.2f',
 				payment.name_of,
-				payment.amtreceived )
+				payment.amount )
 		line += '  REF# ' + payment.transaction_id if ( payment.transaction_id ) && ( ! payment.transaction_id.empty? )
 		line += '</b>'
 		y_pos=pdf.ez_text( line )

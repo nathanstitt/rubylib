@@ -11,6 +11,7 @@ class Type
 	Payment::Method::Cash.new,
 	Payment::Method::Check.new,
 	Payment::Method::BillingAcct.new,
+	Payment::Method::GiftCertificate.new,
     ]
 
 

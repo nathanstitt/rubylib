@@ -7,7 +7,7 @@ class Payment
 
     DB_TABLE = 'payments'
     DB_SEQ = 'payments_seq'
-    DB_FIELDS = Array['id', 'sale_id', 'method_id','customer_id','amtreceived','transaction_id' ]
+    DB_FIELDS = Array['id', 'sale_id', 'method_id','customer_id','change','amount','transaction_id' ]
     include DB::Row
  
     def initialize( vars )
@@ -22,8 +22,13 @@ class Payment
 	Payment::Type.find( method_id ).name
     end
 
-    def change_given
-	amtreceived - total
+    def change
+	@change = 0.0 if ! @change
+	@change
+    end
+    
+    def total
+	amount-change
     end
 
     def sale
@@ -43,7 +48,7 @@ class Payment
     def Payment.total( payments )
 	total = 0.0
 	for p in payments
-	    total += p.amtreceived
+	    total += p.amount
 	end
 	total
     end
