@@ -1,4 +1,3 @@
-module NAS
 
 module PDF
   FONT_PATH = []
@@ -115,4 +114,4 @@ module PDF
   end
 end
 
-end # module NAS
+

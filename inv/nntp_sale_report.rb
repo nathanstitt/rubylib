@@ -17,7 +17,11 @@ end
 boundary ='------------060206040805030707000202'
 msgid += '@' + host.chomp + '>'
 
-date = Time.new - 86400 
+if ARGV[0]
+    date = Time.new - ARGV[0].to_i
+else
+    date = Time.new - 86400 
+end
 report = NAS::INV::SalesReport.new( date )
 report_name = 'JC_Store_' + date.strftime("%m-%d-%Y") + '.pdf'
 
@@ -61,5 +65,5 @@ msg += '--' + boundary + '---'
 #f.write( report.pdf )
 #f.close
 
-#s.post( msg )
+s.post( msg )
 

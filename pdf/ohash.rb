@@ -1,4 +1,4 @@
-module NAS
+
 module PDF
     # Based on [ruby-talk:20551]. Updated to (hopefully) be 1.8 friendly.
   class OHash < Hash
@@ -33,4 +33,4 @@ module PDF
     end
   end
 end
-end # module NAS
+

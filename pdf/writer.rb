@@ -24,6 +24,7 @@ require 'nas/pdf/writer/pages'
 require 'nas/pdf/writer/procset'
 require 'nas/pdf/writer/viewerpreferences'
 
+
 module PDF
   class Writer
     DEFAULT_PAGE_SIZE = [0, 0, 612, 792]
@@ -1265,5 +1266,6 @@ module PDF
     include Transaction::Simple
   end
 end
+
 
 

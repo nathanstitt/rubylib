@@ -1,5 +1,7 @@
 require 'nas/pdf/writer'
 require 'nas/pdf/ohash'
+require 'nas/pdf/color'
+
 
 module PDF
     # This class will take the basic interaction facilities of the PDF::Writer
@@ -1264,5 +1266,4 @@ module PDF
     end
   end
 end
-
 

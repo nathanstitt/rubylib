@@ -1,6 +1,5 @@
 require 'digest/md5'
 
-module NAS
 
 module PDF
       # calculate the 16 byte version of the 128 bit md5 digest of the string
@@ -60,5 +59,3 @@ module PDF
     end
   end
 end
-
-end # module NAS
