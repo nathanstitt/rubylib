@@ -237,12 +237,13 @@ class WHPackagePackSlip < WHPackSlip
 end
 
 
-
 class WHHandPrintPackSlip < WHPackSlip
     SKUWIDTHS=[ 15,3,15,50,110 ]
+
     def initialize( so )
 	super( so, so.skus )
     end
+    
     def add_type
 	super( 'COMPLETE order packing slip', '( lists all the items shipped in this shipment )' )
     end
