@@ -1,19 +1,16 @@
 
 require 'db/row'
-
+require 'user/role'
 
 module ID
 
     class User
 	DB_TABLE = 'users'
 	DB_SEQ = 'users_seq'
-	DB_FIELDS = Array[ 'id','login', 'ticket' ]
+	DB_FIELDS = Array[ 'id','login','password','ticket', 'timeout' ]
+	DEFAULT_TIMEOUT = 1800
 	include DB::Row
 
-	def new
-
-	end
-	private :new
 
 	attr_reader :last_access
 
@@ -29,8 +26,12 @@ module ID
 
 	def User.set( id_string, last_access )
 	    @user = nil
-	    res =  DB.instance.exec( 'select * from users where ticket = ' <<  DB.quote( var ) )
+	    res =  DB.instance.exec( 'select ' << fields << ' from users where ticket = ' <<  DB.quote( var ) )
 	    if res.status == DB::TUPLES_OK
+		user_timeout = res.result.at( 4 ).to_i
+		return nil if user_timeout != 0 && last_access > user_timeout
+		return nil if last_access > DEFAULT_TIMEOUT
+
 		hash = Util.DB2Hash( res, res.result.first )
 		hash['ticket'] = id_string
 		@user = new( hash,last_access )
@@ -44,7 +45,7 @@ module ID
 
 	def User.Login( user, passwd, id_string )
 	    @user = nil
-	    res =  DB.instance.exec( 'select * from users where user = ' <<  DB.quote( user ) << ' and password = ' << DB.quote( passwd ) )
+	    res =  DB.instance.exec( 'select ' << fields << ' from users where user = ' <<  DB.quote( user ) << ' and password = ' << DB.quote( passwd ) )
 	    if res.status == DB::TUPLES_OK
 		hash = Util.DB2Hash( res, res.result.first )
 		hash['ticket'] = id_string

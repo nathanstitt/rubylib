@@ -18,7 +18,7 @@ CREATE UNIQUE INDEX item_index1 ON item(code);
 
 CREATE SEQUENCE file_type_seq;
 CREATE TABLE file_type (
-	id int default nextval('item_seq') primary key,
+	id int default nextval('file_type_seq') primary key,
 	name text NOT NULL
 );
 CREATE UNIQUE INDEX file_type_index1 ON file_type(name);
@@ -246,7 +246,7 @@ CREATE UNIQUE INDEX attribute_order_index2 ON attribute_order(item,attribute_id)
 
 CREATE SEQUENCE roles_seq;
 CREATE TABLE roles (
-    id int default nextval('user_seq')  primary key,
+    id int default nextval('roles_seq')  primary key,
     name text not null,
     description text not null
 );
@@ -260,31 +260,40 @@ copy roles (id,name,description ) from stdin;
 5	ATTR_MODIFY	modify item and sku attributes
 \.
 
+SELECT pg_catalog.setval ('roles_seq', 5, true);
 
 CREATE SEQUENCE users_seq;
 CREATE TABLE users (
-    id int default nextval('user_seq')  primary key,
+    id int default nextval('users_seq')  primary key,
     login text NOT NULL,
     password text NOT NULL,
-    ticket text NULL
+    ticket text NULL,
+    timeout int NULL
 );
 
 CREATE UNIQUE INDEX users_index1 ON users( login );
 CREATE UNIQUE INDEX users_index2 ON users( ticket );
 CREATE UNIQUE INDEX users_index3 ON users( login,password );
 
+copy users (id,login,password ) from stdin;
+1	nas	$1$YVLI8WRS$ncMLcRpp0q9ysRXq2QuS11
+\.
+
+SELECT pg_catalog.setval ('users_seq', 1, true);
+
+
 CREATE SEQUENCE users_roles_seq;
-CREATE TABLE users_roles_roles (
+CREATE TABLE users_roles (
     role_id int NOT NULL
-	REFERENCES role(id)
+	REFERENCES roles(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
     user_id int not null
-	REFERENCES user(id)
+	REFERENCES users(id)
 	MATCH FULL
 	ON DELETE CASCADE
-	ON UPDATE CASCADE,
+	ON UPDATE CASCADE
 );
 CREATE INDEX users_roles_index1 ON users_roles( role_id );
 CREATE INDEX users_roles_index2 ON users_roles( user_id );
