@@ -136,6 +136,7 @@ class DB
     end
 
     def DB.convert( oid_type, value, desc='')
+$stderr.puts value + " : " + desc
 	case oid_type
 	when STRG_OID
 	    value
