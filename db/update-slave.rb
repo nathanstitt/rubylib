@@ -109,7 +109,7 @@ class UpdateSlave
 	    comma.reset
 	    if name != 'table_update'
 		begin
-		    msg = "Updateing records for #{name} - "
+		    msg = "Updating records for #{name} - "
 		    success = true
 
 		    @fields.delete 'id' 
