@@ -61,12 +61,15 @@ class Item < ItemBase
 	for s in skus
 	    if s.webonly?
 		new_sku=nil
-		matches = SKU.find( s.code.gsub( /#{prefix}X+/, '' ), false )
+		matches = SKU.find( s.code.gsub( /#{prefix}X*/, '' ), false )
 		new_sku=matches.first if ! matches.empty?
 		if new_sku
 		    db_unlink_sku( s )
 		    s.destroy if s.items.empty?
-		    db_add_sku( new_sku ) if ! skus.include?( new_sku )
+		    begin
+			db_add_sku( new_sku )
+		    rescue Exception => ex
+		    end
 		end
 	    end
 	end
@@ -90,17 +93,14 @@ class Item < ItemBase
 		new_sku.webonly = true
 
 		if price.has_key? 'percent'
-		    new_price = price['percent']
-		    new_price = new_sku.price1 - ( new_sku.price1 * ( new_price / 100 ) )
+		    new_price = Money.new( new_sku.price1 - ( new_sku.price1 * ( price['percent'].to_f / 100 ) ) )
 		elsif price.has_key? 'level'
-		    new_price = price['level']
-		    method = new_sku.method( 'price' + new_price.to_s )
-		    new_price = method.call
+		    method = new_sku.method( 'price' + price['level'].to_s )
+		    new_price = Money.new( method.call )
 		else
-		    new_price = price['value']
+		    new_price = Money.new( price['value'].to_f )
 		end
 		new_sku.price1=new_price
-
 		db_unlink_sku( s )
 		db_add_sku( new_sku )
 
