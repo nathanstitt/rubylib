@@ -63,7 +63,6 @@ Charge_from_batch( VALUE self, VALUE batch ){
 	// add 'payment to order
 	order.addPart("payment", op );
 
-
 	// Add oid
 	op.clear();
 	op.put("oid", STR2CSTR( rb_funcall( rb_funcall( batch, rb_method_authorization, 0 ), rb_method_transaction,0 ) ) );
@@ -73,8 +72,8 @@ Charge_from_batch( VALUE self, VALUE batch ){
 	// Process the order
 	buf[0]='\0';
 	order.toXML(buf);
-std::cerr << buf << std::endl;
- std::string rsp_str = "";//lpt.send(buf);
+
+	std::string rsp_str = lpt.send(buf);
 
 	VALUE results = rb_hash_new();
 
@@ -89,7 +88,6 @@ std::cerr << buf << std::endl;
 		}
 		std::string name = *tok_iter;
 		++tok_iter;
-//		std::cout << name << " = " << *tok_iter << std::endl;
 		rb_hash_aset( results, rb_str_new2(name.substr(2).c_str() ),  rb_str_new2( tok_iter->c_str() ) );
  		++tok_iter;
 	}

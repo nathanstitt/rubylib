@@ -5,7 +5,7 @@ require 'nas/payment/credit_card/batch'
 
 NAS::Payment::CreditCard::Batch.incomplete do | batch |
 
-    res = NAS::Payment::CreditCard::Charge.from_batch( batch, amount )
+    res = NAS::Payment::CreditCard::Charge.from_batch( batch )
 
     if ! res['error'].empty?
 	batch.status='Error: ' + res['error']
