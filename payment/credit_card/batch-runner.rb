@@ -13,6 +13,7 @@ batches.each{ | batch |
 	    batch.status='Error: ' + res['error']
 	else
 	    batch.status=res['approved'] + ' : ' + res['ordernum']
+	  
 	end
     rescue  Exception
 	for line in $!.backtrace

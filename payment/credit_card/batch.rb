@@ -12,7 +12,7 @@ class Batch
 
     DB_TABLE = 'cc_batch'
     DB_SEQ = 'cc_batch_seq'
-    DB_FIELDS = Array[ 'id','status','authorization_id','amount','TIMEtime_queued','complete' ]
+    DB_FIELDS = Array[ 'id','status','authorization_id','amount','TIMEtime_queued','complete','transaction' ]
 
     include DB::Row
 
@@ -22,6 +22,7 @@ class Batch
 	initialize_vars( var )
 	@authorization = Authorization.new( @authorization_id )
 	@authorization.charging_amount=@amount
+	@transaction=@authorization.charging_transaction if ! @transaction
     end
 
     def Batch.add( auth,amount)
