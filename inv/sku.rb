@@ -8,7 +8,7 @@ class SKU
     DB_TABLE = 'sku'
     DB_SEQ = 'sku_seq'
     db_pk :id
-    db_rows :item, :code, :descrip, :um, :price1, :level1, :price2, :level2, :price3, :level3, :price4, :level4, :price5, :level5, :price6, :level6
+    db_rows :code, :descrip, :um, :price1, :level1, :price2, :level2, :price3, :level3, :price4, :level4, :price5, :level5, :price6, :level6
 
     def initialize( var )
 	initialize_vars( var )
@@ -40,6 +40,18 @@ class SKU
 	if @attributes != nil
 	    @attributes.delete_if { |x| x.db_pk == attr.db_pk }
 	end
+    end
+
+    def items
+	if  @items == nil
+	    @items = Array.new
+	    res = DB.instance.exec( 'select ' + Item::DB_COLUMN_SPEC + ' from ' + Item::DB_TABLE + ' where exists( ' + \
+				   'select item.id from sku_items where sku_items.item = item.id and sku_items.sku  = ' + db_pk.to_s + ')' )
+	    res.each do | tuple |
+		@items.push( INV::Item.new( Util.DB2Hash( res, tuple ) ) )
+	    end
+	end
+	@items
     end
 
 end

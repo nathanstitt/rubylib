@@ -51,11 +51,6 @@ CREATE INDEX item_category_index2 ON item_category(category);
 CREATE SEQUENCE sku_seq;
 CREATE TABLE sku (
    id int default nextval('sku_seq') primary key,
-   item int NOT NULL
-	REFERENCES item(id)
-	MATCH FULL
-	ON DELETE CASCADE
-	ON UPDATE CASCADE,
    code text NOT NULL,
    descrip text NOT NULL,
    um text NOT NULL,
@@ -74,6 +69,22 @@ CREATE TABLE sku (
 );
 CREATE UNIQUE INDEX sku_index1 ON sku(code);
 CREATE UNIQUE INDEX sku_index2 ON sku(item);
+
+CREATE TABLE sku_items (
+   sku int NOT NULL
+	REFERENCES sku(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+   item int NOT NULL
+	REFERENCES item(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+CREATE UNIQUE INDEX sku_items_index1 ON sku_items(sku,item);
+CREATE INDEX sku_items_index2 ON sku_items(sku);
+CREATE INDEX sku_items_index3 ON sku_items(item);
 
 
 CREATE SEQUENCE attribute_seq;

@@ -14,6 +14,7 @@ module WWW
 
 
 class Req < CGI
+    attr_reader :header_sent
 
     def initialize( r )
 	CGI.remove_params
@@ -45,9 +46,20 @@ class Req < CGI
     end
 
     def std_header
+	print "Content-Type: text/html\r\n\r\n" if  ! @header_sent 
+	@header_sent = true
+    end
+
+    def send_header( line )
+	print line if  ! @header_sent 
+	@header_sent = true
+    end
+
+    def send_headers( lines )
 	if  ! @header_sent 
-	    print "Content-Type: text/html\r\n"
-	    print "\r\n"
+	    for l in lines
+		print l
+	    end
 	    @header_sent = true
 	end
     end

@@ -3,11 +3,14 @@
 class DEF
 
     TEMPLATE_ROOT = '/home/nas/code/allmedweb/tmpl/'
+    ACCESS_DENY_TEMPLATE = '/home/nas/code/allmedweb/tmpl/access_deny.html'
 
     HELP_EMAIL = 'help@allmed.net'
 
     HTTP_OK = 200
     HTTP_404 = 404
     HTTP_MOVED = 302
+    HTTP_DENIED = 403
+
 
 end
