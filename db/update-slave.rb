@@ -182,9 +182,3 @@ if __FILE__ == $0
 
 end
 
-if __FILE__ == $0
-  
-    cu.do { | success,msg | 
-	puts msg #if ! success
-    }
-end
