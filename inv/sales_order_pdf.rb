@@ -195,9 +195,9 @@ class SalesOrderPDF
        make_horizontal_line( pdf,pos )
        pos -= 15
        pdf.show("Customer: #{so.custno}", 20, pos).to_s
-       pdf.show('Ordered: ' + so.taken_on.strftime("%m/%d/%Y"), 200, pos).to_s
-       pdf.show('Ship: ' + so.ship_method.to_s, 400, pos).to_s
-       pdf.show_boxed("SONO: #{so.number}",500,pos,100,15,'right','')
+       pdf.show('Ordered: ' + so.taken_on.strftime("%m/%d/%Y"), 150, pos).to_s
+       pdf.show('Ship: ' + so.ship_method.to_s, 300, pos).to_s
+       pdf.show_boxed("SONO: #{so.number}",400,pos,200,15,'right','')
        pos -= 15
        pdf.show('Terms: ' + so.payment_terms.to_s, 20, pos)
        pdf.show_boxed('PONO: ' + so.ponum.to_s, 300, pos, 300,15,'right','')
