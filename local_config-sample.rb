@@ -45,6 +45,7 @@ module LocalConfig
       
     LOCATION_NAME='Nathan\'s Development Computer'
     LOCATION_EMAIL='stittn@allmed.net'
+    ADMIN_EMAIL='nathan@allmed.net'
     DISPLAY_POLE_PORT = '/dev/null'
     CASH_DRAWER_PORT = '/dev/null'
 

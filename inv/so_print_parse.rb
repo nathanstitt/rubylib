@@ -155,8 +155,14 @@ class ParseSO
 	    lines.pop
 	end
 	last = lines.pop
-	(addr['city'],addr['state'],addr['zip'])=NAS::Address.ParseLastLine( last )
+	pr = NAS::Address.ParseLastLine( last )
+	pr.transfer( addr )
 
+	if ! pr.success?
+	    addr['unparsable']=last
+	end
+
+	
 	if lines.size == 3
 	    line2 = lines[2].strip
 	    line1 = lines[1].strip

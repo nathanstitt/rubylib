@@ -38,7 +38,11 @@ class SalesOrderPDF
 	    pdf.set_text_pos( x, y )
 	    pdf.show( addr.line2 )
 	end
-	line3 = addr.city + ',' + addr.state + ' ' + addr.zip
+	if ! addr.unparsable.empty?
+	    line3=addr.unparsable
+	else
+	    line3 = addr.city + ',' + addr.state + ' ' + addr.zip
+	end
 	if line3.size > 2
 	    y-=LINE_HEIGHT
 	    pdf.set_text_pos( x, y )

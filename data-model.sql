@@ -596,7 +596,8 @@ create table so_address(
   line2 text null,
   city text null,
   state text null,
-  zip text null
+  zip text null,
+  unparsable text null,
 );
 
 create SEQUENCE so_proc_step_seq;
