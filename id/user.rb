@@ -2,8 +2,6 @@
 
 module ID
 
-
-
     class User 
 	include Singleton
 
