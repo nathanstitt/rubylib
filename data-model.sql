@@ -1,9 +1,8 @@
+=======
 -- TO ADD A COLUMN
 --  	alter table <table> add column <column> <type>
 --	alter table <table> alter column <column> set not null
 --	alter table <table> alter column <column> set default <val>
-
-
 
 
 \c template1
@@ -966,3 +965,4 @@ create table forum_post (
 create index forum_post_indx1 on forum_post( parent_id );
 
 ----------------  end forum ------------
+>>>>>>> 1.60

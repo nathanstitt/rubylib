@@ -5,8 +5,10 @@ require 'nas/user/option'
 require 'nas/customer'
 
 module NAS
+
 class AnonUser
-    CUSTOMER=Customer.find( 'WWWCAS' )
+
+    CUSTOMER=NAS::Customer.find( 'WWWCAS' )
 
     attr_reader :db_pk, :login, :password, :timeout, :company, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon, :email
     def initialize
