@@ -353,6 +353,7 @@ module INV
 
 	def initialize( usr )
 	    super( usr.db_pk )
+	    self.user=usr
 	end
 	
 	def field_name
@@ -400,8 +401,9 @@ module INV
 	    def to_s
 		ret=''
 		ret+=" Only States #{only_state}" if only_state && ! only_state.empty?
-		ret+=" No More than #{max_qty}" if max_qty
+		ret+=" No More than #{max_qty}" if max_qty > 0
 		ret+=" every #{interval} days" if interval && interval > 0
+		return ret
 	    end
 	end
 
