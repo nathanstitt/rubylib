@@ -42,7 +42,7 @@ class Authorization
     end
 
     def avs_explanation
-	avs=@avs_code[ 0...2 ]
+	avs=@avs[ 0...2 ]
 	case avs
 	when 'YY'
 	    'Name/Address matches, zip code matches'
