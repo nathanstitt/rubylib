@@ -26,23 +26,19 @@ class UpdateBase
     
 
     def custom_sql
-	for meth_name in ['sql_pre_process','sql_update','sql_insert','sql_finish']
-	    if self.methods.include? meth_name
-		self.method( meth_name ).call do | sql |
-		    success = true
-		    msg = "Performing #{meth_name} - "
-		    begin
-			DB.instance.exec( sql )
-		    rescue PGError
-			msg += "Failed\n#{sql} failed with error:\n#{$!}"
-			success = false
-		    end
-		    msg+= "OK\n" if success
-		    yield [ success, msg ]
-		end
+	sql do |name,sql| 
+	    success = true
+	    msg = "Performing #{name} - "
+	    begin
+		DB.instance.exec( sql )
+	    rescue PGError
+		msg += "Failed\n#{sql} failed with error:\n#{$!}"
+		success = false
 	    end
-	    DB.instance.exec('VACUUM ANALYZE')
+	    msg+= "OK\n" if success
+	    yield [ success, msg ]
 	end
+	DB.instance.exec('VACUUM ANALYZE')
     end
 
     def rename_dbf_columns

@@ -1,0 +1,91 @@
+#!/usr/bin/ruby
+
+require 'nas/db/update'
+
+module NAS
+class DB
+module Update
+
+
+    class SKUS < UpdateBase
+
+	RENAME_COLS = Hash.new
+
+	FILES = [ 
+	    [  'ardata1/arinvt01.dbf', 'arinvt' ]
+	]
+	
+	def rename_dbf_columns
+	    RENAME_COLS
+	end
+	
+	def initialize
+	    super
+	end
+
+	def files
+	    FILES
+	end
+
+	def sql
+	    yield [ 'fix null unitmeasre' , 'update arinvt set unitmeasre = \'\' where unitmeasre is null' ]
+	    yield [ 'fix null descrip2', 'update arinvt set descrip2 = \'\' where descrip2 is null' ]
+
+	    sql=<<-EOS
+	    update sku set
+	        descrip = arinvt.descrip2,
+		um = arinvt.unitmeasre, 
+		price1 = arinvt.price, 
+		level1 = 0, 
+		price2 = arinvt.price2, 
+		level2 = arinvt.level2, 
+		price3 = arinvt.price3, 
+		level3 = arinvt.level3, 
+		price4 = arinvt.price4, 
+		level4 = arinvt.level4, 
+		price5 = arinvt.price5, 
+		level5 = arinvt.level5, 
+		price6 = arinvt.price6, 
+		level6 = arinvt.level6 
+	    where
+	        sku.code = arinvt.item
+	    EOS
+	    yield [ 'update existing records', sql ]
+
+	    sql=<<-EOS
+	    insert into sku 
+	        select distinct on(item) nextval( 'sku_seq'), 
+		'f',
+		item,
+		descrip2,
+		unitmeasre,
+		price,0,
+		price2,level2,
+		price3,level3,
+		price4,level4,
+		price5,level5,
+		price6,level6 
+	    from 
+	        arinvt 
+	    where 
+	        not exists( select 1 from sku where arinvt.item = sku.code )
+	    EOS
+	    yield [ 'insert new reocrds' , sql ]
+
+	end
+
+
+    end # class Customers
+    
+
+
+end # module Update
+end # class DB
+end # module NAS
+
+if __FILE__ == $0
+    cu = NAS::DB::Update::SKUS.new
+    cu.do { | success,msg | 
+	puts msg
+    }
+end
