@@ -31,6 +31,7 @@ puts LocalConfig::PG::HOST
 		       LocalConfig::PG::TTY,
 		       LocalConfig::PG::DB,
 		       LocalConfig::PG::PASS)
+exec('select * from sku limit 1')
     end
 
   def seq_value( seq )
