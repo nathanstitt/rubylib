@@ -183,7 +183,7 @@ class WebOrder <  DBTables::WebOrder
     end
 
     def WebOrder.category_index( category, index )
-	NAS::INV::WebOrder.matching_sql("category_id  = #{category.db_pk}  order by id asc limit 1 offset #{DB.quote(index)}").first
+	NAS::INV::WebOrder.matching_sql("category_id = #{category.db_pk} order by id asc limit 1 offset #{DB.quote(index)}").first
     end
 
     def user
