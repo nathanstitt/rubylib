@@ -18,8 +18,8 @@ class Search
 	@results.empty?
     end
 
-
-    SEARCH   = LocalConfig::SITE_ROOT     + '/search/htsearch -c ' + NAS::LocalConfig::SITE_CONF + 'htdig.conf '
+    SEARCH   = LocalConfig::SEARCH_BIN
+#ITE_ROOT     + '/search/htsearch -c ' + NAS::LocalConfig::SITE_CONF + 'htdig.conf '
     REGEX    = Regexp.new( /[0-9]+$/ )
     NO_FIND_REGEX  = Regexp.new( /NOFINDUM/ )
     IS_SKU_REGEX = Regexp.new( /^[0-9]{4,}/ )

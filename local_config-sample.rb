@@ -83,6 +83,7 @@ module LocalConfig
 	DB_PATH            = SITE_ROOT + '/search/'
 	ALGORITHMS         = 'synonyms endings metaphone'
 	DIG_START          = SITE_ADDRESS + 'search/dig'
+	SEARCH_BIN         = "/usr/bin/htsearch -c #{CONFIG}"
 	DIG_BIN            = "/usr/bin/htdig -i -c #{CONFIG}"
 	FUZZY_BIN          = "/usr/bin/htdig -c #{CONFIG} -v #{ALGORITHMS}"
 	EXACT_WEIGHT       = 1.0
