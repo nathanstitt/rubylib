@@ -3,6 +3,8 @@ require 'nas/db/row'
 require 'nas/user/role'
 require 'nas/user/option'
 require 'nas/customer'
+require 'nas/user/corp_account'
+
 
 module NAS
 
@@ -103,16 +105,41 @@ class User
     DEFAULT_TIMEOUT = 1800
     include DB::Row
     ANON_USER =  AnonUser.new
+
+    SQL =<<-EOS
+	select 
+	   #{User.fields},
+	   #{User::Role.fields},
+	   aca.id,aca.name,
+           bca.id,bca.name
+        from
+           users
+              left join ( users_roles join roles on ( users_roles.role_id = roles.id ) ) on ( users_roles.user_id = users.id )
+              left join ( corp_users join corp_accounts as aca on ( corp_users.corp_id = aca.id ) ) on ( corp_users.user_id = users.id )
+              left join ( corp_account_admins join corp_accounts as bca on ( corp_account_admins.corp_id = bca.id ) ) on ( corp_account_admins.user_id = users.id )
+        where
+    EOS
+
     attr_reader :corp_admin
 
     def initialize( var )
-	initialize_vars( var )
-	@roles = Role.get( self )
-	@options = Option.get( self )
+	@roles=Array.new
+	@corp_member_accts=Array.new
+	@corp_admin_accts=Array.new
+
+	if var.is_a? Hash
+	    initialize_vars( var )
+	    res = DB.instance.exec( SQL+"users.id=#{db_pk}" )
+	    User.set_up_user( res,self )
+	else
+	    res = DB.instance.exec( SQL+"users.id=#{var}" )
+	    initialize_vars( Util.DB2Hash( res, res.result.first.slice( 0..DB_FIELDS.size ) ) )
+	    User.set_up_user( res,self ) if ! res.result.empty?
+	end
     end
 
     def corp_admin?
-	@corp_admin
+	@corp_admin.empty?
     end
 
     def customer
@@ -167,18 +194,34 @@ class User
     end
 
     def add_role( role )
-        if ! has_role?( role )
+        if ! @roles.include? role
             DB.instance.exec( 'insert into users_roles (user_id, role_id ) values ( ' << db_pk.to_s << ',' << role.db_pk.to_s << ')' )
             @roles.push( role )
         end
     end
 
     def rm_role( role )
-        if  has_role?( role )
+        if @roles.include?( role )
             DB.instance.exec( 'delete from users_roles where user_id = ' << db_pk.to_s << ' and role_id = ' << role.db_pk.to_s )
             @roles.delete( role )
         end
     end
+
+    def administer_corp_account( acct )
+        if ! @corp_member_accts.include? acct
+            DB.instance.exec( "insert into corp_account_admins ( corp_id,     user_id ) values ( #{acct.db_pk}, #{db_pk} )" )
+	    @corp_member_accts.push( acct )
+        end
+    end
+
+    def remove_from_corp_account_admin( acct )
+$stderr.puts "RM AC: " + acct.db_pk.to_s + " : " + ( @corp_member_accts.include? acct ).to_s + " : " + @corp_member_accts.to_s
+        if @corp_member_accts.include? acct
+            DB.instance.exec( "delete from corp_account_admins where corp_id = #{acct.db_pk} and user_id = #{self.db_pk}" )
+	    corp_member_accts.delete( acct )
+        end
+    end
+
 
     def has_role?( role )
         @roles.include?( role ) || @roles.include?( Role::MASTER_MODIFY )
@@ -208,30 +251,68 @@ class User
     end
 
 
+    def role_add( role )
+	@roles.push( role ) if ! @roles.include? role
+    end
+  
+    def corp_user_add( acct )
+	@corp_member_accts.push( acct ) if ! @corp_member_accts.include? acct
+    end
+
+    def corp_admin_add( acct )
+	@corp_admin_accts.push( acct ) if ! @corp_admin_accts.include? acct
+    end
+
+
+    def User.set_up_user( res,user=nil )
+
+
+	h = Util.DB2Hash( res, res.result.first.slice( 0..DB_FIELDS.size-1 ) )
+
+	user = User.new( h ) if ! user
+
+	res.each do | tuple |
+	    pos=User::DB_FIELDS.size
+	    if tuple[pos] && ! tuple[pos].empty?
+		user.role_add( Role.new( Hash[ 'id'=> tuple[pos].to_i, 'name' => tuple[pos+1], 'description' => tuple[pos+2] ] ) )
+	    end
+	    pos+=3
+	    if tuple[pos] && ! tuple[pos].empty?
+		user.corp_user_add( CorpAccount.new( Hash[ 'id'=> tuple[pos].to_i, 'name' => tuple[pos+1] ] ) )
+	    end
+	    pos+=2
+	    if tuple[pos] && ! tuple[pos].empty?
+		user.corp_admin_add( CorpAccount.new( Hash[ 'id'=> tuple[pos].to_i, 'name' => tuple[pos+1] ] ) )
+	    end
+
+	end
+	return user
+    end
+
     def User.reset( last_req, ticket )
 	ret = ANON_USER 
-        res =  DB.instance.exec( "select #{fields} from users where ( disabled is null or disabled = 'f' ) and ticket = #{DB.quote( ticket )}" )
+        res =  DB.instance.exec( SQL + "users.ticket = #{DB.quote( ticket )}" )
         if res.num_tuples > 0
-            user_timeout = res.result.at( 4 ).to_i
+            user_timeout = res.result.first.at( DB_FIELDS.index('timeout') ).to_i
 	    if ( ( user_timeout != 0 ) && ( last_req > user_timeout ) ) || ( last_req > DEFAULT_TIMEOUT )
 		return ANON_USER
 	    end
-            hash = Util.DB2Hash( res, res.result.first )
-            ret = User.new( hash )
+	    ret=User.set_up_user( res )
         end
 	ret
     end
 
     def User.login( user, passwd, ticket )
 	ret = ANON_USER
-	res =  DB.instance.exec( "select #{User.fields} from users where ( disabled is null or disabled = 'f' ) and lower(login) = #{ DB.quote( user.downcase ) }" )
+	res =  DB.instance.exec( SQL+"lower(login) = #{ DB.quote( user.downcase ) }" )
 	if ! res.result.empty?
 	    fields = res.result.first
-	    passwd = passwd.crypt( fields[3] )
-	    if passwd == fields[3]
-		hash = Util.DB2Hash( res, fields )
-		ret = User.new( hash )
-		ret.ticket = ticket
+	    crypted_pass = fields.at( DB_FIELDS.index('password') )
+	    if passwd == passwd.crypt( crypted_pass )
+		ret = User.set_up_user( res )
+		if ret
+		    ret.ticket = ticket
+		end
 	    end
 	end
 	ret
@@ -239,11 +320,14 @@ class User
 
     def User.find( login )
 	ret = Array.new
-	res =  DB.instance.exec( 'select ' << fields << ' from users where lower(login) like \'' + DB.quote( login.downcase,false ) + '%\' order by lower(login)' )
-	res.each do | tuple |
-	    ret.push( User.new( Util.DB2Hash( res, tuple ) ) )
+	res =  DB.instance.exec( SQL+"lower(login) = #{DB.quote( login.downcase )}" )
+	if ! res.result.empty?
+$stderr.puts 'User.find: ' + login + "\n" + res.result.first.to_s
+
+	    return User.set_up_user( res )
+	else
+	    return nil
 	end
-	ret
     end
 
 end

@@ -21,6 +21,27 @@ module WWW
     def WWW.nl2br( txt )
 	txt.gsub( "\n",'<br>')
     end
+
+    def WWW.tableify( proc, collection, num_columns, cssclass=nil )
+	ret = '<table'
+	ret+=' class="tclist"' if cssclass
+	ret+='>' + "\n<tr>"
+	(num,remainder)=collection.size.divmod(num_columns)
+	num+=1 if remainder.nonzero?
+	count=0
+	collection.each do | elem |
+	    if count == num
+		ret+="</tr><tr>\n"
+		count = 0
+	    end
+	    ret += '<td>'
+	    ret += proc.call( elem )
+	    ret += "</td>\n"
+	    count += 1
+	end
+	ret+="</tr>\n</table>\n"
+	ret
+    end
 end
 
 end

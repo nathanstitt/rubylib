@@ -42,7 +42,6 @@ class DB
 		comma = Comma.new
 		sqlstmt = String.new
 		for field in #{obj}::DB_FIELDS
-
 		    if field=~/TIME/
 			field = DB.epoch( field.gsub(/TIME/,'') )
 		    else
@@ -56,6 +55,8 @@ class DB
 		end
 		sqlstmt
 	    end
+
+
 
 	    def obj.find_matching( h )
 		sql = 'select ' + fields + ' from ' + #{obj}::DB_TABLE + ' where ' 

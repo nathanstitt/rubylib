@@ -198,9 +198,10 @@ class DB
 	    printf("%-15s",fld)
 	end
 	printf("\n")
-	
 	res.result.each do |tupl|
+	    i=0
 	    tupl.each do |fld|
+		i+=1
 		printf("%-15s",fld)
 	    end
 	    printf("\n")
