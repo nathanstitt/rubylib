@@ -7,7 +7,7 @@ class DB
 module Update
 
 
-    class Customers < UpdateBase
+    class Customers < Master
 
 	RENAME_COLS = Hash[ 'arcust' => 
 	    Hash[ 'LIMIT' => 'CLIMIT' ] 
@@ -29,16 +29,16 @@ module Update
 	    FILES
 	end
 
-
-	def sql_pre_process
-	    yield 'update arcust set pterms=\'Immediate\' where pterms is null'
-	    yield 'update arcust set pricecode=1 where ascii(pricecode) > 54 or ascii(pricecode) < 49'
-	    yield 'update arcust set level=\'0\' where ascii(level) > 54 or ascii(level) < 48 or level is null'
-	    yield 'update arcust set salesmn=\'\' where salesmn is null'
-
+	def export
+	    yield 'customers'
 	end
 
-	def sql_update
+	def sql
+	    yield [ 'fix null pterms','update arcust set pterms=\'Immediate\' where pterms is null']
+	    yield [ 'fix non-numeric pricecodes','update arcust set pricecode=1 where ascii(pricecode) > 54 or ascii(pricecode) < 49']
+	    yield [ 'fix non-numeric pricelevels','update arcust set level=\'0\' where ascii(level) > 54 or ascii(level) < 48 or level is null']
+	    yield [ 'fix null salesmn','update arcust set salesmn=\'\' where salesmn is null']
+
 	    sql=<<-EOS
 	    update customers set
  	        code = arcust.custno,
@@ -64,10 +64,8 @@ module Update
 	    where
 	        customers.code = arcust.custno
 	    EOS
-	    yield sql
-	end
+	    yield [ 'update existing records',sql]
 
-	def sql_insert
 	    sql=<<-EOS
 	    insert into customers 
   	        select distinct on(custno) nextval( 'customers_seq'), 
@@ -98,7 +96,7 @@ module Update
 	    and
 		not exists( select 1 from customers where arcust.custno = customers.code )
 	    EOS
-	    yield sql
+	    yield ['insert new records', sql ]
 	end
 
 

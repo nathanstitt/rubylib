@@ -22,6 +22,7 @@ class Master
 	for meth in methods
 	    method( meth ).call{ | ret | yield ret }
 	end
+	DB.instance.exec('VACUUM ANALYZE')
     end 
     
 
@@ -38,7 +39,6 @@ class Master
 	    msg+= "OK\n" if success
 	    yield [ success, msg ]
 	end
-	DB.instance.exec('VACUUM ANALYZE')
     end
 
     def rename_dbf_columns
@@ -145,7 +145,7 @@ class Master
 	    end
 	    success = true
 	    DB.instance.exec( "create table #{table}_temp as select * from #{table}" )
-	    command="pg_dump -U #{LocalConfig::DB::USER} -t #{table}_temp #{::NAS::LocalConfig::DB::NAME} | bzip2 > #{::NAS::LocalConfig::DB::DUMPS_LOCATION}/#{table}.sql.bz2"
+	    command="pg_dump -U #{LocalConfig::DB::USER} -t #{table}_temp #{::NAS::LocalConfig::DB::NAME} | bzip2 > #{::NAS::LocalConfig::DB::DUMPS_LOCATION}/#{table}.sql.bz2 2>/dev/null"
 	    res = system(command)
 	    if res
 		msg+= "OK\n"

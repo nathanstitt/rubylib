@@ -71,7 +71,7 @@ module Update
 	    where 
 	        not exists( select 1 from sku where arinvt.item = sku.code )
 	    EOS
-	    yield [ 'insert new reocrds' , sql ]
+	    yield [ 'insert new new records' , sql ]
 
 	end
 
