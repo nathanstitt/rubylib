@@ -54,7 +54,7 @@ class Role
 
     # various default administration roles
     MASTER_MODIFY   = Role.new( 1 )
-   ITEM_MODIFY     = Role.new( 2 )
+    ITEM_MODIFY     = Role.new( 2 )
     SKU_MODIFY      = Role.new( 3 )
     CATEGORY_MODIFY = Role.new( 4 )
     ATTR_MODIFY     = Role.new( 5 )
@@ -68,6 +68,8 @@ class Role
     CUSTOM_DISCOUNT_CODES     = Role.new( 13 )
     LITATURE_REQ  = Role.new( 14 )
     ORDER_PROC    = Role.new( 15 )
+    CHARGE_CARDS  = Role.new( 16 )
+
 end # class roles
 
 end # class User
