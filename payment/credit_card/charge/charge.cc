@@ -73,8 +73,30 @@ Charge_from_batch( VALUE self, VALUE batch ){
 	// Process the order
 	buf[0]='\0';
 	order.toXML(buf);
+	std::string rsp_str = lpt.send(buf);
 
-	return Qtrue;
+	VALUE results = rb_hash_new();
+
+	typedef boost::tokenizer<boost::char_separator<char> > tokenizer;
+ 	boost::char_separator<char> sep("<>","", boost::keep_empty_tokens);
+	tokenizer tokens(rsp_str, sep);
+
+	for (tokenizer::iterator tok_iter = tokens.begin(); tok_iter != tokens.end(); ++tok_iter){
+	       	++tok_iter;
+		if ( tok_iter == tokens.end() ){
+			break;
+		}
+		std::string name = *tok_iter;
+		++tok_iter;
+		rb_hash_aset( results, rb_str_new2(name.substr(2).c_str() ),  rb_str_new2( tok_iter->c_str() ) );
+ 		++tok_iter;
+	}
+
+
+	delete &op;
+	delete &order;
+
+	return results;
 }
 
 
