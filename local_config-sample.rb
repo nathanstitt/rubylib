@@ -2,17 +2,7 @@ module NAS
 
 module LocalConfig
 
-    module DB
-	HOST = 'nas.office.allmed.net'
-#	HOST = '192.168.6.5'
-	PORT = nil
-	OPTIONS = nil
-	TTY = nil
-	DB = 'nas'
-#	DB = 'allmed'
-	USER = 'nas'
-	PASS = ''
-    end
+
 
     def LocalConfig.tax_rate
 	if POS::Setting.instance.tax_exempt
@@ -53,13 +43,14 @@ module LocalConfig
 
     TAX_UPDATE_FILE = '/home/nas/code/salestax/flat.txt'
     SBT_SERVER = 'sbt.office.allmed.net'
-    MASTER_DB_SERVER = 'mushroom.office.allmed.net'
+      
     LOCATION_NAME='Nathan\'s Development Computer'
     LOCATION_EMAIL='stittn@allmed.net'
     DISPLAY_POLE_PORT = '/dev/null'
     CASH_DRAWER_PORT = '/dev/null'
 
     SITE_ROOT            = '/home/nas/code/allmedweb'
+   
     SITE_CONF            = SITE_ROOT + '/conf/'
     MANAGED_FILES_PATH 	 = SITE_ROOT + '/www/mngd/'
     MANAGED_FILES_URL 	 = '/mngd/'
@@ -82,6 +73,29 @@ module LocalConfig
 
     OP_HIDE_IMG          = 1
 
+    
+
+    module DB
+	DUMPS_LOCATION   = SITE_ROOT + '/db-dumps'
+	MASTER_SERVER    = 'nas.office.allmed.net'
+	MASTER_USER      = 'backup'
+	MASTER_PASS      = 'nejiwj9'
+	MASTER_EXPORTS   = [
+	    [ 'table_update','id' ],
+	    [ 'sku','code'],
+	]
+
+	HOST = 'nas.office.allmed.net'
+#	HOST = '192.168.6.5'
+
+	PORT = nil
+	OPTIONS = nil
+	TTY = nil
+	NAME = 'nas'
+#	NAME = 'allmed'
+	USER = 'nas'
+	PASS = ''
+    end
 
 end # module LocalConfig
 
