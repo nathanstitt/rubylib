@@ -2,20 +2,42 @@
 
 require 'db'
 
+srand
 
-require 'test/unit'
-require 'test/db'
-require 'test/db_row'
-require 'test/inv_item'
-require 'test/inv_attribute'
-require 'test/inv_attribute_value'
-require 'test/inv_sku'
-require 'test/inv_category'
+#require 'test/unit'
+#require 'test/db'
+#require 'test/db_row'
+#require 'test/inv_item'
+#require 'test/inv_attribute'
+#require 'test/inv_attribute_value'
+#require 'test/inv_sku'
+#require 'test/inv_category'
 
-
-
-
-
+require 'test/webfile.rb'
 
 
+__END__
+
+
+
+
+
+io = open("/home/nas/code/allmedweb/www/css/main.css", "r")
+puts io.type
+im = ImageSize.new ( io.read )
+
+puts im.get_type.type
+
+
+temp_name = ( rand(99999999) + 100 ).to_s
+puts temp_name
+
+temp_name = temp_name.slice!(0..1) + '/' + temp_name
+puts   temp_name 
+
+file = "foogif"
+
+ext = file[/\.(\w+)$/].to_s
+
+puts ext
 #

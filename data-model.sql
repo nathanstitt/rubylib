@@ -34,13 +34,14 @@ CREATE TABLE web_file (
 		MATCH FULL
 		ON DELETE CASCADE
 		ON UPDATE CASCADE,
-	name text null,
+	descrip text null,
 	location text not null,
 	bytes int not null,
 	height int null,
 	width int null
 );
-CREATE UNIQUE INDEX web_file_index1 ON web_file(file_type);
+CREATE INDEX web_file_index1 ON web_file(file_type);
+CREATE INDEX web_file_index2 ON web_file(descrip);
 
 CREATE SEQUENCE item_file_seq;
 CREATE TABLE item_file (
@@ -54,7 +55,7 @@ CREATE TABLE item_file (
     REFERENCES item(id)
     MATCH FULL
     ON DELETE CASCADE
-    ON UPDATE CASCADE	
+    ON UPDATE CASCADE
 );
 create index item_file_indx1 on item_file(item);
 

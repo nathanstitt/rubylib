@@ -2,6 +2,7 @@
 
 class DEF
 
+    MANAGED_FILES_PATH = '/home/nas/code/allmedweb/www/mngd/'
     TEMPLATE_ROOT = '/home/nas/code/allmedweb/tmpl/'
     ACCESS_DENY_TEMPLATE = '/home/nas/code/allmedweb/tmpl/access_deny.html'
 

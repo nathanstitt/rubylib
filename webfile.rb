@@ -1,6 +1,8 @@
 require 'db'
 require 'db/row'
-
+require 'defaults'
+require 'stringio'
+require 'image_size'
 
 class FileType
     extend DB::Row
@@ -8,8 +10,18 @@ class FileType
     DB_SEQ = 'file_type_seq'
     db_pk :id
     db_rows :name
+
     def initialize( var )
 	initialize_vars( var )
+    end
+
+    def FileType.find( name )
+	res = DB.instance.exec( 'select id,name from file_type where name = ' + DB.quote( name ) )
+	if res.num_tuples > 0
+	    FileType.new( Util.DB2Hash( res, res[0] ) )
+	else
+	    nil
+	end
     end
 end
 
@@ -17,25 +29,76 @@ class WebFile
     extend DB::Row
     DB_TABLE = 'web_file'
     DB_SEQ = 'web_file_seq'
-    DB_COLUMN_SPEC = 'web_file.id,web_file.file_type,web_file.name,web_file.location,web_file.bytes,web_file.height,web_file.width'
+    DB_COLUMN_SPEC = 'web_file.id,web_file.file_type,web_file.descrip,web_file.location,web_file.bytes,web_file.height,web_file.width'
 
     db_pk :id
-    db_rows :type, :name, :location, :bytes, :height, :width
+    db_rows :file_type, :descrip, :location, :bytes, :height, :width
 
-    def initialize( var )
-	initialize_vars( var )
-    end
+    def initialize( var,type = nil, descrip = nil, orig_name = nil )
 
-    def type
+
+	if var.kind_of?( StringIO ) || var.kind_of?( File )
+	    var = handle_new_file( var,type,descrip,orig_name )
+
+	end
+	    initialize_vars( var )
+
+	end
+
+    def get_type
 	if  @tp == nil
 	    @tp = FileType.new( @file_type )
 	end
 	@tp
     end
 
-    def type=(var)
+    def handle_new_file( var, type,  desc, orig_name )
+
+	h = Hash.new
+
+	sz = ImageSize.new( var.read )
+
+	h['file_type'] = type.db_pk
+
+	h['descrip'] = descrip
+
+	if sz.get_type != "OTHER"
+	    h['width'] = sz.get_width.to_s
+	    h['height'] = sz.get_height.to_s
+	    ext = '.' + sz.get_type.downcase
+	elsif orig_name != nil
+	    ext = orig_name[/\.(\w+)$/].to_s
+	else
+	    ext = ''
+	end
+
+	location = DEF::MANAGED_FILES_PATH
+	while FileTest.exist?( location )
+	    temp_loc = ( rand(99999999) + 100 ).to_s
+	    dir = temp_loc.slice!(0..1)
+	    temp_loc = dir + '/' + temp_loc
+	    location = DEF::MANAGED_FILES_PATH + temp_loc + ext
+	end
+
+	begin
+	    f = File.new( location, "w" )
+	rescue
+	    Dir.mkdir( DEF::MANAGED_FILES_PATH + dir )
+	    retry
+	end
+
+	f.write( var )
+	f.close
+
+	h['bytes'] = File.size( location )
+
+	h['location'] = temp_loc + ext
+	h
+    end
+
+    def set_type=(var)
 	@tp = var
-	DB.instance.exec( 'update web_file set type = ' + var.db_pk.to_s )
+	DB.instance.exec( 'update web_file set file_type = ' + var.db_pk.to_s )
     end
 
 end
