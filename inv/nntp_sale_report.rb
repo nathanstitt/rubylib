@@ -69,5 +69,8 @@ if ARGV[0]
     f.close
 end
 
-puts s.post( msg )
+res = s.post( msg )
+
+puts res if res[0..2] != '240'
+
 
