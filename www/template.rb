@@ -53,7 +53,7 @@ class Template
     end
 
     def output_all( http_header=true )
-	$r.std_header if http_header
+	$r.std_header if http_header && ! $r.header_sent
 	header
 	output
 	footer

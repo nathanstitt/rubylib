@@ -212,7 +212,7 @@ module INV
 
 
 	def add( sku, qty, item, category )
-	    raise Error::CorpListDenied.new( sku ) if ! $u.can_order?(sku,qty)
+	    raise Error::CorpListDenied.new( sku,$u ) if ! $u.can_order?(sku,qty)
 	    ret = nil
 	    @skus.each_index { |x| 
 		s=@skus[x]

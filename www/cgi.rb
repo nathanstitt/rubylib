@@ -227,34 +227,8 @@ class CGI
 	options.each{|key, value|
 	    buf += key + ": " + value.to_s + EOL
 	}
-	if defined?(MOD_RUBY)
-	    table = Apache::request.headers_out
-	    buf.scan(/([^:]+): (.+)#{EOL}/n){ |name, value|
-		$stderr.printf("name:%s value:%s\n", name, value) if $DEBUG
-		case name
-		when 'Set-Cookie'
-		    table.add($1, $2)
-		when /^status$/ni
-		    Apache::request.status_line = value
-		    Apache::request.status = value.to_i
-		when /^content-type$/ni
-		    Apache::request.content_type = value
-		when /^content-encoding$/ni
-		    Apache::request.content_encoding = value
-		when /^location$/ni
-		    if Apache::request.status == 200
-			Apache::request.status = 302
-		    end
-		    Apache::request.headers_out[name] = value
-		else
-		    Apache::request.headers_out[name] = value
-		end
-	    }
-	    Apache::request.send_http_header
-	    ''
-	else
-	    buf + EOL
-	end
+	buf + EOL
+
     end # header()
 
     def out(options = "text/html")
