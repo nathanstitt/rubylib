@@ -1,0 +1,93 @@
+require 'test/unit'
+require 'inv/sku'
+require 'inv/attribute'
+
+class INV_SKU_test < Test::Unit::TestCase
+
+
+    def setup
+	DB.instance.exec('delete from item');
+	DB.instance.exec("select setval('item_seq',1)");
+
+	DB.instance.exec('delete from sku');
+	DB.instance.exec("select setval('sku_seq',1)");
+    end
+
+    def teardown
+	DB.instance.exec('delete from item');
+	DB.instance.exec("select setval('item_seq',1)");
+
+	DB.instance.exec('delete from sku');
+	DB.instance.exec("select setval('sku_seq',1)");
+    end
+
+    def test_new_sku
+
+	i = INV::Item.new( item_hash  )
+	assert_equal( i.db_pk, 2 )
+
+	s = INV::SKU.new( sku_hash )
+	assert_equal( s.db_pk, 2 )
+	
+	assert_equal( s.item,sku_hash['item'] )
+	assert_equal( s.code,sku_hash['code'] )
+	assert_equal( s.descrip,sku_hash['descrip'] )
+	assert_equal( s.um,sku_hash['um'] )
+	assert_equal( s.price1,sku_hash['price1'] )
+	assert_equal( s.level1,sku_hash['level1'] )
+	assert_equal( s.price2,sku_hash['price2'] )
+    end
+
+    def test_attributes
+	i = INV::Item.new( item_hash  )
+	assert_equal( i.db_pk, 2 )
+
+	s = INV::SKU.new( sku_hash )
+	assert_equal( s.db_pk, 2 )
+
+	assert_equal ( s.attributes.length, 0 )
+
+	a1 = INV::Attribute.new ( Hash[ 'name','color' ] );
+	a2 = INV::Attribute_Value.new( Hash['value','red','attribute',a1.db_pk ] )
+
+	assert_equal( a2.attribute, a1.db_pk )
+
+	s.add_attribute( a2 )
+	
+	assert_equal ( s.attributes.length, 1 )
+    end
+
+    def sku_hash
+	Hash[ \
+	    'item',2, \
+	    'code','0002', \
+	    'descrip','flashlight, black, white beam, w/90 flash per minute', \
+	    'um','each',
+	    'price1',1.85,
+	    'level1',1,
+	    'price2',1.75,
+	    'level2',2,
+	    'price3',1.65,
+	    'level3',3,
+	    'price4',1.55,
+	    'level4',4,
+	    'price5',1.45,
+	    'level5',5,
+	    'price6',1.35,
+	    'level6',6
+	]
+    end
+
+    def item_hash
+	Hash[ \
+	    "code","0032", \
+	    "title","Able 2 12 Volt Tear Drop", \
+	    "short_descrip","90 flashes per minute, enhanced by polished reflector.  Complte with 10 foot cord", \
+	    "long_descrip", "Gear-driven unit delivers 90 flashes per minute with the bulb mounted base down for longer life. Flash enhanced by a highly polished reflector. Complete with a 10-foot coiled cord with cigarette lighter plug, mounting plate and vinyl backview shield. Available in amber, blue or red."
+	]
+    end
+    
+
+end
+
+

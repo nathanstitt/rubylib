@@ -1,0 +1,67 @@
+require 'singleton'
+require 'postgres'
+
+class DB  < PGconn
+  include Singleton
+
+    NUMERICOID = 1700
+    INT4OID = 23
+    TEXTOID = 25
+
+  def initialize
+    pghost = nil
+    pgport = nil
+    pgoptions = nil
+    pgtty = nil
+    dbname = "nas"
+    PGconn.connect(pghost,pgport,pgoptions,pgtty,dbname)
+  end
+
+  def seq_value( seq )
+      res = self.exec("select currval(" + DB.quote( seq ) + ")" )
+      res.getvalue(0,0).to_i;
+  end
+
+  def insert( sqlstmt, seq )
+      exec( sqlstmt )
+      seq_value( seq )
+  end
+
+  def DB.quote( val )
+      if ( val.kind_of? Fixnum )
+	  val.to_s
+      else
+	  '\''+val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )+'\''
+      end
+  end
+
+  def DB.type( key )
+      if key == NUMERICOID
+	  'to_f'
+      elsif key == INT4OID
+	  'to_i'
+      else
+	  'to_s'
+      end
+  end
+
+
+  def dump( sqlstmt )
+      res = self.exec( sqlstmt )
+      printf("\n%s rows\n",res.num_tuples )
+      for fld in res.fields
+	  printf("%-15s",fld)
+      end
+      printf("\n")
+      
+      res.result.each do |tupl|
+	  tupl.each do |fld|
+	      printf("%-15s",fld)
+	  end
+	  printf("\n")
+      end
+  end
+
+end
+
+

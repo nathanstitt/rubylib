@@ -1,0 +1,142 @@
+\c template1
+
+drop database nas;
+
+create database nas;
+
+\c nas;
+
+CREATE SEQUENCE item_seq;
+CREATE TABLE item (
+   id int default nextval('item_seq') primary key,
+   code text NOT NULL,
+   title text NOT NULL,
+   short_descrip text NOT NULL,
+   long_descrip text NOT NULL
+);
+CREATE UNIQUE INDEX item_index1 ON item(code);
+
+CREATE SEQUENCE category_seq;
+CREATE TABLE category (
+   id int default nextval('category_seq') primary key,
+   parent_id int NULL,
+   name text NOT NULL,
+   present_order numeric NULL
+);
+CREATE INDEX category_index ON category(parent_id);
+
+CREATE TABLE item_category (
+   item int NOT NULL
+	REFERENCES item(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+   category int NOT NULL
+	REFERENCES category(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+CREATE INDEX item_category_index1 ON item_category(item);
+CREATE INDEX item_category_index2 ON item_category(category);
+
+
+CREATE SEQUENCE sku_seq;
+CREATE TABLE sku (
+   id int default nextval('sku_seq') primary key,
+   item int NOT NULL
+	REFERENCES item(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+   code text NOT NULL,
+   descrip text NOT NULL,
+   um text NOT NULL,
+   price1 numeric(2) NOT NULL,
+   level1 int NOT NULL,
+   price2 numeric(2) NOT NULL,
+   level2 int NOT NULL,
+   price3 numeric(2) NOT NULL,
+   level3 int NOT NULL,
+   price4 numeric(2) NOT NULL,
+   level4 int NOT NULL,
+   price5 numeric(2) NOT NULL,
+   level5 int NOT NULL,
+   price6 numeric(2) NOT NULL,
+   level6 int NOT NULL
+);
+CREATE UNIQUE INDEX sku_index1 ON sku(code);
+CREATE UNIQUE INDEX sku_index2 ON sku(item);
+
+
+CREATE SEQUENCE attribute_seq;
+CREATE TABLE attribute (
+   id int default nextval('attribute_seq')  primary key,
+   name text NOT NULL
+);
+
+
+
+CREATE SEQUENCE item_attributes_seq;
+CREATE TABLE item_attributes (
+   id int default nextval('item_attributes_seq')  primary key,
+   item int NOT NULL
+	REFERENCES item(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+   attribute int NOT NULL,
+   present_order int NOT NULL
+);
+CREATE INDEX item_attributes_index1 ON item_attributes(item);
+CREATE UNIQUE INDEX item_attributes_index2 ON item_attributes(item,attribute);
+
+
+
+CREATE SEQUENCE attribute_value_seq;
+CREATE TABLE attribute_value (
+   id int default nextval('attribute_value_seq') primary key,
+   attribute int NOT NULL
+	REFERENCES attribute(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+   value text NOT NULL
+);
+CREATE INDEX attribute_value_index1 ON attribute_value(attribute);
+CREATE UNIQUE INDEX attribute_value_index2 ON attribute_value(attribute,value);
+
+CREATE TABLE sku_attribute_value (
+   sku int NOT NULL
+	REFERENCES sku(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+   attribute_value int NOT NULL
+	REFERENCES attribute_value(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+CREATE UNIQUE INDEX sku_attribute_value_index1 ON sku_attribute_value(sku);
+
+
+CREATE TABLE illegal_attributes (
+   item int NOT NULL
+	REFERENCES item(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+   selected_value int NOT NULL
+	REFERENCES attribute_value(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+   illegal_value int NOT NULL
+	REFERENCES attribute_value(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+CREATE INDEX illegal_attributes_index1 ON illegal_attributes(item);
+CREATE UNIQUE INDEX illegal_attributes_index2 ON illegal_attributes(item,selected_value,illegal_value);
