@@ -2,12 +2,13 @@
 
 module LocalConfig
 
-    module PG
+    module DB
 	HOST = 'nas.office.allmed.net'
 	PORT = nil
 	OPTIONS = nil
 	TTY = nil
 	DB = 'nas'
+	USER = 'nas'
 	PASS = ''
     end
 

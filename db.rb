@@ -24,12 +24,13 @@ class DB
     BOOLOID = 16
 
     def initialize
-	@conn = PGconn.connect( LocalConfig::PG::HOST,
-			       LocalConfig::PG::PORT,
-			       LocalConfig::PG::OPTIONS,
-			       LocalConfig::PG::TTY,
-			       LocalConfig::PG::DB,
-			       LocalConfig::PG::PASS )
+	@conn = PGconn.connect( LocalConfig::DB::HOST,
+			       LocalConfig::DB::PORT,
+			       LocalConfig::DB::OPTIONS,
+			       LocalConfig::DB::TTY,
+			       LocalConfig::DB::DB,
+			       LocalConfig::DB::USER,
+			       LocalConfig::DB::PASS )
     end
 
   def seq_value( seq )
