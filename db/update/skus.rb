@@ -32,7 +32,7 @@ module Update
 	    yield [ 'fix null unitmeasre' , 'update arinvt set unitmeasre = \'\' where unitmeasre is null' ]
 	    yield [ 'fix null descrip2', 'update arinvt set descrip2 = \'\' where descrip2 is null' ]
 	    yield [ 'fix null isbn', 'update arinvt set isbn = \'\' where isbn is null' ]
-
+	    yield [ 'index on item','CREATE INDEX arinvt_indx1 on arinvt( item )']
 	    sql=<<-EOS
 	    update sku set
 	        descrip = arinvt.descrip2,
@@ -49,7 +49,8 @@ module Update
 		level5 = arinvt.level5, 
 		price6 = arinvt.price6, 
 		level6 = arinvt.glevel6,
-		isbn   = arinvt.isbn
+		isbn   = arinvt.isbn,
+		on_hand= arinvt.onhand
 	    where
 	        sku.code = arinvt.item
 	    EOS
@@ -68,7 +69,8 @@ module Update
 		price4,level4,
 		price5,level5,
 		price6,level6,
-		isbn
+		isbn,
+		onhand
 	    from 
 	        arinvt 
 	    where 

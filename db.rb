@@ -4,6 +4,7 @@ require 'singleton'
 require 'nas/time'
 require 'nas/local_config'
 require 'nas/money/Money'
+require 'nas/db/comma'
 
 module NAS
 
@@ -189,7 +190,7 @@ class DB
 	if res.num_tuples > 0
 	    for i in 0..res.num_fields-1
 		ret.push( DB.convert( res.type( i ), res.getvalue( 0, i ),sqlstmt ) )
-
+		
 	    end
 	end
 	ret

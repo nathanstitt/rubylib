@@ -195,6 +195,9 @@ CREATE TABLE sku (
    level5 text NULL,
    price6 numeric(7,2) NOT NULL,
    level6 text NULL,
+   last_order date not null,
+   order_point int not null,
+   on_hand int not null,
    isbn text null
 );
 CREATE UNIQUE INDEX sku_index1 ON sku(code);
@@ -1127,5 +1130,9 @@ LANGUAGE 'sql';
 CREATE FUNCTION end_of_last_month() RETURNS date STABLE AS
     'SELECT ( now() - ( extract( DAY from  now() ) ||'' day'')::interval )::date'
 LANGUAGE 'sql';
+
+
+
+CREATE FUNCTION sbt_date( text ) returns date IMMUTABLE  AS 'select to_date( $1, ''MM/DD/YY'' )' language 'SQL';
 
 ----------------  end forum ------------

@@ -6,7 +6,7 @@ require 'nas/inv/web_order_category'
 require 'nas/payment/credit_card/background_authorize'
 
 require 'nas/util'
-require 'rmail'
+require 'nas/rmail'
 require 'net/smtp'
 
 module NAS
