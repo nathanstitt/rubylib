@@ -45,18 +45,20 @@ class ParseSO
     end
 
     def get_comments( pos, so )
-	comment = String.new
+	comments=Array.new
 	pos.times do
 	    if @lines[ pos ].size > 1
 		while @lines[ pos ].size > 1
-		    comment=@lines[ pos ].strip+"\n"+comment
+		    comments.push(@lines[ pos ].strip)
 		    pos-=1
 		end
 		break
 	    end
 	    pos-=1
 	end
-	so.comments=comment.strip
+	comment=String.new
+	comments.reverse_each{ | line | comment+=line+"\n" }
+	so.comments=comment
     end
 
     def get_totals( pos, so )
@@ -151,7 +153,7 @@ class ParseSO
     def make_address( lines )
 
 	addr = Hash.new
-	while lines.size > 4 || lines[ lines.size ].length < 6
+	while lines.size > 4 || lines[ lines.size-1 ].length < 6
 	    lines.pop
 	end
 	last = lines.pop
