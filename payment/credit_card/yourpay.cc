@@ -192,7 +192,7 @@ authorize_from_internet( VALUE self, VALUE rb_order, VALUE rb_card ){
   	op.put("state",quote_xml( temp_str, STR2CSTR( rb_funcall( rb_card, rb_method_state,0 ) ) ) );
   	op.put("zip",quote_xml( temp_str, STR2CSTR( rb_funcall( rb_card, rb_method_zip,0 ) ) ) );
   	op.put("country",quote_xml( temp_str, STR2CSTR( rb_funcall( rb_card, rb_method_country,0 ) ) ) );
-
+	op.put("addrnum",quote_xml( temp_str,  STR2CSTR( rb_funcall( rb_card, rb_method_address, 0 ) ) ) );
  	// add 'billing to order
  	order.addPart("billing", op );
 
