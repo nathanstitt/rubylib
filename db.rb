@@ -26,7 +26,7 @@ class DB  < PGconn
     def initialize
 puts 'DB-Conn to: ' + LocalConfig::PG::HOST
 
-	PGconn.connect( LocalConfig::PG::HOST,
+	DB.connect( LocalConfig::PG::HOST,
 		       LocalConfig::PG::PORT,
 		       LocalConfig::PG::OPTIONS,
 		       LocalConfig::PG::TTY,
