@@ -163,7 +163,7 @@ class DB
 	    end
 	    sqlstmt << ' from ' << self.type::DB_TABLE << ' where ' << db_pk_name << ' = ' << DB.quote( id )
 	    res = DB.instance.exec( sqlstmt )
-	    if res.result.size == 0
+	    if res.status != DB::TUPLES_OK
 		raise Error.new('Database Query Failed',sqlstmt )
 	    else
 		row=res.result[0]

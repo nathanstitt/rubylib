@@ -244,6 +244,23 @@ CREATE TABLE attribute_order (
 CREATE INDEX attribute_order_index1 ON attribute_order(item);
 CREATE UNIQUE INDEX attribute_order_index2 ON attribute_order(item,attribute_id);
 
+CREATE SEQUENCE roles_seq;
+CREATE TABLE roles (
+    id int default nextval('user_seq')  primary key,
+    name text not null,
+    description text not null
+);
+CREATE UNIQUE INDEX roles_index1 ON roles( name );
+
+copy roles (id,name,description ) from stdin;
+1	GENERAL_MODIFY	perform general modifications to site
+2	ITEM_MODIFY	modify items
+3	SKU_MODIFY	modify skus and set up new skus
+4	CATEGORY_MODIFY	modify item categories and set up new ones
+5	ATTR_MODIFY	modify item and sku attributes
+\.
+
+
 CREATE SEQUENCE users_seq;
 CREATE TABLE users (
     id int default nextval('user_seq')  primary key,
@@ -255,6 +272,23 @@ CREATE TABLE users (
 CREATE UNIQUE INDEX users_index1 ON users( login );
 CREATE UNIQUE INDEX users_index2 ON users( ticket );
 CREATE UNIQUE INDEX users_index3 ON users( login,password );
+
+CREATE SEQUENCE users_roles_seq;
+CREATE TABLE users_roles_roles (
+    role_id int NOT NULL
+	REFERENCES role(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+    user_id int not null
+	REFERENCES user(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+);
+CREATE INDEX users_roles_index1 ON users_roles( role_id );
+CREATE INDEX users_roles_index2 ON users_roles( user_id );
+CREATE UNIQUE INDEX users_roles_index3 ON users_roles( role_id,user_id );
 
 CREATE SEQUENCE cart_item_seq;
 CREATE TABLE cart_item (

@@ -20,9 +20,9 @@ class DEF
     ATTR_TEXT_PROMPT  = 3
 
     # various administration roles
-    ROLE_GENERAL_MODIFY  = 0
-    ROLE_ITEM_MODIFY     = 1
-    ROLE_SKU_MODIFY      = 2
-    ROLE_CATEGORY_MODIFY = 3
-    ROLE_ATTR_MODIFY     = 4
+    ROLE_GENERAL_MODIFY  = 1
+    ROLE_ITEM_MODIFY     = 2
+    ROLE_SKU_MODIFY      = 3
+    ROLE_CATEGORY_MODIFY = 4
+    ROLE_ATTR_MODIFY     = 5
 end
