@@ -91,7 +91,7 @@ struct item_storage
 				std::list< attribute_storage >::iterator end,
 				set_value_t our_values, VALUE rb_ary 
 				);
-	void 	read_skus( int new_id );
+	void 	read_skus();
 	void    set_attribute_order( size_t aid, size_t order );
 	// array holding our skus
 	VALUE 				skus;

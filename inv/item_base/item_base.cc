@@ -47,9 +47,20 @@ ItemBase_init( VALUE self, VALUE obj )
 {
 	item_storage *item;
  	Data_Get_Struct(self, item_storage, item);
-	item->read_skus( NUM2INT(obj) );
+	item->id = NUM2INT(obj);
+	item->read_skus();
 	return self;
 }
+
+static VALUE
+ItemBase_refresh_skus( VALUE self )
+{
+	item_storage *item;
+ 	Data_Get_Struct(self, item_storage, item);
+	item->read_skus();
+	return Qtrue;
+}
+
 
 static VALUE
 ItemBase_sku_attributes( VALUE obj )
@@ -330,6 +341,7 @@ Init_ItemBase(){
 	rb_define_method(cItemBase, "initialize", RB_METHOD(ItemBase_init), 1 );
 	rb_define_method(cItemBase, "has_attributes?", RB_METHOD(ItemBase_has_attributes), 0 );
 	rb_define_method(cItemBase, "sku_attributes", RB_METHOD(ItemBase_sku_attributes), 0 );
+	rb_define_method(cItemBase, "refresh_skus", RB_METHOD(ItemBase_refresh_skus), 0 );
 	rb_define_method(cItemBase, "skus_with_values", RB_METHOD(ItemBase_skus_with_values ), 1 );
 	rb_define_method(cItemBase, "attributes_for_pass", RB_METHOD(ItemBase_attributes_for_pass), 2 );
 	rb_define_method(cItemBase, "attribute_values_for_attribute", RB_METHOD(ItemBase_attribute_values_for_attribute), 2 );

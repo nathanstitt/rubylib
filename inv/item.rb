@@ -3,6 +3,7 @@ require 'nas/inv/category'
 require 'nas/inv/attribute'
 require 'nas/inv/attribute_value'
 require 'nas/inv/sku'
+require 'nas/www/default-elements'
 require 'nas/inv/item_base/ItemBase'
 require 'nas/db'
 require 'nas/util'
@@ -55,48 +56,58 @@ class Item < ItemBase
 	DB.instance.exec('insert into sku_items ( sku, item ) values (' << sku.db_pk.to_s << ',' << db_pk.to_s << ')' )
     end
 
-    def rm_discount( prefix )
-	new_skus = Array.new
+
+    def rm_discount( prefix='WEB' )
 	for s in skus
-	    if s.webonly
-		s.webonly=false
+	    if s.webonly?
+		new_sku=nil
+		matches = SKU.find( s.code.gsub( prefix, '' ), false )
+		new_sku=matches.first if ! matches.empty?
+		if new_sku
+		    db_unlink_sku( s )
+		    s.destroy if 1 == s.items.size
+		    db_add_sku( new_sku ) if ! skus.include?( new_sku )
+		end
 	    end
 	end
+	refresh_skus
     end
 
-    def make_discounted( prefix, price )
-	new_skus = Array.new
-
+    def make_discounted(  price, prefix='WEB' )
 	for s in skus
-	    if s.webonly
+	    if s.webonly?
 		new_sku = s
 	    else
 		new_sku = s.create_clone( prefix + s.code )
-		if ( new_sku )
-		    new_sku.webonly = true
-
-		    if price.has_key? 'percent'
-			new_price = price['percent']
-			new_price = new_sku.price1 - ( new_sku.price1 * ( new_price / 100 ) )
-		    elsif price.has_key? 'level'
-			new_price = price['level']
-			method = new_sku.method( 'price' + new_price.to_s )
-			new_price = method.call
-		    else
-			new_sku.price1 = price['value']
+		if ! new_sku
+		    count=0
+		    new_sku=SKU.find( prefix+s.code ).first
+		    while ! new_sku.items.empty?
+			count+=1
+			new_sku=s.create_clone( prefix + count.to_s + s.code )
 		    end
-		    new_sku.set_all_prices_to( new_price )
 		end
-	    end
-	    if ( new_sku )
+		new_sku.webonly = true
+
+		if price.has_key? 'percent'
+		    new_price = price['percent']
+		    new_price = new_sku.price1 - ( new_sku.price1 * ( new_price / 100 ) )
+		elsif price.has_key? 'level'
+		    new_price = price['level']
+		    method = new_sku.method( 'price' + new_price.to_s )
+		    new_price = method.call
+		else
+		    new_price = price['value']
+		end
+		new_sku.price1=new_price
+
 		db_unlink_sku( s )
-		new_skus.push( new_sku )
 		db_add_sku( new_sku )
-	    else
-		new_skus.push( s )
+
 	    end
 	end
-	@skus = new_skus
+	refresh_skus();
+
     end
 
     def categories
@@ -201,7 +212,7 @@ class Item < ItemBase
 
     def thumbnail
 	for f in self.files
-	    if f.get_type == DEF::IMG_RGB_THUMBNAIL_T
+	    if f.get_type == NAS::WWW::IMG_RGB_THUMBNAIL_T
 		return f
 	    end
 	end
@@ -210,7 +221,7 @@ class Item < ItemBase
 
     def Item.get_thumb( item_id )
 	res = DB.instance.exec( 'select ' << WebFile.fields << ' from ' << WebFile::DB_TABLE << ' where file_type = ' <<
-                                           DEF::IMG_RGB_THUMBNAIL_T.db_pk.to_s << ' and exists ( ' << \
+                                           WWW::IMG_RGB_THUMBNAIL_T.db_pk.to_s << ' and exists ( ' << \
 			       'select item_file.web_file from item_file where item_file.web_file = web_file.id and item_file.item = ' << \
 			       item_id.to_s << ') order by web_file.present_order' );
 	if res.num_tuples > 0

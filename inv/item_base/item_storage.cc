@@ -314,42 +314,23 @@ item_storage::validate_combo( unsigned int pass,
 }
 
 
+
+
 void
-item_storage::read_skus( int new_id )
+item_storage::read_skus()
 {
-	id = new_id;
-	this->skus = rb_ary_new();
 
-	VALUE db = rb_eval_string("NAS::DB.instance.conn");
-	Data_Get_Struct(db, PGconn, this->conn);
-
-	int i,row;
-	char dest[10];
-
-	snprintf( dest,10,"%i",id );
-
-	VALUE 	cur_attr;
-
-	gnu::hash_map<int,VALUE> attributes;
-	gnu::hash_map<int,VALUE> attribute_values;
-
-	VALUE 	inv 	    = rb_eval_string("INV");
-	ID 	sku_id 	    = rb_intern("SKU");
-	ID 	attr_val_id = rb_intern("AttributeValue");
-	ID 	attr_id     = rb_intern("Attribute");
-
-	VALUE 	sku = rb_const_get(inv,sku_id);
-	VALUE 	attr 	 = rb_const_get(inv,attr_id);
-	VALUE 	attr_val = rb_const_get(inv,attr_val_id);
-
+	VALUE 	money = rb_path2class("Money");
+	VALUE 	sku = rb_path2class("NAS::INV::SKU");
+	VALUE 	attr 	 = rb_path2class("NAS::INV::Attribute");
+	VALUE 	attr_val = rb_path2class("NAS::INV::AttributeValue");
 
 	ID 	new_method 	   = rb_intern("new");
 	ID 	find_method 	   = rb_intern("find");
 	ID 	set_attribute 	   = rb_intern("attribute=");
 	ID 	push_attribute_val = rb_intern("push_attribute_value");
 
-
-	VALUE 	id	     = rb_str_new2("id");
+	VALUE 	db_pk	     = rb_str_new2("id");
 	VALUE 	webonly	     = rb_str_new2("webonly");
 	VALUE 	code 	     = rb_str_new2("code");
 	VALUE 	descrip      = rb_str_new2("descrip" );
@@ -370,6 +351,22 @@ item_storage::read_skus( int new_id )
 	VALUE 	type_id	     = rb_str_new2("type_id");
 	VALUE 	attribute_id = rb_str_new2("attribute_id");
 	VALUE 	value	     = rb_str_new2("value");
+
+	this->skus = rb_ary_new();
+
+	VALUE db = rb_eval_string("NAS::DB.instance.conn");
+	Data_Get_Struct(db, PGconn, this->conn);
+
+	int i,row;
+	char dest[10];
+
+	snprintf( dest,10,"%i",id );
+
+	VALUE 	cur_attr;
+
+	gnu::hash_map<int,VALUE> attributes;
+	gnu::hash_map<int,VALUE> attribute_values;
+
 
 	std::list<size_t> sku_values;
 	VALUE hash = rb_hash_new();
@@ -415,21 +412,22 @@ item_storage::read_skus( int new_id )
   		}
 
  		rb_hash_aset( hash,code, rb_str_new2(PQgetvalue(res,row,4 ) ) );
+
  		rb_hash_aset( hash,descrip,rb_str_new2(PQgetvalue(res,row,5 ) ) );
 
  		rb_hash_aset( hash,um,rb_str_new2(PQgetvalue(res,row,6 ) ) );
 
-		rb_hash_aset( hash,price1,rb_float_new( strtod( PQgetvalue(res,row,7 ),NULL) ) );
+		rb_hash_aset( hash,price1, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,7 ),NULL) ) ) );
 		rb_hash_aset( hash,level1,INT2FIX( atoi( PQgetvalue(res,row,8 ) ) ) );
-		rb_hash_aset( hash,price2,rb_float_new( strtod( PQgetvalue(res,row,9 ),NULL) ) );
+		rb_hash_aset( hash,price2, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,9 ),NULL) ) ) );
 		rb_hash_aset( hash,level2,INT2FIX( atoi( PQgetvalue(res,row,10 ) ) ) );
-		rb_hash_aset( hash,price3,rb_float_new( strtod( PQgetvalue(res,row,11 ),NULL) ) );
+		rb_hash_aset( hash,price3, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,11 ),NULL) ) ) );
 		rb_hash_aset( hash,level3,INT2FIX( atoi( PQgetvalue(res,row,12 ) ) ) );
-		rb_hash_aset( hash,price4,rb_float_new( strtod( PQgetvalue(res,row,13 ),NULL) ) );
+		rb_hash_aset( hash,price4, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,13 ),NULL) ) ) );
 		rb_hash_aset( hash,level4,INT2FIX( atoi( PQgetvalue(res,row,14 ) ) ) );
-		rb_hash_aset( hash,price5,rb_float_new( strtod( PQgetvalue(res,row,15 ),NULL) ) );
+		rb_hash_aset( hash,price5, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,15 ),NULL) ) ) );
 		rb_hash_aset( hash,level5,INT2FIX( atoi( PQgetvalue(res,row,16 ) ) ) );
-		rb_hash_aset( hash,price6,rb_float_new( strtod( PQgetvalue(res,row,17 ),NULL) ) );
+		rb_hash_aset( hash,price6, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,17 ),NULL) ) ) );
 		rb_hash_aset( hash,level6,INT2FIX( atoi( PQgetvalue(res,row,18 ) ) ) );
 		rb_hash_aset( hash,name,rb_str_new2(PQgetvalue(res,row,19 ) ) );
 		rb_hash_aset( hash,type_id,INT2FIX( atoi( PQgetvalue(res,row,20 ) ) ) );
@@ -457,7 +455,7 @@ item_storage::read_skus( int new_id )
  			}
 
    			sid=PQgetvalue(res,row,0);
-			rb_hash_aset( hash,id, INT2FIX( atoi( sid ) ) );
+			rb_hash_aset( hash,db_pk, INT2FIX( atoi( sid ) ) );
   			cur_sku=rb_funcall( sku, new_method,1,hash );
 
 			// create an entry in our sku_attribute_values hash

@@ -31,6 +31,15 @@ class Card
 	end
     end
 
+    def Card.find( first, last )
+	res=DB.instance.exec( "select cc_authorizations.id,#{Card.fields} from #{DB_TABLE}, cc_authorizations where cc_authorizations.card_id = credit_cards.id and credit_cards.card_num like '#{first}%#{last}'" )
+	res.each do| row |
+	    card=Card.new( Util.DB2Hash( res, row ) )
+	    card.authorization=Authorization.new( row[0] )
+	    yield card
+	end
+    end
+
 end
 
 end # module CreditCard

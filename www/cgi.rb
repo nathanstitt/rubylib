@@ -433,7 +433,8 @@ class CGI
 	       body.rewind
 	       eval <<-END
 	       def body.local_path
-		   #{body.path.dump}
+		   String.new
+		   #body.path.dump
 	       end
 	       END
 	       /Content-Disposition:.* filename="?([^\";]*)"?/ni.match(head)

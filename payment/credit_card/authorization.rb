@@ -30,6 +30,14 @@ class Authorization
 	end
     end
 
+    def batch
+	res=DB.instance.exec( "select #{Batch.fields} from cc_batch where charging_authorization_id = #{self.db_pk.to_s}" )
+	if res.num_tuples > 0
+	    return Batch.new( Util.DB2Hash( res, res.result.first ) )
+	end
+	nil
+    end
+
     def charging_authorization
 	if ! @ch_tran
 	    res=DB.instance.exec("select #{fields} from cc_authorizations where sono = #{DB.quote(@sono)} and amount >= #{DB.quote(@charge_amount)} and used='f' and processor_approved='t' order by amount asc limit 1")

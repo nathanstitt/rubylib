@@ -19,7 +19,7 @@ class Category
 
     def Category.top_level
 	cats = Array.new
-	res = DB.instance.exec('select ' << fields <<  ' from ' << DB_TABLE << ' where parent_id = 0 order by present_order' )
+	res = DB.instance.exec('select ' << fields <<  ' from ' << DB_TABLE << ' where parent_id = 0 order by present_order, name' )
 	res.each do | tuple |
 	    cats.push( INV::Category.new( Util.DB2Hash( res, tuple ) ) )
 	end
@@ -36,6 +36,10 @@ class Category
 	    end
 	end
 	@breadcrumbs
+    end
+
+    def has_long_descrip?
+	self.long_descrip && self.long_descrip.size > 5
     end
 
     def emblem
@@ -62,42 +66,12 @@ class Category
 	@emblem_id = nil
     end
 
-    def move_cat( up )
-	p_last_po = last_po = nil
-	sqlstmt = 'select id, present_order from category where parent_id = ' << @parent_id.to_s  << 'order by present_order'
-	if up
-	    sqlstmt += ' asc'
-	else
-	    sqlstmt += ' desc'
-	end
-	res = DB.instance.exec( sqlstmt )
-	res.each do | tuple |
-	    if tuple[0].to_i == db_pk
-		if last_po
-		    if p_last_po
-			val = (p_last_po-last_po).to_f
-			val = (val/2)
-			val += last_po;
-		    else
-			val = last_po-0.01
-		    end
-		end
-		self.send( "present_order=", val )
-	    end
-	    if last_po != nil
-		p_last_po = last_po
-	    end
-	    last_po = tuple[1].to_f
-	end
-    end
-    private :move_cat
-
     def move_up
-	move_cat(true)
+	Util.MoveCollection( self.parent.children, self, true )
     end
 
     def move_down
-	move_cat(false)
+	Util.MoveCollection( self.parent.children, self, false )
     end
 
     def is_root
@@ -150,7 +124,7 @@ class Category
     def children
 	if ! @children
 	    @children = Array.new
-	    res = DB.instance.exec('select ' << fields << ' from ' << DB_TABLE << ' where parent_id = ' << db_pk.to_s << ' order by present_order asc' )
+	    res = DB.instance.exec('select ' << fields << ' from ' << DB_TABLE << ' where parent_id = ' << db_pk.to_s << ' order by present_order asc, name asc' )
 	    res.each do | tuple |
 		@children.push( INV::Category.new( Util.DB2Hash( res, tuple ) ) )
 	    end

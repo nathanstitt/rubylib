@@ -6,10 +6,10 @@ module NAS
 module WWW
 
 
-    IMG_NAV_ELEMENT_T    = FileType.new( 1 ) 
-    IMG_RGB_THUMBNAIL_T  = FileType.new( 2 )
-    IMG_RGB_MEDIUM_T     = FileType.new( 3 )
-    IMG_EMBLEM_T         = FileType.new( 4 )
+    IMG_NAV_ELEMENT_T    = WebFile::Type.new( 1 ) 
+    IMG_RGB_THUMBNAIL_T  = WebFile::Type.new( 2 )
+    IMG_RGB_MEDIUM_T     = WebFile::Type.new( 3 )
+    IMG_EMBLEM_T         = WebFile::Type.new( 4 )
 
     IMG_DEL              = WebFile.new( 1 )
     IMG_BLANK_THUMB      = WebFile.new( 2 )

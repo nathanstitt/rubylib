@@ -48,11 +48,11 @@ class Role
     # various default administration roles
     MASTER_MODIFY   = Role.new( 1 )
     ITEM_MODIFY     = Role.new( 2 )
-    SKU_MODIFY      = User::Role.new( 3 )
-    CATEGORY_MODIFY = User::Role.new( 4 )
-    ATTR_MODIFY     = User::Role.new( 5 )
-    USER_MODIFY     = User::Role.new( 6 )
-    SKU_CREATE      = User::Role.new( 7 )
+    SKU_MODIFY      = Role.new( 3 )
+    CATEGORY_MODIFY = Role.new( 4 )
+    ATTR_MODIFY     = Role.new( 5 )
+    USER_MODIFY     = Role.new( 6 )
+    SKU_CREATE      = Role.new( 7 )
 
 end # class roles
 

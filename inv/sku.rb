@@ -1,6 +1,7 @@
+
 require 'nas/db'
-require 'nas/inv/item'
 require 'nas/inv/attribute'
+
 
 module NAS
 
@@ -24,6 +25,10 @@ class SKU
 
     def returned?
 	false
+    end
+
+    def webonly?
+	self.webonly
     end
 
     def price( customer=nil )
@@ -65,11 +70,6 @@ class SKU
 	end
     end
 
-    def set_all_prices_to( new_price )
-	@price1 = new_price
-	@price2= @price3= @price4= @price5= @price6= @level1= @level2= @level3= @level4= @level5= @level6= 0
-	DB.instance.exec('update ' + DB_TABLE + ' set price1=0, level1=0, price2=0, level2=0, price3=0, level3=0, price4=0, level4=0, price5=0, level5=0, price6=0, level6=0  where id=' + db_pk.to_s );
-    end
 
     def destroy
 	DB.instance.exec('delete from ' + DB_TABLE + ' where id = ' + db_pk.to_s )

@@ -2,6 +2,37 @@ module NAS
 
 class Util
 
+
+    def Util.MoveCollection( collection,obj,up )
+	next_last = last = nil
+	if up
+	    coll = collection
+	else
+	    coll = collection.reverse
+	end
+	count = 0;
+	for is in coll
+	    count += 1
+	    if obj == is
+		if last
+		    if next_last
+			val = (next_last-last).to_f
+			val = (val/2)
+			val += last
+		    else
+			val = last - 0.10
+		    end
+		end
+		obj.present_order = val;
+		break
+	    else
+		is.present_order = count
+	    end
+	    next_last = last if last
+	    last = is.present_order
+	end
+    end
+
     def Util.DB2Hash( res, tup, h = Hash.new )
 	i = 0
 	tup.each do | field |
@@ -26,7 +57,7 @@ class Util
     end
 
     def Util.CGI_Saver( obj, cgi )
-	for method in obj.type::DB_FIELDS
+	for method in obj.class::DB_FIELDS
 	    if cgi.has_key? method
 		val = cgi[ method ].first
 		val = cgi[ method ].first.read if val.is_a? StringIO

@@ -1,12 +1,70 @@
-require 'eruby'
+require 'nas/www/eruby'
 require 'nas/error'
 
 module NAS
 
 module WWW
 
+
 class Template
     COMPILER = ERuby::Compiler.new
+    class DevNull
+	def write(str)	end
+    end
+    DEVNULL = DevNull.new
+    NONE=0
+
+    def header=( file, rooted = true )
+	if file == NONE
+	    @header = NONE
+	else
+	    file = NAS::LocalConfig::HTDOCS_ROOT + file if rooted
+	    @header=COMPILER.compile_file(  File.new( file ) )
+	end
+    end
+
+    def footer=( file, rooted = true )
+	if file == NONE
+	    @footer = NONE
+	else
+	    file = NAS::LocalConfig::HTDOCS_ROOT + file if rooted
+	    @footer=COMPILER.compile_file(  File.new( file ) )
+	end
+    end
+
+    def header
+	if @header != NONE
+	    if @header
+		eval_file(@header)
+	    else
+		NAS::WWW::HTML_HEADER.output
+	    end
+	end
+    end
+
+    def footer
+	if @footer != NONE
+	    if @footer
+		eval_file(@footer)
+	    else
+		NAS::WWW::HTML_FOOTER.output
+	    end
+	end
+    end
+
+    def compiled_contents
+	@compiled_file
+    end
+
+    def eval_file( str )
+	begin
+	    eval( str,binding )
+	rescue Exception=>e
+	    m=e.to_s.gsub("(eval):",'')
+	    m.gsub!("in `output': ",'');
+	    raise "#{str}:#{m}\n"
+	end
+    end
 
     def initialize( file, rooted = true )
 	file = NAS::LocalConfig::TEMPLATE_ROOT + file if rooted
@@ -14,19 +72,26 @@ class Template
 	reload
     end
 
+
     def reload
-	@compiled_file = COMPILER.compile_file( File.new( @file_name ) )
+	file = File.new( @file_name )
+	oldout = $stdout
+	$stdout=DEVNULL
+	str =  COMPILER.compile_string( file.gets("\n") )
+	begin
+	    eval(str, binding )
+	rescue Exception => e
+	end
+	$stdout=oldout
+	file.rewind
+	@compiled_file = COMPILER.compile_file( file )
     end
 
     def output
 	reload # FIXME THIS IS ONLY FOR DEBUGING
-	begin
-	    eval( @compiled_file )
-	rescue  Exception
-	    raise TemplateOutputError.new( @file_name, $! )
-	end
-	NAS::LocalConfig::HTTP_OK
+	return eval_file( @compiled_file )
     end
+
 
     def Template.output( file, rooted = true )
 	file = NAS::LocalConfig::TEMPLATE_ROOT + file if rooted

@@ -72,7 +72,7 @@ CREATE TABLE web_file (
 	bytes int not null,
 	height int null,
 	width int null,
-	present_order  numeric(2,1) default 0
+	present_order  real default 0
 );
 CREATE INDEX web_file_index1 ON web_file(file_type);
 CREATE INDEX web_file_index2 ON web_file(descrip);
@@ -114,7 +114,7 @@ CREATE TABLE category (
 	ON UPDATE CASCADE,
    short_descrip text NULL,
    long_descrip text NULL,
-   present_order numeric(2,1) default 0
+   present_order real default 0
 );
 CREATE INDEX category_index ON category(parent_id);
 
@@ -234,7 +234,7 @@ CREATE TABLE item_attributes (
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-   present_order numeric(2,1) default 0
+   present_order real default 0
 );
 CREATE INDEX item_attributes_index1 ON item_attributes( item_id );
 
@@ -499,7 +499,7 @@ CREATE SEQUENCE sku_collection_seq;
 CREATE TABLE sku_collection (
   id int default nextval('sku_collection_seq') primary key,
   qty int NOT NULL DEFAULT 1,
-  present_order numeric(2,1) default 1,
+  present_order real default 1,
   sku_id int NOT NULL DEFAULT 1
 	REFERENCES sku(id)
 	MATCH FULL
