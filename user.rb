@@ -29,7 +29,7 @@ class AnonUser
     def corp_admin?
 	return false
     end
-    def can_order?( sku )
+    def can_order?( sku,qty )
 	return true
     end
     def address
