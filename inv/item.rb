@@ -15,7 +15,7 @@ class Item < ItemBase
     
     DB_TABLE = 'item'
     DB_SEQ = 'item_seq'
-    DB_FIELDS = Array['id', 'title', 'short_descrip', 'long_descrip']
+    DB_FIELDS = Array['id', 'title', 'short_descrip', 'long_descrip','qty']
     include DB::Row
 
     alias_method :name, :title
@@ -58,7 +58,8 @@ class Item < ItemBase
 	if ! @breadcrumbs
 	    @breadcrumbs = Array.new
 	    @breadcrumbs.push( self )
-	    @breadcrumbs.concat( categories[0].breadcrumb )
+	    c = categories
+	    @breadcrumbs.concat( c.first.breadcrumb ) if ! c.empty?
 	end
 	@breadcrumbs
     end
@@ -81,7 +82,9 @@ class Item < ItemBase
      def attributes
  	if ! @attributes
  	    @attributes = Array.new
- 	    res = DB.instance.exec( 'select attribute.id, attribute.name, attribute.type_id from attribute, item_attributes where attribute.id = item_attributes.attribute_id and item_attributes.item_id = ' <<  db_pk.to_s << ' order by item_attributes.present_order' )
+ 	    res = DB.instance.exec( 'select attribute.id, attribute.name, attribute.type_id from attribute, item_attributes where '
+				   << 'attribute.id = item_attributes.attribute_id and item_attributes.item_id = ' 
+				   <<  db_pk.to_s << ' order by item_attributes.present_order' )
  	    res.each do | tuple |
  		@attributes.push( INV::Attribute.find( Util.DB2Hash( res, tuple ) ) )
  	    end
@@ -105,7 +108,9 @@ class Item < ItemBase
 
 
     def move_attr_up( attr )
-	neworder = DB.instance.singleval( 'SELECT present_order-1 from item_attributes where present_order < ( select present_order from item_attributes where item_id = ' << db_pk.to_s << ' and attribute_id = ' << attr.db_pk.to_s << ' limit 1 ) order by present_order limit 1' )
+	neworder = DB.instance.singleval( 'SELECT present_order-1 from item_attributes where ' 
+					 << 'present_order < ( select present_order from item_attributes where item_id = ' 
+					 << db_pk.to_s << ' and attribute_id = ' << attr.db_pk.to_s << ' limit 1 ) order by present_order limit 1' )
 	if ! neworder
 	    neworder = 1
 	end
@@ -114,7 +119,9 @@ class Item < ItemBase
     end
     
     def move_attr_down( attr )
-	neworder = DB.instance.singleval( 'SELECT present_order+1 from item_attributes where present_order > ( select present_order from item_attributes where item_id = ' << db_pk.to_s << ' and attribute_id = ' << attr.db_pk.to_s << ' limit 1 ) order by present_order limit 1' )
+	neworder = DB.instance.singleval( 'SELECT present_order+1 from item_attributes where ' 
+					 << 'present_order > ( select present_order from item_attributes where item_id = ' 
+					 << db_pk.to_s << ' and attribute_id = ' << attr.db_pk.to_s << ' limit 1 ) order by present_order limit 1' )
 	if ! neworder
 	    neworder = 1
 	end
@@ -133,7 +140,8 @@ class Item < ItemBase
     end
 
     def Item.get_thumb( item_id )
-	res = DB.instance.exec( 'select ' << WebFile.fields << ' from ' << WebFile::DB_TABLE << ' where file_type = ' << DEF::IMG_RGB_THUMBNAIL_T.db_pk.to_s << ' and exists ( ' << \
+	res = DB.instance.exec( 'select ' << WebFile.fields << ' from ' << WebFile::DB_TABLE << ' where file_type = ' 
+			       << DEF::IMG_RGB_THUMBNAIL_T.db_pk.to_s << ' and exists ( ' << \
 			       'select item_file.web_file from item_file where item_file.web_file = web_file.id and item_file.item = ' << \
 			       item_id.to_s << ') order by web_file.present_order' );
 	if res.num_tuples > 0

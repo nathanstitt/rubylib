@@ -32,8 +32,8 @@ class String
 end
 
 s = "sit"
-regex = Regexp.new( /#{s}/ )
-puts  "insensitive"  =~ regex
+regex = Regexp.new( /^192\.168\.0|^12\.10\.125/ )
+puts  "12.10.125.6"  =~ regex
 
 __END__
 

@@ -15,6 +15,14 @@ class Util
 	h
     end
     
+    def Util.CGI_Hash_Creator( type, cgi )
+	ret=Hash.new
+	for method in type::DB_FIELDS
+	    if cgi.has_key? method
+		ret[ method ] = cgi[ method ].first
+	    end
+	end
+    end
 
     def Util.CGI_Saver( obj, cgi )
 	for method in obj.type::DB_FIELDS

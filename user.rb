@@ -57,7 +57,8 @@ end
 class User
     DB_TABLE = 'users'
     DB_SEQ = 'users_seq'
-    DB_FIELDS = Array[ 'id','login','password','ticket', 'timeout', 'company', 'name', 'address1', 'address2', 'city', 'state', 'zip', 'phone', 'country', 'disabled', 'createdon' ]
+    DB_FIELDS = Array[ 'id','login','password','ticket', 'timeout', 'company', 'name', 'address1',
+	'address2', 'city', 'state', 'zip', 'phone', 'country', 'disabled', 'createdon' ]
     DEFAULT_TIMEOUT = 1800
     include DB::Row
     ANON_USER =  AnonUser.new
@@ -154,6 +155,14 @@ class User
 	ret
     end
 
+    def User.find( login )
+	ret = Array.new
+	res =  DB.instance.exec( 'select ' << fields << ' from users where login like \'' + DB.quote( login ) + '%\' order by login' )
+	res.each do | tuple |
+	    ret.push( User.new( Util.DB2Hash( res, tuple ) ) )
+	end
+	ret
+    end
 
 end
 

@@ -44,11 +44,15 @@ class DB  < PGconn
       super( sql )
   end
 
-  def DB.quote( val )
+  def DB.quote( val,surround=true )
       if  val.kind_of? Numeric   	
 	  val.to_s
       else
-	  '\''+val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )+'\''
+	  if surround
+	      '\''+val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )+'\''
+	  else
+	      val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )
+	  end
       end
   end
 

@@ -41,6 +41,11 @@ class Role
 	ret
     end
 
+    def Role.all
+
+
+    end
+
 end # class roles
 
 end # class User

@@ -20,6 +20,8 @@ class SKU
 	@attribute_values.push( av )
     end
 
+
+
     def clone_attributes( sku )
 	clear_attributes
 	DB.instance.exec \
@@ -82,14 +84,6 @@ class SKU
 	@attribute_values
     end
 
-    def SKU.find( code )
-	skus = Array.new
-	res = DB.instance.exec( 'select ' << fields << ' from ' << DB_TABLE << ' where code like ' << DB.quote( code << '%') )
-	res.each do | tuple |
-	    skus.push( INV::SKU.new( Util.DB2Hash( res, tuple ) ) )
-	end
-	skus
-    end
 
     def has_attribute?( attr )
 	attributes.include?( attr )
@@ -140,6 +134,15 @@ class SKU
 	end
     end
 
+    def categories
+	ret = Array.new
+	items.each{ | item |
+	    cats = item.categories
+	    cats.each{| c | ret.push( c ) if ! ret.include?( c ) }
+	}
+	ret	
+    end
+
     def items
 	if  ! @items
 	    @items = Array.new
@@ -152,6 +155,24 @@ class SKU
 	@items
     end
 
+
+    def SKU.find( code )
+	skus = Array.new
+	res = DB.instance.exec( 'select ' << fields << ' from ' << DB_TABLE << ' where code like ' << DB.quote( code << '%') )
+	res.each do | tuple |
+	    skus.push( INV::SKU.new( Util.DB2Hash( res, tuple ) ) )
+	end
+	skus
+    end
+
+    def SKU.webonly
+	skus = Array.new
+	res = DB.instance.exec( 'select ' << fields << ' from ' << DB_TABLE << ' where webonly = \'t\'' )
+	res.each do | tuple |
+	    skus.push( INV::SKU.new( Util.DB2Hash( res, tuple ) ) )
+	end
+	skus
+    end
 end
 
 end # module inv

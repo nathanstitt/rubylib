@@ -11,9 +11,10 @@ CREATE TABLE item (
    id int default nextval('item_seq') primary key,
    title text NOT NULL,
    short_descrip text NOT NULL,
-   long_descrip text NOT NULL
+   long_descrip text NOT NULL,
+   qty int null
 );
-CREATE UNIQUE INDEX item_index1 ON item(code);
+CREATE INDEX item_index1 ON item(qty);
 
 CREATE SEQUENCE file_type_seq;
 CREATE TABLE file_type (
@@ -332,9 +333,10 @@ copy roles (id,name,description ) from stdin;
 4	CATEGORY_MODIFY	modify item categories and set up new ones
 5	ATTR_MODIFY	modify item and sku attributes
 6	USER_MODIFY	create or modify users
+7	SKU_CREATE	create skus
 \.
 
-SELECT pg_catalog.setval ('roles_seq', 6, true);
+SELECT pg_catalog.setval ('roles_seq', 7, true);
 
 
 

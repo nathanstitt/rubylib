@@ -102,11 +102,18 @@ class Category
 	@parent_id == 0
     end
 
-    def items
+    def items( show_all=false )
 	if  ! @items
 	    @items = Array.new
-	    res = DB.instance.exec( 'select ' << Item.fields << ' from ' << Item::DB_TABLE << ' where exists( ' << \
-				   'select item.id from item_category where item_category.item = item.id and item_category.category = ' << db_pk.to_s << ')' )
+
+	    sql = 'select ' << Item.fields << ' from ' << Item::DB_TABLE << ' where exists( ' 
+	        << 'select item.id from item_category where item_category.item = item.id and ' 
+
+	    sql << '( item.qty is null or item.qty > 0 ) ' if ! show_all
+
+	    sql <<  'and item_category.category = ' << db_pk.to_s << ')'
+	    
+	    res = DB.instance.exec( sql )
 	    res.each do | tuple |
 		@items.push( INV::Item.new( Util.DB2Hash( res, tuple ) ) )
 	    end

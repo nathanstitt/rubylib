@@ -23,6 +23,7 @@ class DEF
     IMG_UP_ARROW         = WebFile.new( 4 )
     IMG_DOWN_ARROW       = WebFile.new( 5 )
 
+    LOCAL_NETMASK_REGEX  = Regexp.new( /^192\.168\.0|^12\.10\.125/ )
 
     HTTP_OK     = 200
     HTTP_404 	= 404
@@ -41,6 +42,7 @@ class DEF
     ROLE_CATEGORY_MODIFY = 4
     ROLE_ATTR_MODIFY     = 5
     ROLE_USER_MODIFY     = 6
+    ROLE_SKU_CREATE      = 7
 
     OP_HIDE_IMG          = 1
 
