@@ -7,6 +7,7 @@ class WebOrderCategory <  DBTables::WebOrderCategory
 
     NEW_ORDER_CATEGORY_ID=1
     COMPLETED_CATEGORY_ID=2
+    CREDIT_HOLD_CATEGORY_ID=3
 
     def initialize( var )
 	super( var )
@@ -29,6 +30,14 @@ class WebOrderCategory <  DBTables::WebOrderCategory
 
     def WebOrderCategory::Default
 	WebOrderCategory.new( Array[ 1, 'New Orders' ] )
+    end
+
+    def WebOrderCategory::Completed
+	WebOrderCategory.new( Array[ 2, 'Completed' ] )
+    end
+
+    def WebOrderCategory::CreditHold
+	WebOrderCategory.new( Array[ 3, 'Credit Hold' ] )
     end
 
 end
