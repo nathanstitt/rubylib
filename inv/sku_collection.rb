@@ -1,6 +1,7 @@
 require 'nas/db'
 require 'nas/inv/item'
 require 'nas/inv/attribute'
+require 'nas/www'
 
 module NAS
 
@@ -10,7 +11,7 @@ module INV
 
 	DB_TABLE = 'sku_collection'
 	DB_SEQ = 'sku_collection_seq'
-	DB_FIELDS=Array['id','qty','present_order','sku_id','item_id','category_id']
+	DB_FIELDS=Array['id','qty','present_order','sku_id','item_id','category_id','extra_info']
 	include DB::Row
 
 	def initialize( var )
@@ -33,6 +34,18 @@ module INV
 	    @category
 	end
 
+	def htmlized_description
+	    ret=sku.descrip
+	    if ! extra_info.is_a? NilClass
+		ret << '<div class="skuXinfo">' << NAS::WWW.nl2br( extra_info ) << '</div>'
+	    end
+	    ret
+	end
+
+	def description
+	    sku.descrip+self.extra_info
+	end
+
 	def destroy
 	    DB.instance.exec( 'delete from ' << DB_TABLE << ' where id = ' << db_pk.to_s )
 	end
@@ -42,7 +55,7 @@ module INV
 
     class SKU_Collection
 	attr_reader :skus, :ticket
-	
+
 	def initialize( ticket )
 	    @ticket = ticket
 	    read_skus
@@ -108,7 +121,7 @@ module INV
 	    ret = nil
 	    @skus.each_index { |x| 
 		s=@skus[x]
-		if s.sku.db_pk == sku.db_pk
+		if s.sku.db_pk == sku.db_pk && s.extra_info.nil?
 		    s.qty += qty
 		    @skus.delete_at( x )
 		    ret = s

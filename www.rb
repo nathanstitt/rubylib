@@ -17,6 +17,10 @@ module WWW
 	    WWW.spacer( image.height, image.width )
 	end
     end
+
+    def WWW.nl2br( txt )
+	txt.gsub( "\n",'<br>')
+    end
 end
 
 end
