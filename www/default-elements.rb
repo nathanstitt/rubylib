@@ -27,6 +27,8 @@ module WWW
 
     IMG_PROCESS      = WebFile.new( 13 )
 
+    PROCESSING_IMG   = WebFile.new( 15 )
+
     HTML_HEADER = WWW::Template.new( 'default-header.html' )
     HTML_FOOTER = WWW::Template.new( 'default-footer.html' )
 
