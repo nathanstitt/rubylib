@@ -29,11 +29,12 @@ class Authorization
 	    'Name/Address comparison not available, zip code does not match'
 	when 'XX'
 	    'Name/Address comparisons not available, zip code comparison not available'
+	when ''
+	    'No AVS Returned'
 	else
 	    'Unkown AVS Code'
 	end
     end
-
 
     DB_TABLE = 'cc_authorizations'
     DB_SEQ = 'cc_authorizations_seq'
