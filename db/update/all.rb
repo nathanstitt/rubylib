@@ -4,6 +4,7 @@ require 'nas/db/update'
 require 'nas/db/update/tables'
 require 'nas/db/update/customers'
 require 'nas/db/update/skus'
+require 'optparse'
 
 module NAS
 class DB
@@ -44,9 +45,26 @@ end # module Update
 end # class DB
 end # module NAS
 
+
+
 if __FILE__ == $0
+    quiet = false
+
+    ARGV.options do |q|p
+	q.def_option('--quiet','only display error messages'){ quiet = true }
+	q.parse!
+    end or exit(1)
+
     all = NAS::DB::Update::All.new
-    all.do { | success,msg | 
-	puts msg
-    }
+
+    if quiet
+	all.do { | success,msg | 
+	    puts msg if ! success
+	}
+    else
+	all.do { | success,msg | 
+	    puts msg
+	}
+    end
+
 end
