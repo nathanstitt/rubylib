@@ -21,7 +21,7 @@ class Batch
     def initialize( var )
 	initialize_vars( var )
 	@authorization = Authorization.new( @authorization_id )
-	@authorization.charging_amount=@amount
+	@authorization.charge_amount=@amount
 	if ( @charging_authorization_id )
 	    @charging_authorization=Authorization.new( @charging_authorization_id )
 	else
