@@ -71,7 +71,7 @@ class Batch
 	sql=<<-EOS
 	    select 
 	#{fields} 
-	from #{DB_TABLE}, #{Authorization::DB_TABLE} where #{DB_TABLE}.id = #{Authorization::DB_TABLE}.card_id and #{Authorization::DB_TABLE}.sono=#{DB.quote(sono)}
+	from #{DB_TABLE}, #{Authorization::DB_TABLE} where #{DB_TABLE}.authorization_id = #{Authorization::DB_TABLE}.id and #{Authorization::DB_TABLE}.sono=#{DB.quote(sono)}
 	EOS
 $stderr.puts sql
 	res = DB.instance.exec( sql )
