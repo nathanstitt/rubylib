@@ -335,8 +335,8 @@ CREATE TABLE users (
 CREATE UNIQUE INDEX users_index1 ON users( login,password,disabled );
 CREATE UNIQUE INDEX users_index2 ON users( ticket,last_access );
 
-insert into users ( login,customer_id,password,email ) values ( 'nas','FMkkIT6WPZq0Y','nathan@allmed.net' );
-insert into users ( login,customer_id,password,email ) values ( 'holiday','86xNec5TtlPZo','holiday@allmed.net' );
+insert into users ( login,password,email ) values ( 'nas','FMkkIT6WPZq0Y','nathan@allmed.net' );
+insert into users ( login,password,email ) values ( 'holiday','86xNec5TtlPZo','holiday@allmed.net' );
 
 create sequence payments_seq;
 create table payments (
