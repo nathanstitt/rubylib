@@ -27,7 +27,7 @@ class Master
     
 
     def custom_sql
-	sql do |name,sql| 
+	self.sql do |name,sql| 
 	    success = true
 	    msg = "Performing #{name} - "
 	    begin
@@ -51,7 +51,7 @@ class Master
 	    file = "/tmp/#{datum[1]}-#{rand(1000).to_s}.dbf"
 	    msg = "Retrieved http://#{NAS::LocalConfig::SBT_SERVER}/#{datum[0]} - "
 	    datum.push( file )
-	    command = "wget --quiet  'http://#{NAS::LocalConfig::SBT_SERVER}/#{datum[0]}' -O #{file}"
+	    command = "wget   'http://#{NAS::LocalConfig::SBT_SERVER}/#{datum[0]}' -O #{file}"
 	    res = system(command)
 	    if res
 		msg+= "OK\n"

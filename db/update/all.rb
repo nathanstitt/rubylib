@@ -10,7 +10,6 @@ module NAS
 class DB
 module Update
 
-
     class All
 
 	def do

@@ -141,7 +141,7 @@ module INV
 
         def handling
 	    if @user && ( @user.open_billing? || @user.reseller? ) && self.subtotal < 75
-		return Mone.new( 5 )
+		return Money.new( 5 )
 	    else
 		return Money.new
 	    end
