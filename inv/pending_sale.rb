@@ -43,7 +43,6 @@ class PendingSale
 	sale = ::NAS::INV::Sale.new( Hash[
 				   'customer_id' => customer.db_pk,
 				   'subtotal' => subtotal,
-				   'tax' => tax,
 				   'occured' => Time.new,
 			       ] )
 	for payment in payments

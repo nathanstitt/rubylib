@@ -147,7 +147,6 @@ CREATE TABLE sku (
    code text NOT NULL,
    descrip text NOT NULL,
    um text NOT NULL,
-   discount int not null default 0,
    price1 numeric NOT NULL,
    level1 text NULL,
    price2 numeric NOT NULL,
@@ -367,8 +366,6 @@ create index sales_index1 on sales( 	date_trunc('day', occured ) );
 create sequence payments_seq;
 create table payments (
   id int default nextval('payments_seq')  primary key,
-  subtotal numeric not null,
-  received timestamp not null default now(),
   amount numeric not null,
   change numeric null,
   transaction_id text null,
@@ -665,7 +662,7 @@ create table so_sku (
   unit_price text NULL,
   ext_price text NULL
 );
-create unique index so_sku_indx1 on so_sku(bin,req,num,descrip,unit_price,ext_price);
+create unique index so_sku_indx1 on so_sku(bin,req,code,descrip,unit_price,ext_price);
 
 
 create sequence so_sku_xref_seq;
