@@ -18,7 +18,7 @@ class Search
 	@results.empty?
     end
 
-    SEARCH   = LocalConfig::SEARCH_BIN
+    SEARCH   = LocalConfig::SEARCH::SEARCH_BIN
 #ITE_ROOT     + '/search/htsearch -c ' + NAS::LocalConfig::SITE_CONF + 'htdig.conf '
     REGEX    = Regexp.new( /[0-9]+$/ )
     NO_FIND_REGEX  = Regexp.new( /NOFINDUM/ )
