@@ -606,6 +606,8 @@ create table so_proc_step (
    processor text not null,
    occured timestamp not null
 );
+CREATE index so_proc_step_indx1 on so_proc_step(id,occured);
+CREATE index so_proc_step_indx2 on so_proc_step(occured);
 
 create sequence sales_order_seq;
 create table sales_order (
@@ -648,7 +650,7 @@ create table sales_order (
 	on delete set null
 );
 create  index sales_order_indx1 on sales_order(custno);
-
+CREATE INDEX sales_order_indx2 on sales_order(picked);
 
 
 CREATE SEQUENCE so_sku_seq;

@@ -157,7 +157,7 @@ class SalesOrder < DBTables::SalesOrder
     def skus
 	if ! @skus
 	    @skus = Array.new
-	    sql = "select #{SOSKU.fields} from #{SOSKU.table},so_sku_xref  where so_sku_xref.sales_sku_id=so_sku.id and so_sku_xref.sales_order_id=#{pk} order by bin"
+	    sql = "select #{SOSKU.fields} from #{SOSKU.table},so_sku_xref  where so_sku_xref.sales_sku_id=so_sku.id and so_sku_xref.sales_order_id=#{pk} order by bin, so_sku_xref.id"
 	    res=DB.instance.exec( sql )
 	    res.each do | tuple |
 		sku = SOSKU.new( Util.DB2Hash( res, tuple ) )
