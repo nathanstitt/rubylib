@@ -254,7 +254,7 @@ class WHHandPrintPackSlip < WHPackSlip
        super
        return if @suppress_headings
        self.SetLargeFont
-       Cell( SKUWIDTHS[0], 5, sku.req.to_s, 0, 0, 'C' )
+       Cell( SKUWIDTHS[0], 5, 'Req', 'B', 0,'C' )
        Cell( SKUWIDTHS[1], 5, '',    'B', 0)
        Cell( SKUWIDTHS[2], 5, 'Ship', 'B', 0,'C' )
        Cell( SKUWIDTHS[3], 5, '',    'B', 0)
@@ -268,7 +268,7 @@ class WHHandPrintPackSlip < WHPackSlip
 
    def add_sku( sku )
        self.SetFixedFont
-       Cell( SKUWIDTHS[0], 5, '', 'B', 0, 'C' )
+       Cell( SKUWIDTHS[0], 5, sku.req.to_s, 0, 0, 'C' )
        Cell( SKUWIDTHS[1], 8, '', 0, 0, 'C' )
        Cell( SKUWIDTHS[2], 5, '', 'B', 0, 'C' )
        Cell( SKUWIDTHS[3], 8, '', 0, 0, 'C' )
