@@ -12,6 +12,14 @@ SET SESSION AUTHORIZATION 'allmed';
 -- \c allmed;
 
 
+create table error_log (
+  id serial not null primary key,
+  emailed bool not null default 'f',
+  type text not null,
+  occured timestamp not null default now(),
+  message text not null
+);
+
 create table table_update (
   id int not null primary key,
   date_entered timestamp not null default now(),
@@ -779,7 +787,7 @@ create table web_order_charges(
   amount numeric(7,2) not null
 );
 
-create unique index web_order_charges_indx1 on web_order_charges(web_order_id,charge_name);
+create unique index web_order_charges_indx1 on web_order_charges(web_order_id,name);
 
 -- insert into web_order_charges ( select id, 'Shipping', shipping_charged  from web_order where shipping_charged>0 );
 -- ALTER TABLE web_order DROP COLUMN shipping_charged ;

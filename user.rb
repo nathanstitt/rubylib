@@ -29,7 +29,6 @@ class User <  Customer
         where
     EOS
 
-
     def initialize( array )
 	super( array )
 	@roles=Array.new
@@ -84,14 +83,16 @@ class User <  Customer
     def past_skus_ordered
 	if ! @past_skus_ordered
 	    @past_skus_ordered=Hash.new
-	    res=DB.instance.exec("select a.code,a.qty,round(extract(epoch from (now()-b.received_on) )/86400) from web_order_sku a, web_order b where a.web_order_id = b.id and now()-b.received_on < #{LocalConfig::CORP_LIST_MAX_INTERVAL} and b.user_id=#{db_pk} order by b.received_on desc")
+	    sql = "select a.code,a.qty,round(extract(epoch from (now()-b.received_on) )/86400), extract(epoch from b.received_on) from web_order_sku a, web_order b where a.web_order_id = b.id and now()-b.received_on < '#{LocalConfig::CORP_LIST_MAX_INTERVAL} days'::interval and b.user_id=#{db_pk} order by b.received_on desc"
+	    $stderr.puts sql
+	    res=DB.instance.exec( sql )
 	    res.each do | tuple |
 		ary=@past_skus_ordered[ tuple[0] ]
 		if ! ary
 		    ary=Array.new
 		    @past_skus_ordered[ tuple[0] ]=ary
 		end
-		ary.push( Array[ tuple[1].to_i, tuple[2].to_i ] )
+		ary.push( Array[ tuple[1].to_i, tuple[2].to_i,Time.at( tuple[3].to_i ) ] )
 	    end
 	end
 	@past_skus_ordered
@@ -104,7 +105,7 @@ class User <  Customer
 	if osku
 	    qty=qty
 	    osku.each{ | tupl |
-		if tupl.last > inter
+		if tupl[1] > inter
 		    return true;
 		else
 		    qty+=tupl.first

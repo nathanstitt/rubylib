@@ -17,6 +17,7 @@ module INV
 	    super( var )
 	end
 
+
 	def SkuRef.load( var, sku, item, category )
 	    sr=SkuRef.new( var )
 	    sr.set_objs( sku,item,category)
@@ -317,9 +318,9 @@ module INV
 	end
 
 	def default_present_order
-	    ret=0
+	    ret=1000
 	    @refs.each{ | ref |
-		ret = ref.present_order+1 if ref.present_order > ret
+		ret = ref.present_order-1 if ref.present_order < ret
 	    }
 	    ret
 	end
@@ -459,7 +460,7 @@ module INV
 	end
 
 	def default_present_order
-	    1
+	    0
 	end
 
 	def CorpList.set_extra(s, info )

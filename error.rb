@@ -3,6 +3,11 @@ module NAS
 
 module Error
 
+
+def Error::Log( type, msg )
+    DB.instance.exec( "insert into error_log ( type,message ) values ( #{DB.quote(type)},#{DB.quote(msg)} )" )
+end
+
 class Std < RuntimeError
     attr_reader :user_msg, :system_msg, :stack
 
