@@ -847,3 +847,51 @@ create table cc_batch (
 );
 
 create index cc_batch_indx1 on cc_batch(complete);
+
+
+
+-------------- end credit cards --------
+
+
+-------------- begin forum -------------
+
+
+create sequence forums_seq;
+create table forums (
+  id int default nextval('forums_seq') primary key,
+  name text,
+  descrip text
+);
+
+create sequence forum_post_parents_seq;
+create table forum_post_parents (
+  id bigint default nextval('forum_post_parents_seq') primary key,
+  post_id bigint not null
+	REFERENCES forum_post(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  parent_id bigint not null
+	REFERENCES forum_post(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+create index forum_post_parents_indx1 on forum_post_parents( parent_id );
+
+create sequence forum_post_seq;
+create table forum_post (
+ id bigint default nextval('forum_post_seq') primary key,
+ parent_id bigint null
+	REFERENCES forum_post(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+ poster text not null,
+ subject text not null,
+ body text not null,
+ internal boolean null
+);
+create index forum_post_indx1 on forum_post( parent_id );
+
+----------------  end forum ------------

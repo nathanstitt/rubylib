@@ -74,6 +74,7 @@ Charge_from_batch( VALUE self, VALUE batch ){
 	buf[0]='\0';
 	order.toXML(buf);
 
+	return Qtrue;
 }
 
 
