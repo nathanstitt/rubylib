@@ -50,6 +50,7 @@ class Authorization
 
     def Authorization.with_sono( sono, approved )
 	res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE + ' where sono = ' + DB.quote( sono ) + ' and approved = ' + DB.quote( approved ) )
+$stderr.puts 'select ' + fields + ' from ' + DB_TABLE + ' where sono = ' + DB.quote( sono ) + ' and approved = ' + DB.quote( approved )
 	res.each do| row |
 	    yield Authorization.new( Util.DB2Hash( res, row ) )
 	end
