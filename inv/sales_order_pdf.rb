@@ -1,7 +1,7 @@
 require 'nas/inv/sales_order'
 #require 'panda'
 #require 'nas/pdf/ezwriter'
-require 'pdflib'
+require 'nas/pdflib'
 
 module NAS
 
