@@ -12,17 +12,15 @@ def INV::Price( sku, customer=nil )
 	ret=sku.discount_price
     elsif ( customer )  # DONT EVEN ASK HOW THIS CONVOLUTION OF ASTOUNDING LOGIC CAME TO BE
 	if customer.skulevel > 0
-		levelMethod = sku.method( 'level' + customer.skulevel.to_s )
-		level = levelMethod.call
-		level = level.to_i if level
-		if level && level > 0
-		    priceLevel = level.to_s
-		else
-		    priceLevel = customer.pricelevel.to_s
-		end
+	    level = sku.method( 'level' + customer.skulevel.to_s ).call
+	    if level && level.to_i > 0
+		priceLevel = level.to_s
 	    else
 		priceLevel = customer.pricelevel.to_s
 	    end
+	else
+	    priceLevel = customer.pricelevel.to_s
+	end
 	ret=sku.method( 'price' + priceLevel ).call
     else
 	ret=sku.price1
