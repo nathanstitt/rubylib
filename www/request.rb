@@ -30,7 +30,7 @@ class Req < CGI
 	@uri = env_table['REQUEST_URI']
 	@uri.gsub!(/\?.*$/,'')
     end
-
+ 
     def empty?
 	keys.empty?
     end
