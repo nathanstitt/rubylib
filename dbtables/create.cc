@@ -150,6 +150,7 @@ Init_dbtables(){
 	rb_require("nas/db");
 	rb_require("nas/www/request");
 	rb_require("nas/money/Money");
+	rb_require("parsedate");
 	rb_require("date");
 	RB_MONEY_T = rb_path2class("Money");
 	RB_DATE_T = rb_path2class("Date");
@@ -165,10 +166,10 @@ Init_dbtables(){
 
 VALUE
 make_date( char *value ){
-	string s("Time.at(");
-	s+=value;
-	s+=".to_i)";
-	return rb_eval_string(s.c_str());
+	stringstream s;
+	s << "d=ParseDate::parsedate( '" << value << "',true )\n"
+	  << "Time.local( d[0],d[1], d[2], d[3], d[4], d[5] )";
+	return rb_eval_string(s.str().c_str());
 }
 
 
