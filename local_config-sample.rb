@@ -29,9 +29,11 @@ module LocalConfig
 	    Accounts.cash
 	end
 
+
     end
 
-
-
+    DISPLAY_POLE_PORT = '/dev/ttyS0'
+    CASH_DRAWER_PORT = '/dev/lp0'
+    
 end
   
