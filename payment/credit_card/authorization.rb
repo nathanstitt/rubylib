@@ -29,7 +29,7 @@ class Authorization
 
     def charging_transaction
 	sql = "select transaction from cc_authorizations where sono = #{DB.quote(@sono)} and amount > #{DB.quote(@charge_amt)} and used='f' order by amount asc limit 1"
-puts sql
+$stderr.puts puts sql
 	@ch_tran = DB.instance.singleval(sql) if ! @ch_tran
 	@ch_tran
     end
