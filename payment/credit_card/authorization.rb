@@ -1,6 +1,6 @@
 require 'nas/db'
 require 'nas/util'
-
+require 'socket'
 module NAS
 
 class Payment
@@ -9,47 +9,7 @@ class CreditCard
 
 class Authorization
 
-    DB_TABLE = 'cc_authorizations'
-    DB_SEQ = 'cc_authorizations_seq'
-    DB_FIELDS = Array[ 'id','should_charge','transaction','sono','amount','name','avs','descrip','allmed_approved','charged_from','charged_by','TIMEdate_recorded','used','status','processor_approved','code','comments' ]
-
-    include DB::Row
-
-    attr_accessor :charge_amount
-    
-    def initialize( var )
-	initialize_vars( var )
-	@charge_amount=should_charge
-    end
-
-    def charging_transaction
-	if charging_authorization
-	    charging_authorization.transaction
-	else
-	    nil
-	end
-    end
-
-    def batch
-	res=DB.instance.exec( "select #{Batch.fields} from cc_batch where charging_authorization_id = #{self.db_pk.to_s} and status='#{Batch::APPROVED}'" )
-	if res.num_tuples > 0
-	    return Batch.new( Util.DB2Hash( res, res.result.first ) )
-	end
-	nil
-    end
-
-    def charging_authorization
-	if ! @ch_tran
-	    res=DB.instance.exec("select #{fields} from cc_authorizations where sono = #{DB.quote(@sono)} and amount >= #{DB.quote(@charge_amount)} and used='f' and processor_approved='t' order by amount asc limit 1")
-	    res.each do| row |
-		@ch_tran=Authorization.new( Util.DB2Hash( res, row ) )
-	    end
-	end
-	@ch_tran
-    end
-
-    def avs_explanation
-	avs=@avs[ 0...2 ]
+    def AVS_Explain(avs)
 	case avs
 	when 'YY'
 	    'Name/Address matches, zip code matches'
@@ -72,6 +32,88 @@ class Authorization
 	else
 	    'Unkown AVS Code'
 	end
+    end
+
+
+
+    DB_TABLE = 'cc_authorizations'
+    DB_SEQ = 'cc_authorizations_seq'
+    DB_FIELDS = Array[ 'id','should_charge','transaction','sono','amount','name','avs','descrip','allmed_approved','charged_from','charged_by','TIMEdate_recorded','used','status','processor_approved','code','comments' ]
+
+    include DB::Row
+
+    attr_accessor :charge_amount
+    
+    def initialize( var )
+	initialize_vars( var )
+	@charge_amount=should_charge
+    end
+
+    def charging_transaction
+	if charging_authorization
+	    charging_authorization.transaction
+	else
+	    nil
+	end
+    end
+
+    def Authorization.CreateFromWeb( results, order,card )
+	if DB.instance.singleval("select count(*) from cc_authorizations where sono = 'WEB#{order.db_pk}'") > 0
+	    amount='1.00'
+	else
+	    amount=order.amount_pending_charge.to_s
+	end
+	if ! results.has_key? 'error'
+	    desc=AVS_Explain( results['avs'][0..2] )
+	else
+	    desc=results['error']
+	end
+
+	appr='f'
+	if results['status']=='APPROVED'
+	    avs=results['avs'][0..1]
+	    appr='t' if avs == "YY" || avs == "YN"
+	end
+	results['ordernum']=order.db_pk if ! results['ordernum']
+	return Authorization.new( Hash[ 
+				     'should_charge' => order.amount_pending_charge,
+				     'transaction' => results['transaction'],
+				     'sono' => "WEB#{order.db_pk}",
+				     'amount' => amount,
+				     'name' => card.name,
+				     'avs' => results['avs'],
+				     'transaction' => results['ordernum'],
+				     'descrip'=>desc,
+				     'allmed_approved'=>appr,
+				     'date_recorded'=>Time.now,
+				     'charged_from' => Socket.gethostbyname( order.ip_addr ).first,
+				     'charged_by' => 'WWW',
+				     'used' => false,
+				     'status'=>results['approved'],
+				     'proccessor_approved'=>results['approved']
+				 ] )
+    end
+
+    def batch
+	res=DB.instance.exec( "select #{Batch.fields} from cc_batch where charging_authorization_id = #{self.db_pk.to_s} and status='#{Batch::APPROVED}'" )
+	if res.num_tuples > 0
+	    return Batch.new( Util.DB2Hash( res, res.result.first ) )
+	end
+	nil
+    end
+
+    def charging_authorization
+	if ! @ch_tran
+	    res=DB.instance.exec("select #{fields} from cc_authorizations where sono = #{DB.quote(@sono)} and amount >= #{DB.quote(@charge_amount)} and used='f' and processor_approved='t' order by amount asc limit 1")
+	    res.each do| row |
+		@ch_tran=Authorization.new( Util.DB2Hash( res, row ) )
+	    end
+	end
+	@ch_tran
+    end
+
+    def avs_explanation
+	AVS_Explain( @avs[ 0...2 ] )
     end
 
 

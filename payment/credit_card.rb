@@ -18,10 +18,19 @@ class CreditCard <  DBTables::CreditCards
 	card_num
     end
 
+    def address
+	ret=address1
+	ret += "\n" + addres2 if address2 && ! address2.empty?
+	return ret
+    end
+
     def polite_number
 	card_num[0..3] + '............' + card_num[ (card_num.size-4)..(card_num.size) ]
     end
 
+    def country
+	'US'
+    end
 
     def type
 	if card_num=~/^4/

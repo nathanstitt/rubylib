@@ -12,8 +12,6 @@ module INV
 
 class WebOrder <  DBTables::WebOrder
 
-
-
     def initialize( var )
 	super( var )
 	@skus=Array.new
@@ -168,6 +166,10 @@ class WebOrder <  DBTables::WebOrder
 	subtotal=Money.new
 	@skus.each{ | s | subtotal+=s.total_price }
 	subtotal
+    end
+
+    def amount_pending_charge
+	total
     end
 
     def total

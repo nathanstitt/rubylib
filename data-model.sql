@@ -723,11 +723,6 @@ create table web_order (
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
   payment_method text not null,
-  card_id int null
-		REFERENCES credit_cards(id)
-		MATCH FULL
-		ON DELETE CASCADE
-		ON UPDATE CASCADE,
   ip_addr text not null,
   contact text not null,
   email text not null,
@@ -742,18 +737,30 @@ create table web_order (
 create index web_order_indx1 on web_order( category_id );
 create unique index web_order_indx2 on web_order( dupskilla,category_id );
 
-create table pending_authorizations (
- pid int not null,
- web_order_id int not null
+create sequence background_authorizations_seq;
+create table background_authorizations (
+  id int default nextval('background_authorizations_seq')  primary key,
+  pid int not null,
+  started_on timestamp not null default now(),
+  authorization_id int null
+	REFERENCES cc_authorizations(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+
+create table web_order_authorizations (
+  web_order_id int not null
 	REFERENCES web_order(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-  ok boolean null,
-  message null text
+  authorization_id int not null
+	REFERENCES cc_authorizations(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE  
 );
-
-
 
 create sequence web_order_sku_seq;
 create table web_order_sku(
