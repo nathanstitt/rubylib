@@ -52,12 +52,10 @@ update_display( Display *d ){
 
 static VALUE
 Pole_reset( VALUE self ){
-	Check_Type(str,T_STRING);
 	Display *d;
-	int i;
 	Data_Get_Struct(self, Display, d);
 	write( d->fd,&RESET_COMMAND,1 );
-	return str;
+	return Qnil;
 }
 
 
@@ -134,12 +132,9 @@ Pole_new( VALUE self, VALUE file_name ){
 
 
 
-
-
-
 void
-Init_logic_controls(){
-	rbClass = rb_define_class("Pole", rb_cObject );
+Init_LCDisplayPole(){
+	rbClass = rb_define_class("LCDisplayPole", rb_cObject );
 
 	rb_define_singleton_method(rbClass, "new", Pole_new, 1);
 	rb_define_method(rbClass, "reset", Pole_reset, 0);

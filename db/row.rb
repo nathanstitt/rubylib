@@ -1,4 +1,5 @@
 require 'nas/db'
+require 'nas/util'
 require 'nas/db/comma'
 require 'nas/error'
 require 'nas/www/request'
@@ -54,6 +55,24 @@ class DB
 		    end
 		end
 		sqlstmt
+	    end
+
+	    def obj.find_matching( h )
+		sql = 'select ' + fields + ' from ' + #{obj}::DB_TABLE + ' where ' 
+		num = 0
+		h.each{ |k,v|
+#		    next if v.is_a?(String) && v.empty?
+		    sql+=' and ' if num>0
+		    num += 1
+		    sql << #{obj}::DB_TABLE << '.' << k.to_s << ' = ' << DB.quote( v )
+		}
+#		return nil if 0==num
+		res =  DB.instance.exec( sql )
+		if res.num_tuples > 0
+		    #{obj}.new( Util.DB2Hash( res, res[0] ) )
+		else
+		    nil
+		end
 	    end
 
 	    end_eval

@@ -1,3 +1,11 @@
+-- TO ADD A COLUMN
+--  	alter table <table> add column <column> <type>
+--	alter table <table> alter column <column> set not null
+--	alter table <table> alter column <column> set default <val>
+
+
+
+
 \c template1
 
 drop database nas;
@@ -146,9 +154,8 @@ CREATE UNIQUE INDEX sku_index1 ON sku(code);
 insert into sku (webonly,code,descrip,um,price1,level1,price2,level2,price3,level3,price4,level4,price5,level5,price6,level6 ) values 
 ('t','NOT EXISTENT','Sorry, we no longer sell this item.','none',0,0,0,0,0,0,0,0,0,0,0,0);
 
-
-
-
+insert into sku (webonly,code,descrip,um,price1,level1,price2,level2,price3,level3,price4,level4,price5,level5,price6,level6 ) values 
+('t','RETURN','Returned Item.','none',0,0,0,0,0,0,0,0,0,0,0,0);
 
 CREATE TABLE sku_items (
    sku int NOT NULL
@@ -297,7 +304,9 @@ create table customers(
   credit_limit numeric not null default 0,
   acct_balance numeric not null default 0,
   payment_terms text not null default 'Immediate',
-  comments text null
+  comments text null,
+  tax_rate real not null,
+  salesman text not null,
 );
 
 CREATE UNIQUE INDEX customers_index1 ON customers( lower(code) );
@@ -407,7 +416,7 @@ create table sale_sku_returns (
   reason text not null,
   occured timestamp not null default now()
 );
-create unique index sale_sku_returns_indx1 on sale_sku_returns( sale_sku_id );
+create  index sale_sku_returns_indx1 on sale_sku_returns( sale_sku_id );
 
 
 
@@ -551,3 +560,105 @@ create table my_list_collection(
 );
 
 
+create sequence so_address_seq;
+create table so_address(
+  id int default nextval('so_address_seq')  primary key,
+  name text not null,
+  line1 text null,
+  line2 text null,
+  city text null,
+  state text null,
+  zip text null
+);
+
+
+
+create SEQUENCE so_proc_step_seq;
+create table so_proc_step (
+   id int default nextval('so_proc_step_seq')  primary key,
+   processor text not null,
+   occured timestamp not null
+);
+
+create sequence sales_order_seq;
+create table sales_order (
+  id int default nextval('sales_order_seq')  primary key,
+  number text not null,
+  custno text not null,
+  bill_addr_id int null
+  	REFERENCES so_address(id)
+	MATCH FULL
+	ON DELETE SET NULL
+	ON UPDATE SET NULL,
+  ship_addr_id int null
+  	REFERENCES so_address(id)
+	MATCH FULL
+	ON DELETE SET NULL
+	ON UPDATE SET NULL,
+  taken_on date null,
+  ship_method text null,
+  payment_terms text null,
+  ponum text null,
+  sales_territory text null,
+  non_tax_subtotal text null,
+  taxable_subtotal text null,
+  tax_percentage text null,
+  tax_amount text null,
+  total text null,
+  comments text null,
+  printed int null
+	REFERENCES so_proc_step(id)
+	on update set null
+	on delete set null,
+  picked int null
+	references so_proc_step(id)
+	on update set null
+	on delete set null,
+  shipped int null
+	references so_proc_step(id)
+	on update set null
+	on delete set null
+);
+
+
+CREATE SEQUENCE so_sku_seq;
+create table so_sku (
+  id int default nextval('so_sku_seq') primary key,
+  bin text NULL,
+  req text NULL,
+  num text NULL,
+  descrip text NULL,
+  unit_price text NULL,
+  ext_price text NULL
+);
+
+create unique index so_sku_indx1 on so_sku(bin,req,num,descrip,unit_price,ext_price);
+
+
+create SEQUENCE so_sku_shipment_seq;
+create table so_sku_shipment (
+  id int default nextval('so_sku_shipment_seq') primary key,
+  occured timestamp null,
+  qty_shipped int null
+);
+
+
+create table so_sku_xref(
+  sales_order_id int null
+	REFERENCES sales_order(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  sales_sku_id int null
+	REFERENCES so_sku(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  shipped int null
+  	REFERENCES so_address(id)
+	MATCH FULL
+	ON DELETE SET NULL
+	ON UPDATE SET NULL
+);
+
+CREATE INDEX so_sku_xref_indx1 ON so_sku_xref(sales_order_id,sales_sku_id);

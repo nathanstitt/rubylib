@@ -19,6 +19,8 @@ class DB
     TIME_OID = 701
     DATE_OID = 1082
     STRG_OID = 25
+    REAL_OID = 700
+    BINT_OID = 20
 
     module Conv
 	def Conv.to_b( str )
@@ -116,7 +118,7 @@ class DB
 	'extract(epoch from ' + field + ') as ' + field
     end
 
-    def DB.convert( oid_type, value )
+    def DB.convert( oid_type, value, desc='')
 	case oid_type
 	when STRG_OID
 	    value
@@ -134,8 +136,12 @@ class DB
 	    Time.at( value.to_i )
 	when DATE_OID
 	    Time.at( value.to_i )
+	when REAL_OID
+	    value.to_f
+	when BINT_OID
+	    value.to_i
 	else
-	    value
+	    raise 'Unkown DB type: ' + oid_type.to_s + ' : value is ' + value.to_s + ' : ' + desc.to_s
 	end
     end
 
@@ -143,7 +149,7 @@ class DB
 	@last_sql = sqlstmt
 	res = @conn.exec( sqlstmt )
 	if res.num_tuples > 0
-	    DB.convert( res.type( 0 ), res.getvalue( 0, 0 ) )
+	    DB.convert( res.type( 0 ), res.getvalue( 0, 0 ), sqlstmt )
 	else
 	    nil
 	end
@@ -152,6 +158,18 @@ class DB
 	raise $!
     end
 
+
+    def single_row(sqlstmt)
+	ret=Array.new
+	@last_sql = sqlstmt
+	res = @conn.exec( sqlstmt )
+	if res.num_tuples > 0
+	    for i in 0..res.num_fields-1
+		ret.push( DB.convert( res.type( i ), res.getvalue( 0, i ) ),sqlstmt )
+	    end
+	end
+	ret
+    end
 
     def dump( sqlstmt )
 	res = @conn.exec( sqlstmt )

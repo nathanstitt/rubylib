@@ -1,3 +1,4 @@
+
 require 'nas/pdf/ezwriter'
 require 'nas/inv/sale'
 require 'nas/www/cgi'
@@ -9,6 +10,7 @@ require 'nas/daily_receipts'
 
 module NAS
 
+
 module INV
 
 class SalesReport
@@ -16,7 +18,7 @@ class SalesReport
     def layout_sku( pdf, sku )
 	pdf.ez_text( sprintf('%-15s%-65s%10s%10s%5s%10s%3s%10s',
 			     sku.code,
-			     WWW::CGI.unescape( sku.descrip ),
+			     sku.descrip.gsub('%',''),
 			     sku.um,
 			     sku.undiscounted_price.to_s,
 			     sku.discount,
@@ -156,7 +158,7 @@ EOT
 
     def make_pdf
 	pdf = PDF::EZWriter.new("Letter", :landscape)
-	pdf.select_font('pdf/fonts/Times-Roman')
+	pdf.select_font('nas/pdf/fonts/Times-Roman')
 	pdf.ez_text(  title + "\n\n",
 		    18, { :justification => :centre })
 	if @receipt
@@ -185,7 +187,7 @@ EOT
 	totals.push( Hash['Type'=>'Total','Amount'=> total_sales ] )
 	pdf.ez_table(totals,{'Type'=>'Type','Amount'=>'Amount'},"Program Recorded",Hash[:fontSize=>14,:shaded=>0, :cols => Hash['Amount' => Hash[:justification => :right] ] ])
 	pdf.ez_new_page
-	pdf.select_font('pdf/fonts/Courier')
+	pdf.select_font('nas/pdf/fonts/Courier')
 	for sale in @sales
 	    page_num = pdf.ez_get_current_page_number
 	    pdf.start_transaction(:level)
@@ -198,9 +200,9 @@ EOT
 	    pdf.commit_transaction(:level)
 	end
 	if ( ! @returns.empty? )
-	    pdf.select_font('pdf/fonts/Times-Roman')
+	    pdf.select_font('nas/pdf/fonts/Times-Roman')
 	    pdf.ez_text( "Returned Items\n", 18, { :justification => :centre })
-	    pdf.select_font('pdf/fonts/Courier')
+	    pdf.select_font('nas/pdf/fonts/Courier')
 	    for ret in @returns
 		sku = ret.sale_sku
 		sale = sku.sale

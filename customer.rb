@@ -8,7 +8,8 @@ class Customer
 
     DB_TABLE = 'customers'
     DB_SEQ = 'customers_seq'
-    DB_FIELDS = Array[ 'id','code', 'company', 'name', 'address1', 'address2', 'city', 'state', 'zip', 'phone','country','pricelevel','skulevel','taxrate','credit_limit','acct_balance','payment_terms','comments' ]
+    DB_FIELDS = Array[ 'id','code', 'company', 'name', 'address1', 'address2', 'city', 'state', 'zip', 'phone','country','pricelevel',
+	'skulevel','taxrate','credit_limit','acct_balance','payment_terms','comments','tax_rate','salesman']
     DEFAULT_TIMEOUT = 1800
     include DB::Row
 
@@ -21,7 +22,14 @@ class Customer
 	if res.num_tuples > 0
 	    Customer.new( Util.DB2Hash( res, res[0] ) )
 	else
-	    nil
+	    raise "Unable to find customer #{code}"
+	end
+    end
+
+    def Customer.each
+	res = DB.instance.exec( 'select ' << fields << ' from customers order by code' )
+	res.each do| tuple |
+	    yield Customer.new( Util.DB2Hash( res, tuple ) )
 	end
     end
 

@@ -1,3 +1,3 @@
 require 'mkmf'
 
-create_makefile("pole")
+create_makefile("LCDisplayPole")

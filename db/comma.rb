@@ -10,7 +10,7 @@ class Comma
     end
 
     def printed?
-	@count != 0
+	@count > 1
     end
 
     def inc
