@@ -127,10 +127,10 @@ class User <  Customer
     end
 
     def items_list
-	if ! @mylist
-	    @mylist=NAS::INV::MyList.new( self )
-	end
-	@mylist
+	@mylist if @mylist
+u=self
+$stderr.puts u.class
+	@mylist=NAS::INV::MyList.new( u )
     end
 
     def corp_list

@@ -351,7 +351,6 @@ module INV
 
 	def initialize( usr )
 	    super( usr.db_pk )
-	    self.user=usr
 	end
 	
 	def field_name
@@ -382,7 +381,7 @@ module INV
 	end
 
 	def initialize( usr )
-	    super( usr.db_pk )
+	    super( usr )
 	    self.user=usr
 	end
     end # class UserCart
