@@ -33,7 +33,7 @@ class Template
     end
 
     def header
-	if @header != NONE
+	if @header != NONE && ! $r.html_header_sent
 	    if @header
 		eval_file(@header)
 	    else
@@ -43,7 +43,7 @@ class Template
     end
 
     def footer
-	if @footer != NONE
+	if @footer != NONE && ! $r.html_footer_sent
 	    if @footer
 		eval_file(@footer)
 	    else

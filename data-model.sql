@@ -755,20 +755,39 @@ create table web_order (
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
   payment_method text not null,
+  ship_type text not null,
   ip_addr text not null,
   contact text not null,
   email text not null,
   phone text not null,
-  shipping_charged numeric(7,2) not null,
-  tax_charged numeric(7,2) not null,
   discount_amount numeric(7,2) not null default '0',
-  handling_charged numeric(7,2) not null,
   received_on timestamp not null default now(),
   comments text null,
+  ship_type text not null
 );
 
 create index web_order_indx1 on web_order( category_id );
 create unique index web_order_indx2 on web_order( dupskilla,category_id );
+
+create table web_order_charges(
+  web_order_id int not null
+	REFERENCES web_order(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  name text not null,
+  amount numeric(7,2) not null
+);
+
+create unique index web_order_charges_indx1 on web_order_charges(web_order_id,charge_name);
+
+-- insert into web_order_charges ( select id, 'Shipping', shipping_charged  from web_order where shipping_charged>0 );
+-- ALTER TABLE web_order DROP COLUMN shipping_charged ;
+-- insert into web_order_charges ( select id, 'Tax', tax_charged  from web_order where tax_charged>0 );
+-- ALTER TABLE web_order DROP COLUMN tax_charged ;
+-- insert into web_order_charges ( select id, 'Handling', handling_charged  from web_order where handling_charged>0 );
+-- ALTER TABLE web_order DROP COLUMN handling_charged ;
+
 
 create sequence background_authorizations_seq;
 create table background_authorizations (

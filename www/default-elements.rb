@@ -5,8 +5,6 @@ module NAS
 
 module WWW
 
-    CHECKOUT_URL         = 'https://secure.allmed.net/checkout/'
-
     IMG_NAV_ELEMENT_T    = WebFile::Type.new( 1 ) 
     IMG_RGB_THUMBNAIL_T  = WebFile::Type.new( 2 )
     IMG_RGB_MEDIUM_T     = WebFile::Type.new( 3 )

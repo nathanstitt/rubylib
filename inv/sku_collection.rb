@@ -205,6 +205,25 @@ module INV
 	    end
         end
 
+	def charges
+	    h=Hash.new
+	    h['Fuel Surcharge']=NAS::LocalConfig::FUEL_SURCHARGE if NAS::LocalConfig::FUEL_SURCHARGE > 0
+
+	    h['Shipping']=self.shipping if self.shipping > 0
+
+	    h['Tax']=self.tax if self.tax > 0
+
+	    h['Handling']=self.handling if self.handling > 0
+
+	    return h
+	end
+
+	def total_charges
+	    tot=Money.new
+	    self.charges.each{ | n,v | tot+=v }
+	    return tot
+	end
+
 	def discount_amount
 	    if @discount
 		@discount
@@ -214,7 +233,11 @@ module INV
 	end
 
         def total
-	    ( subtotal + handling + shipping +  tax ) - discount_amount
+	    tot = subtotal + total_charges - discount_amount
+	    if tot < 0
+		tot=Money.new
+	    end
+	    return tot
         end
 
 	def each
@@ -227,9 +250,6 @@ module INV
 	    @refs.size
 	end
 
-	def sqlstmt
-	   
-        end
 
 	def clear
 	    @refs.each{ | ref | ref.destroy }
@@ -335,7 +355,6 @@ module INV
 		end
 	    }
 	end
-
 
 	def move_up( obj )
 	     Util.MoveCollection( @refs, obj, true )
@@ -447,9 +466,6 @@ module INV
 	    res = DB.instance.exec( "update corp_list_collection set only_state=#{DB.quote( info.only_state )},max_qty=#{info.max_qty.to_i},interval=#{info.interval.to_i} where collection_id=#{DB.quote(s.to_s)}" )
 	end
 
-	def sqlstmt
-           EOS
-        end
 
 	def read_refs
 	    @refs = Array.new

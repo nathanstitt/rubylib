@@ -23,6 +23,7 @@ class Req < CGI
 
 
     def initialize( r )
+	@html_footer_sent=@html_header_sent=false
 	CGI.remove_params
 	@request = r
 	super( r )

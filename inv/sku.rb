@@ -299,14 +299,10 @@ class SKU
     end
 
     def SKU.find_one( code )
-    	ret=SKU.find( code,false )
-	if ret.empty?
-	   nil
-	 else
-	     ret.first
-	 end
+    	return SKU.find( code,false ).first
     end
-    
+
+
     def SKU.webonly
 	skus = Array.new
 	res = DB.instance.exec('select ' + fields + ' from ' + DB_TABLE + ' where webonly = \'t\'' )

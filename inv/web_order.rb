@@ -3,6 +3,7 @@ require 'nas/payment/credit_card'
 require 'nas/dbtables/dbtables'
 require 'nas/inv/web_order_sku'
 require 'nas/inv/web_order_category'
+require 'nas/inv/web_order_charge'
 require 'nas/payment/credit_card/background_authorize'
 
 require 'nas/util'
@@ -53,6 +54,7 @@ class WebOrder <  DBTables::WebOrder
     def on_credit_card?
 	! self.all_authorizations.empty?
     end
+
 
     def send_message( to, from, subj,message,attach=nil )
 	msg=RMail::Message.new
@@ -128,9 +130,6 @@ class WebOrder <  DBTables::WebOrder
 	    'category_id'=>WebOrderCategory::NEW_ORDER_CATEGORY_ID,
 	    'bill_addr_id'=>bill_address.pk,
 	    'received_on'=>Time.now,
-	    'tax_charged'=>cart.tax,
-	    'shipping_charged'=>cart.shipping,
-	    'handling_charged'=>cart.handling,
 	    'discount_amount'=>cart.total_discount_savings,
 	    'contact'=>name,
 	    'email'=>email,
@@ -147,11 +146,14 @@ class WebOrder <  DBTables::WebOrder
 	end
 	order = WebOrder.new( data  )
 	cart.each{ | s | 
-	    h=Hash[ 'web_order_id'=>order.pk,'qty'=>s.qty,'code'=>s.sku.code,'descrip'=>s.description,'um'=>s.sku.um,'price'=> s.sku.price ]
+	    h=Hash[ 'web_order_id'=>order.pk,'qty'=>s.qty,'code'=>s.sku.code,'descrip'=>s.description,'um'=>s.sku.um,'price'=> s.sku.price(user) ]
 	    sk=WebOrderSku.new(h)
 	    order.add_sku( sk )
 	}
 
+	cart.charges.each{ |name,amt|
+	    WebOrderCharge.new( Hash['web_order_id'=>order.db_pk,'name'=>name,'amount'=>amt] )
+	}
 	cart.clear
 
 	if cred_card
@@ -160,6 +162,16 @@ class WebOrder <  DBTables::WebOrder
 	end
 
 	return order
+    end
+
+    def charges
+	WebOrderCharge.for_order( self )
+    end
+
+    def total_charges
+	tot=Money.new
+	self.charges.each{ | c | tot+=c.amount }
+	return tot
     end
 
     def WebOrder.new_orders
@@ -197,7 +209,7 @@ class WebOrder <  DBTables::WebOrder
     end
 
     def total
-	subtotal + tax_charged 
+	subtotal + total_charges
     end
 
     def each_sku
