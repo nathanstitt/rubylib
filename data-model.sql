@@ -6,12 +6,26 @@ create database nas;
 
 \c nas;
 
+create sequence payment_types_seq;
+create table payment_types (
+  id int default nextval('payment_types_seq') primary key,
+  name text NOT NULL
+);
+
+insert into payment_types( name ) values ( 'Credit Card' );
+insert into payment_types( name ) values ( 'Cash' );
+insert into payment_types( name ) values ( 'Check' );
+insert into payment_types( name ) values ( 'Billing Account' );
+
+
+
 CREATE SEQUENCE item_seq;
 CREATE TABLE item (
    id int default nextval('item_seq') primary key,
    title text NOT NULL,
    short_descrip text NOT NULL,
    long_descrip text NOT NULL,
+   webonly boolean NULL,
    qty int null
 );
 CREATE INDEX item_index1 ON item(qty);
@@ -76,7 +90,8 @@ CREATE TABLE category (
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
    name text NOT NULL,
-   emblem_id int NULL REFERENCES web_file(id),
+   emblem_id int NULL
+        REFERENCES web_file(id)
 	MATCH FULL
 	ON DELETE SET NULL
 	ON UPDATE CASCADE,
@@ -112,26 +127,26 @@ CREATE TABLE sku (
    code text NOT NULL,
    descrip text NOT NULL,
    um text NOT NULL,
-   price1 numeric(9,2) NOT NULL,
+   price1 numeric NOT NULL,
    level1 text NULL,
-   price2 numeric(9,2) NOT NULL,
+   price2 numeric NOT NULL,
    level2 text NULL,
-   price3 numeric(9,2) NOT NULL,
+   price3 numeric NOT NULL,
    level3 text NULL,
-   price4 numeric(9,2) NOT NULL,
+   price4 numeric NOT NULL,
    level4 text NULL,
-   price5 numeric(9,2) NOT NULL,
+   price5 numeric NOT NULL,
    level5 text NULL,
-   price6 numeric(9,2) NOT NULL,
+   price6 numeric NOT NULL,
    level6 text NULL
 );
 CREATE UNIQUE INDEX sku_index1 ON sku(code);
 
-copy sku (id, webonly,code,descrip,um,price1,level1,price2,level2,price3,level3,price4,level4,price5,level5,price6,level6 ) from stdin;
-1	't'	'NOT EXISTENT'	'Sorry, we no longer sell this item.'	0	0	0	0	0	0	0	0	0	0	0	0
-\.
+insert into sku (webonly,code,descrip,um,price1,level1,price2,level2,price3,level3,price4,level4,price5,level5,price6,level6 ) values 
+('t','NOT EXISTENT','Sorry, we no longer sell this item.','none',0,0,0,0,0,0,0,0,0,0,0,0);
 
-SELECT pg_catalog.setval ('sku_seq', 1, true);
+
+
 
 
 CREATE TABLE sku_items (
@@ -262,37 +277,109 @@ CREATE INDEX attribute_order_index1 ON attribute_order(item);
 CREATE UNIQUE INDEX attribute_order_index2 ON attribute_order(item,attribute_id);
 
 
-CREATE SEQUENCE users_seq;
+create sequence customers_seq;
+create table customers(
+  id int default nextval('customers_seq')  primary key,
+  code text NOT NULL,
+  company text NULL,
+  name text NULL,
+  address1 text null,
+  address2 text null,
+  city text null,
+  state text null,
+  zip text null,
+  phone text null,
+  country text null,
+  pricelevel int not null default 1,
+  skulevel int not null default 0
+);
+
+CREATE UNIQUE INDEX customers_index1 ON customers( lower(code) );
+
+copy customers (id,code,company,name,address1,address2,city,state,zip,phone,country ) from stdin;
+1	nas	Alliance Medical	Nathan Stitt	35227 Blank Rd	\N	Russellville	MO	65074	(573) 782-3466	USA
+2	holiday	Alliance Medical	Holly Stitt	35227 Blank Rd	\N	Russellville	MO	65074	(573) 782-3466	USA
+\.
+SELECT pg_catalog.setval ('customers_seq', 2, true);
+
+create sequence users_seq;
 CREATE TABLE users (
-  id int default nextval('users_seq')  primary key,
-  login text NOT NULL,
+  id int default nextval('users_seq') primary key,
+  customer_id int not null
+	REFERENCES customers(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  login text not null,
+  email text not null,
   password text NOT NULL,
   ticket text NULL,
-  timeout int NULL,
-  company text NOT NULL,
-  name text NOT NULL,
-  address1 text not null,
-  address2 text null,
-  city text not null,
-  state text not null,
-  zip text not null,
-  phone text not null,
-  email text not null,
-  country text not null,
   disabled boolean null,
+  last_access int not null default 0,
+  timeout int NULL,
   createdon timestamp not null default now()
 );
 
-CREATE UNIQUE INDEX users_index1 ON users( login );
-CREATE UNIQUE INDEX users_index2 ON users( ticket,disabled );
-CREATE UNIQUE INDEX users_index3 ON users( lower(login),disabled );
-CREATE UNIQUE INDEX users_index4 ON users( lower(login) );
+CREATE UNIQUE INDEX users_index1 ON users( login,password,disabled );
+CREATE UNIQUE INDEX users_index2 ON users( ticket,last_access );
 
-copy users (id,login,password,ticket,company,name,address1,address2,city,state,zip,phone,country,disabled ) from stdin;
-1	nas	FMkkIT6WPZq0Y	\N	Alliance Medical	Nathan Stitt	35227 Blank Rd	\N	Russellville	MO	65074	(573) 782-3466	US	\N
-2	holiday	86xNec5TtlPZo	\N	Alliance Medical	Holly Stitt	35227 Blank Rd	\N	Russellville	MO	65074	(573) 782-3466	US	\N
-\.
-SELECT pg_catalog.setval ('users_seq', 2, true);
+insert into users ( login,customer_id,password,email ) values ( 'nas',1,'FMkkIT6WPZq0Y','nathan@allmed.net' );
+insert into users ( login,customer_id,password,email ) values ( 'holiday',2,'86xNec5TtlPZo','holiday@allmed.net' );
+
+
+create sequence payments_seq;
+create table payments (
+  id int default nextval('payments_seq')  primary key,
+  subtotal numeric not null,
+  received timestamp not null default now(),
+  amtreceived numeric not null,
+  tax numeric not null,
+  customer_id int not null
+	REFERENCES customers(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  method_id int NOT NULL
+	REFERENCES payment_types(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+
+create sequence sales_seq;
+create table sales (
+  id int default nextval('sales_seq')  primary key,
+  customer_id int not null
+	REFERENCES customers(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  payment_id int NULL
+	REFERENCES payments(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  subtotal numeric not null,
+  tax numeric not null,
+  occured timestamp not null default now()
+);
+
+CREATE SEQUENCE sale_skus_seq;
+create table sale_skus (
+  id int default nextval('sale_skus_seq') primary key,
+  sale_id int not null
+	REFERENCES sales(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  code text NOT NULL,
+  descrip text NOT NULL,
+  um text NOT NULL,
+  price numeric NOT NULL,
+  qty int NOT NULL default 1,
+  discount numeric NOT NULL default 0.00
+);
+
 
 CREATE SEQUENCE options_seq;
 create table options (
@@ -312,8 +399,8 @@ create table user_options (
 	REFERENCES options(id)
 	MATCH FULL
 	ON DELETE CASCADE
-	ON UPDATE CASCADE
-   user_id int not null
+	ON UPDATE CASCADE,
+    user_id int not null
 	REFERENCES users(id)
 	MATCH FULL
 	ON DELETE CASCADE
@@ -432,3 +519,5 @@ create table my_list_collection(
 	ON DELETE CASCADE
 	ON UPDATE CASCADE
 );
+
+

@@ -27,7 +27,6 @@ delete_item(item_storage *ptr){
 	delete ptr;
 }
 
-
 static void
 skus_mark( item_storage *storage )
 {
@@ -92,8 +91,15 @@ ItemBase_attribute_values_for_attribute( VALUE obj, VALUE attribute, VALUE selec
 	if ( RARRAY(selected_values)->len ){
 		//  compute our hash by looking at each attribute values id
 		hash_value_t hash = 0;
-
-		rb_iterate(RB_METHOD(rb_each), selected_values, RB_METHOD(compute_hash), (hash_value_t)&hash );
+		VALUE (*m1)(...);// = RB_METHOD(compute_hash);
+		VALUE (*m2)(long unsigned int);
+		m2 = (VALUE (*)(long unsigned int))RB_METHOD(rb_each);
+		m1 = (VALUE (*)(...))RB_METHOD(compute_hash);
+		rb_iterate(
+			   m2,
+			   selected_values,
+			   m1,
+			   (hash_value_t)&hash );
 
 		// now find all the skus that have the attribute values 
 		skus = item->attribute_values_sku->equal_range( hash );
@@ -118,7 +124,7 @@ static VALUE
 ItemBase_attributes_for_pass( VALUE obj, VALUE pass_num, VALUE selected_values )
 {
 	item_storage *item;
-	int pass = FIX2INT( pass_num );
+	unsigned int pass = FIX2INT( pass_num );
 	Data_Get_Struct(obj, item_storage, item );
 
 	if ( item->attr_order->size() <= pass ){
@@ -137,14 +143,16 @@ ItemBase_attributes_for_pass( VALUE obj, VALUE pass_num, VALUE selected_values )
 	} else {
 
 		std::set<VALUE> tmp_attributes;
-
+		VALUE (*m1)(...);// = RB_METHOD(compute_hash);
+		VALUE (*m2)(long unsigned int);
+		m2 = (VALUE (*)(long unsigned int))RB_METHOD(rb_each);
+		m1 = (VALUE (*)(...))RB_METHOD(compute_hash);
 		// find all the attributes that are possible for the given pass
 		
 		//  compute our hash by looking at each attribute values id
 		hash_value_t hash = 0;
 		
-//		rb_iterate(VALUE (*func1)(),   void *arg1,      VALUE (*func2)(),        void *arg2)
-		rb_iterate(RB_METHOD(rb_each), selected_values, RB_METHOD(compute_hash), (hash_value_t)&hash );
+		rb_iterate( m2, selected_values, m1, (hash_value_t)&hash );
 
 		// now find all the skus that have those attribute values 
 		std::pair<attribute_values_sku_t::const_iterator,attribute_values_sku_t::const_iterator> skus = item->attribute_values_sku->equal_range( hash );
@@ -248,7 +256,7 @@ ItemBase_get_attribute_order( VALUE obj, VALUE attr ){
 	Data_Get_Struct(obj, item_storage, item );
 
 	int ret=1;
-	for ( int pass=2; pass < item->attr_order->size(); ++pass ){
+	for ( unsigned int pass=2; pass < item->attr_order->size(); ++pass ){
 		set_value_t *attributes = &(*(item->attr_order))[pass];
 		if ( attributes->count( attr ) ) {
 			ret=pass;
@@ -266,7 +274,12 @@ ItemBase_skus_with_values( VALUE obj, VALUE values )
 	Data_Get_Struct(obj, item_storage, item );
 	hash_value_t hash = 0;
 
-	rb_iterate(RB_METHOD(rb_each), values, RB_METHOD(compute_hash), (VALUE)&hash );
+	VALUE (*m1)(...);
+	VALUE (*m2)(long unsigned int);
+	m2 = (VALUE (*)(long unsigned int))RB_METHOD(rb_each);
+	m1 = (VALUE (*)(...))RB_METHOD(compute_hash);
+
+	rb_iterate( m2, values, m1, (VALUE)&hash );
 	std::pair<attribute_values_sku_t::const_iterator,attribute_values_sku_t::const_iterator> skus = item->attribute_values_sku->equal_range( hash );
 	VALUE ret=rb_ary_new();
 	for ( attribute_values_sku_t::const_iterator sku=skus.first; skus.second != sku; ++sku ){
@@ -335,3 +348,6 @@ compute_hash(VALUE attr_val,hash_value_t *hash ){
 	(*hash) += static_cast<hash_value_t>( pow ( FIX2INT( rb_funcall( attr_val, rb_method_db_pk,0 ) ), HASH_M ) );
 	return Qnil;
 }
+
+
+

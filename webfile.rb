@@ -1,6 +1,5 @@
 require 'db'
 require 'db/row'
-require 'defaults'
 require 'stringio'
 require 'image_size'
 
@@ -36,6 +35,8 @@ class FileType
 	@all
     end
 end
+
+require 'defaults'
 
 class WebFile 
     DB_TABLE = 'web_file'

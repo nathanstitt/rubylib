@@ -140,7 +140,7 @@ item_storage::sku_values_for_attributes( sku_attribute_values_t::iterator &sku_i
 	attributes = tmp_attributes;
 
 	for ( set_value_t::iterator attr = attributes.begin(); attributes.end() != attr; ++attr ){
-		set_value_t *avset;
+		set_value_t *avset=0;
 		bool found = false;
 		for ( std::list< attribute_storage >::iterator it=attr_values.begin(); attr_values.end() != it; ++it ){
 			if ( it->attribute == *attr ){
@@ -189,7 +189,7 @@ item_storage::set_attribute_order( size_t aid, size_t order ){
 
 
 attribute_storage_list_t
-item_storage::attribute_storage_list( int pass, set_value_t selected_values ){
+item_storage::attribute_storage_list( unsigned int pass, set_value_t selected_values ){
 
 	std::list< attribute_storage > list;
 
@@ -229,7 +229,7 @@ item_storage::attribute_storage_list( int pass, set_value_t selected_values ){
 }
 
 void
-item_storage::validate_combo( int pass, 
+item_storage::validate_combo( unsigned int pass, 
 		item_storage *item,
 		std::list< attribute_storage >::iterator attribute,
 		std::list< attribute_storage >::iterator end,
@@ -323,7 +323,7 @@ item_storage::read_skus( int new_id )
 	VALUE db = rb_eval_string("DB.instance");
 	Data_Get_Struct(db, PGconn, this->conn);
 
-	int i,row,field;
+	int i,row;
 	char dest[10];
 
 	snprintf( dest,10,"%i",id );
@@ -333,7 +333,6 @@ item_storage::read_skus( int new_id )
 	gnu::hash_map<int,VALUE> attributes;
 	gnu::hash_map<int,VALUE> attribute_values;
 
-	VALUE 	hash_c 	    = rb_eval_string("Hash");
 	VALUE 	inv 	    = rb_eval_string("INV");
 	ID 	sku_id 	    = rb_intern("SKU");
 	ID 	attr_val_id = rb_intern("AttributeValue");
@@ -404,8 +403,7 @@ item_storage::read_skus( int new_id )
 
  	VALUE cur_sku;
 	set_value_t *cur_attr_set;
-	set_value_t *sku_attr_vals;
- 	char *aid="";
+	set_value_t *sku_attr_vals=0;
  	char *sid="";
 
 	for ( row=0; row<PQntuples(res); ++row ){
@@ -444,7 +442,7 @@ item_storage::read_skus( int new_id )
 				std::vector<size_t> elements( sku_values.begin(), sku_values.end() );
 				std::vector<size_t> results( sku_values.size() + 1, 0);
 
-				for ( int num = 1; num < sku_values.size()+1; ++num ){
+				for ( unsigned int num = 1; num < sku_values.size()+1; ++num ){
 					combo_gen<size_t> CG(elements, num);
 					while (CG.NextCombination(results)) {
 						hash_value_t h = 0;
@@ -505,7 +503,7 @@ item_storage::read_skus( int new_id )
 
 				// see if this attribute has an order associated with it
 				// if it does not then we default to one
-				int element=1;
+				unsigned int element=1;
 				// yes it does so reset our element varible to the proper order
 				if ( ! PQgetisnull( res,row,23 ) ) {
 					element = atoi( PQgetvalue(res,row,23 ) );
@@ -546,7 +544,7 @@ item_storage::read_skus( int new_id )
 		std::vector<size_t> elements( sku_values.begin(), sku_values.end() );
 		std::vector<size_t> results( sku_values.size() + 1, 0);
 		
-		for ( int num = 1; num < sku_values.size()+1; ++num ){
+		for ( unsigned int num = 1; num < sku_values.size()+1; ++num ){
 			combo_gen<size_t> CG(elements, num);
 			while (CG.NextCombination(results)) {
 				hash_value_t h = 0;

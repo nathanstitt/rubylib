@@ -35,7 +35,7 @@ namespace gnu = std;
 
 #define RB_METHOD(func) ((VALUE (*)(...))func)
 
-typedef long unsigned int hash_value_t;
+typedef VALUE hash_value_t;
 
 // a set that holds values.. duh :)
 typedef std::set<VALUE>  set_value_t;
@@ -59,6 +59,8 @@ extern void dump_skus( std::ostream &msg, set_value_t &skus );
 extern void dump_values( std::ostream &msg, set_value_t &skus );
 extern VALUE compute_hash(VALUE attr_val,hash_value_t *hash );
 
+
+
 struct attribute_storage {
 	attribute_storage( VALUE val ){
 		attribute=val;
@@ -77,13 +79,13 @@ struct item_storage
 	set_value_t 			sku_attributes( VALUE sku );
 	set_value_t 			sku_attributes( const sku_attribute_values_t::iterator &sku );
 	VALUE           		sku_attribute_value_for_attribute( VALUE sku, VALUE attribute );
-	attribute_storage_list_t 	attribute_storage_list( int pass, set_value_t selected_values );
+	attribute_storage_list_t 	attribute_storage_list( unsigned int pass, set_value_t selected_values );
 	void 				sku_values_for_attributes(
 								  sku_attribute_values_t::iterator &sku_it,
 								  set_value_t &attributes,
 								  attribute_storage_list_t &attr_values
 								  );
-	void 	validate_combo( int pass,
+	void 	validate_combo( unsigned int pass,
 				item_storage *item, 
 				std::list< attribute_storage >::iterator attribute,
 				std::list< attribute_storage >::iterator end,

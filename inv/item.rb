@@ -6,13 +6,12 @@ require 'inv/sku'
 require 'inv/ItemBase'
 require 'db'
 require 'util'
-require 'webfile'
 
 
 module INV
 
 class Item < ItemBase
-    
+
     DB_TABLE = 'item'
     DB_SEQ = 'item_seq'
     DB_FIELDS = Array['id', 'title', 'short_descrip', 'long_descrip','qty']
@@ -25,18 +24,77 @@ class Item < ItemBase
     end
 
     def add_sku( sku )
-	DB.instance.exec('insert into sku_items ( sku, item ) values (' << sku.db_pk.to_s << ',' << db_pk.to_s << ')' )
+	db_add_sku( sku )
 	skus.push( sku )
     end
 
     def rm_sku( sku )
-	DB.instance.exec('delete from sku_items where sku = ' << sku.db_pk.to_s << ' and item = ' << db_pk.to_s )
+	db_unlink_sku( sku )
 	skus.delete( sku )
     end
 
     def rm_all_skus
 	DB.instance.exec('delete from sku_items where item = ' << db_pk.to_s )
 	skus.clear
+    end
+
+    def webonly?
+	for s in skus
+	    return true if s.webonly
+	end
+	false
+    end
+
+    def db_unlink_sku(sku)
+	DB.instance.exec('delete from sku_items where sku = ' << sku.db_pk.to_s << ' and item = ' << db_pk.to_s )
+    end
+
+    def db_add_sku( sku )
+	DB.instance.exec('insert into sku_items ( sku, item ) values (' << sku.db_pk.to_s << ',' << db_pk.to_s << ')' )
+    end
+
+    def rm_discount( prefix )
+	new_skus = Array.new
+	for s in skus
+	    if s.webonly
+		s.webonly=false
+	    end
+	end
+    end
+
+    def make_discounted( prefix, price )
+	new_skus = Array.new
+
+	for s in skus
+	    if s.webonly
+		new_sku = s
+	    else
+		new_sku = s.create_clone( prefix + s.code )
+		if ( new_sku )
+		    new_sku.webonly = true
+
+		    if price.has_key? 'percent'
+			new_price = price['percent']
+			new_price = new_sku.price1 - ( new_sku.price1 * ( new_price / 100 ) )
+		    elsif price.has_key? 'level'
+			new_price = price['level']
+			method = new_sku.method( 'price' + new_price.to_s )
+			new_price = method.call
+		    else
+			new_sku.price1 = price['value']
+		    end
+		    new_sku.set_all_prices_to( new_price )
+		end
+	    end
+	    if ( new_sku )
+		db_unlink_sku( s )
+		new_skus.push( new_sku )
+		db_add_sku( new_sku )
+	    else
+		new_skus.push( s )
+	    end
+	end
+	@skus = new_skus
     end
 
     def categories
@@ -67,7 +125,7 @@ class Item < ItemBase
     def add_attribute( attr )
 	DB.instance.exec('insert into item_attributes ( item_id, attribute_id, present_order ) values ( ' << db_pk.to_s << ',' << attr.db_pk.to_s << ',0)' )
 	if  @attributes
-	    @attributes.push ( attr )
+	    @attributes.push( attr )
 	end
     end
 
@@ -137,6 +195,15 @@ class Item < ItemBase
 	    end
 	end
 	ret
+    end
+
+    def thumbnail
+	for f in self.files
+	    if f.get_type == DEF::IMG_RGB_THUMBNAIL_T
+		return f
+	    end
+	end
+	nil
     end
 
     def Item.get_thumb( item_id )

@@ -55,27 +55,27 @@ class DB
 	end
 
 	def table
-	     self.type::DB_TABLE
+	     self.class::DB_TABLE
 	end
 
 	def fields( skip_first=false )
 	    first = true
 	    s = String.new("")
-	    for field in self.type::DB_FIELDS
+	    for field in self.class::DB_FIELDS
 		if first
 		    first=false
 		    if ! skip_first
-			s << self.type::DB_TABLE << '.' << field 
+			s << self.class::DB_TABLE << '.' << field 
 		    end
 		else
-		    s << ',' << self.type::DB_TABLE << '.' << field 
+		    s << ',' << self.class::DB_TABLE << '.' << field 
 		end
 	    end
 	    s
 	end
 
 	def destroy
-	    DB.instance.exec( 'delete from  ' << self.type::DB_TABLE << ' where ' << db_pk_name << ' = ' << db_pk.to_s )
+	    DB.instance.exec( 'delete from  ' << self.class::DB_TABLE << ' where ' << db_pk_name << ' = ' << db_pk.to_s )
 	end
 	protected :destroy
 
@@ -95,23 +95,23 @@ class DB
 	protected :initialize_vars
 
 	def db_pk
-	    f = self.type::DB_FIELDS.first
+	    f = self.class::DB_FIELDS.first
 	    @f
 	end
 
 
 	def db_pk_name 
-	    self.type::DB_FIELDS.first
+	    self.class::DB_FIELDS.first
 	end
 
 	def db_pk=(val)
-	    f = self.type::DB_FIELDS.first
+	    f = self.class::DB_FIELDS.first
 	    @f=val
 	end
 	private :db_pk=
 	
 	def ==( o )
-	    if o && o.is_a?( self.type ) && ( db_pk == o.db_pk )
+	    if o && o.is_a?( self.class ) && ( db_pk == o.db_pk )
 		true
 	    else
 		false
@@ -120,24 +120,24 @@ class DB
 
 	def create_row( h )
 	    self.hash_initialize( h )
-	    sqlstmt = String.new ( 'insert into ' + self.type::DB_TABLE + ' ( ' )
+	    sqlstmt = String.new( 'insert into ' + self.class::DB_TABLE + ' ( ' )
 	    comma = DB::Comma.new
-	    for field in self.type::DB_FIELDS
+	    for field in self.class::DB_FIELDS
 		sqlstmt += comma + field if h.has_key?( field ) && self.send( field )
 	    end
 	    comma.reset
 	    sqlstmt += " ) values ( "
-	    for field in self.type::DB_FIELDS
+	    for field in self.class::DB_FIELDS
 		sqlstmt += comma + DB.quote( self.send( field ) ) if h.has_key?( field ) && self.send( field )
 	    end
 	    sqlstmt += ' )'
-	    DB.instance.insert( sqlstmt,self.type::DB_SEQ ).to_i
+	    DB.instance.insert( sqlstmt,self.class::DB_SEQ ).to_i
 	end
 	protected :create_row
 
 	def hash_initialize( h )
 	    found_all = true
-	    for field in self.type::DB_FIELDS.slice(1..self.type::DB_FIELDS.length)
+	    for field in self.class::DB_FIELDS.slice(1..self.class::DB_FIELDS.length)
 		if h.has_key?( field )
 		    if  h[ field ].kind_of? Array
 			self.send( "set_db_"+field, h[ field ].first )
@@ -158,17 +158,17 @@ class DB
 	    self.send( "db_pk=", id.to_i )
 	    sqlstmt = String.new( 'select ' )
 	    comma = DB::Comma.new
-	    for field in self.type::DB_FIELDS.slice(1..self.type::DB_FIELDS.length)
-		sqlstmt << comma.to_s << self.type::DB_TABLE << '.' << field
+	    for field in self.class::DB_FIELDS.slice(1..self.class::DB_FIELDS.length)
+		sqlstmt << comma.to_s << self.class::DB_TABLE << '.' << field
 	    end
-	    sqlstmt << ' from ' << self.type::DB_TABLE << ' where ' << db_pk_name << ' = ' << DB.quote( id )
+	    sqlstmt << ' from ' << self.class::DB_TABLE << ' where ' << db_pk_name << ' = ' << DB.quote( id )
 	    res = DB.instance.exec( sqlstmt )
 	    if res.status != PGresult::TUPLES_OK || res.num_tuples == 0
 		raise Error.new('Database Query Failed',sqlstmt )
 	    else
 		row=res.result.first
 		i=0
-		for field in self.type::DB_FIELDS.slice(1..self.type::DB_FIELDS.length)
+		for field in self.class::DB_FIELDS.slice(1..self.class::DB_FIELDS.length)
 		    if  row[i] != nil
 			self.send( "set_db_" + field, row[ i ].send( DB.type( res.type( i ) ) )  )
 		    end

@@ -2,24 +2,23 @@
 
 require "benchmark"
 include Benchmark
-
+require 'eruby'
 
 n = 30000
 
 
 bm do |x|
-    x.report("delete_at  : ")  { 
+    x.report("compiled  : ")  { 
+	comp = ERuby::Compiler.new
+	f = comp.compile_file( File.new( "/home/nas/code/allmedweb/test/eruby.html" ) )
 	for i in 1..n
-	    t = %w( ant bat cat dog )
-	    t.delete_at(0)
-	    t.delete_at(1)
+	    eval( f )
 	end
     }
-    x.report("shift      : ")  { 
+
+    x.report("imported  : ")  { 
 	for i in 1..n
-	    t = %w( ant bat cat dog )
-	    t.shift
-	    t.shift
+	    ERuby.load( "/home/nas/code/allmedweb/test/eruby.html" )
 	end
     }
 end

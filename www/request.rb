@@ -17,9 +17,10 @@ module WWW
 
 class Req < CGI
 
-
+    attr_accessor :html_header_sent, :html_footer_sent
     attr_reader :header_sent, :uri
     attr_writer :edit
+
 
     def initialize( r )
 	CGI.remove_params

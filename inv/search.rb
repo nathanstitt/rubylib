@@ -1,0 +1,96 @@
+
+module INV
+
+
+class Search
+
+
+    class Result
+	attr_accessor :db_pk, :title, :short_descrip, :long_descrip
+
+	def thumbnail
+	    INV::Item.get_thumb( db_pk )
+	end
+    end
+
+    def empty?
+	@results.empty?
+    end
+
+
+    SEARCH   = DEF::SITE_ROOT     + '/search/htsearch -c ' + DEF::SITE_CONF + 'htdig.conf '
+    REGEX    = Regexp.new( /[0-9]+$/ )
+    NO_FIND_REGEX  = Regexp.new( /NOFINDUM/ )
+    IS_SKU_REGEX = Regexp.new( /^[0-9]{4,}/ )
+    
+    attr_reader :total_size, :first, :last, :current_page, :total_pages, :results
+
+    def is_sku_code( word )
+	( ( word =~ IS_SKU_REGEX ) && ( ! word.include? ' ' ) && ( word.length < 10 ) )
+    end
+
+    def initialize( words )
+	@results = Array.new
+	if is_sku_code( words )
+	    do_item_search( words )
+	else
+	    do_htsearch( words )
+	end
+    end
+
+
+    def do_item_search( word )
+	skus = INV::SKU.find( word )
+	count = 0
+	for sku in skus
+	    if ! sku.items.empty?
+		item = sku.items.first
+		if ! @results.include?( item )
+		    @results.push( item )
+		    count += 1
+		end
+	    end
+	end
+	@total_size = count
+	@first = 1
+	@last = count
+	@current_page = 1
+	@total_pages = 1
+    end
+
+    def do_htsearch( words )
+	command = SEARCH + '\'words=' + words
+	command += '&page=' + $r['page'].first if $r.has_key? 'page'
+	command += '\''
+	res = `#{command}`
+	if ( ! ( res =~ NO_FIND_REGEX ) )
+	    lines = res.split("\n")
+	    @total_size = lines[2].to_i
+	    @first = lines[3].to_i
+	    @last = lines[4].to_i
+	    @current_page = lines[5].to_i
+	    @total_pages = lines[6].to_i
+	    current_line = 7
+	    for i in 0..( ( lines.size-7 ) / 3 ) - 1
+		sr = Result.new
+		url              = lines[ current_line ]
+		sr.db_pk         = url[ REGEX ]
+		if sr.db_pk
+		    sr.title         = lines[ current_line+1 ]
+		    sr.short_descrip = lines[ current_line+2 ]
+		    @results.push( sr )
+		else
+		    $stderr.puts 'No find item for search. command: ' + command + ' found: ' + lines[ current_line ]
+		    num_match = (num_match.to_i-1).to_s
+		    last = (last.to_i-1).to_s
+		end
+		current_line += 3
+	    end
+	end
+    end
+
+
+end
+
+
+end # module INV

@@ -14,14 +14,11 @@
 # require 'bdb'
 
 
+r = Regexp.new( /34RB/ )
 
+s = '1234RBXL'
 
-s = "submit" #id.54.3445"
-
-r = Regexp.new( /^id\.(\d+)\.(\d+)/ )
-puts r.match( s ).to_a
-
-
+puts s =~ /34RB/
 
 
 __END__

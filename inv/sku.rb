@@ -8,7 +8,7 @@ class SKU
     DB_TABLE = 'sku'
     DB_SEQ = 'sku_seq'
     DB_FIELDS=Array['id','webonly', 'code', 'descrip', 'um', 'price1', 'level1', 'price2', 'level2', \
-	'price3', 'level3', 'price4', 'level4', 'price5', 'level5', 'price6', 'level6','qty']
+	'price3', 'level3', 'price4', 'level4', 'price5', 'level5', 'price6', 'level6']
     include DB::Row
 
     def initialize( var )
@@ -16,16 +16,62 @@ class SKU
 	@attribute_values = Array.new
     end
 
+    def qty
+	1
+    end
+
+    def price( customer=nil )
+	if ( customer )  # DONT EVEN ASK HOW THIS CONVOLUTION OF ASTOUNDING LOGIC CAME TO BE
+	    priceLevel = customer.pricelevel.to_s
+	    if customer.skulevel != 0
+		levelMethod = self.method( 'level' + customer.skulevel.to_s )
+		level = levelMethod.call
+		if level && level > 0
+		    priceLevel = level.to_s
+		end
+	    end
+	    self.method( 'price' + priceLevel ).call
+	else
+	    price1
+	end
+    end
+
     def push_attribute_value( av )
 	@attribute_values.push( av )
     end
 
+    def create_clone( new_code )
+	matching_skus = SKU.find( new_code,false )
+	if matching_skus.empty?
+	    h = Hash.new
+	    for field in DB_FIELDS.slice(1..DB_FIELDS.length)
+		h[field] = self.send( field )
+	    end
+	    for i in 1..6
+		if ( ! h['price' + i.to_s ]  ) ||  ( h['price' + i.to_s ].to_s == ""  )
+		    h['price' + i.to_s ] = 0
+		end
+	    end
+	    h['code'] = new_code
+	    SKU.new( h )
+	else
+	    false
+	end
+    end
 
+    def set_all_prices_to( new_price )
+	@price1 = new_price
+	@price2= @price3= @price4= @price5= @price6= @level1= @level2= @level3= @level4= @level5= @level6= 0
+	DB.instance.exec('update ' + DB_TABLE + ' set price1=0, level1=0, price2=0, level2=0, price3=0, level3=0, price4=0, level4=0, price5=0, level5=0, price6=0, level6=0  where id=' + db_pk.to_s );
+    end
+
+    def destroy
+	DB.instance.exec('delete from ' + DB_TABLE + ' where id = ' + db_pk.to_s )
+    end
 
     def clone_attributes( sku )
 	clear_attributes
-	DB.instance.exec \
-	( 'insert into sku_attribute_value select ' << sku.db_pk.to_s << ',attribute_value from sku_attribute_value where sku=' << db_pk.to_s );
+	DB.instance.exec('insert into sku_attribute_value select ' + sku.db_pk.to_s + ',attribute_value from sku_attribute_value where sku=' + db_pk.to_s );
 	@attribute_values = nil
     end
     
@@ -34,8 +80,7 @@ class SKU
     end
 
     def clear_attributes
-	DB.instance.exec \
-	( 'delete from sku_attribute_value where sku=' << db_pk.to_s );
+	DB.instance.exec('delete from sku_attribute_value where sku=' + db_pk.to_s );
 	@attribute_values = nil
     end
     
@@ -74,15 +119,15 @@ class SKU
     def attribute_values
 	if ! @attribute_values
 	    @attribute_values = Array.new
-	    res = DB.instance.exec \
-	    ( 'select id, attribute_id, value from attribute_value where exists( ' << \
-	     'select sku from sku_attribute_value where attribute_value.id = sku_attribute_value.attribute_value and sku = ' << db_pk.to_s << ' )' );
+	    res = DB.instance.exec('select id, attribute_id, value from attribute_value where exists( ' + \
+	     'select sku from sku_attribute_value where attribute_value.id = sku_attribute_value.attribute_value and sku = ' + db_pk.to_s + ' )' );
 	    res.each do | tuple |
 		@attribute_values.push( INV::AttributeValue.new( Util.DB2Hash( res, tuple ) ) )
 	    end
 	end
 	@attribute_values
     end
+
 
 
     def has_attribute?( attr )
@@ -121,14 +166,14 @@ class SKU
 		raise Error.new('sku already has a value for attribute',av.attribute.name )	
 	    end
 	end
-	DB.instance.exec( 'insert into sku_attribute_value ( sku, attribute_value ) values ( ' << db_pk.to_s << ',' << attr.db_pk.to_s << ')' )
+	DB.instance.exec('insert into sku_attribute_value ( sku, attribute_value ) values ( ' + db_pk.to_s + ',' + attr.db_pk.to_s + ')' )
 	if @attribute_values
 	    @attribute_values.push( attr )
 	end
     end
 
     def rm_attribute_val( attr )
-	DB.instance.exec( 'delete from sku_attribute_value where sku = ' << db_pk.to_s << ' and  attribute_value = ' << attr.db_pk.to_s )
+	DB.instance.exec('delete from sku_attribute_value where sku = ' + db_pk.to_s + ' and  attribute_value = ' + attr.db_pk.to_s )
 	if @attribute_values
 	    @attribute_values.delete( attr )
 	end
@@ -146,8 +191,8 @@ class SKU
     def items
 	if  ! @items
 	    @items = Array.new
-	    res = DB.instance.exec( 'select ' << Item::fields << ' from ' << Item::DB_TABLE << ' where exists( ' << \
-				   'select item.id from sku_items where sku_items.item = item.id and sku_items.sku  = ' << db_pk.to_s << ')' )
+	    res = DB.instance.exec('select ' + Item::fields + ' from ' + Item::DB_TABLE + ' where exists( ' + \
+				   'select item.id from sku_items where sku_items.item = item.id and sku_items.sku  = ' + db_pk.to_s + ')' )
 	    res.each do | tuple |
 		@items.push( INV::Item.new( Util.DB2Hash( res, tuple ) ) )
 	    end
@@ -156,9 +201,15 @@ class SKU
     end
 
 
-    def SKU.find( code )
+    def SKU.find( code, fuzzy = true )
 	skus = Array.new
-	res = DB.instance.exec( 'select ' << fields << ' from ' << DB_TABLE << ' where code like ' << DB.quote( code << '%') )
+	sqlstmt = 'select ' + fields + ' from ' + DB_TABLE + ' where code '
+	if fuzzy
+	    sqlstmt += 'like ' + DB.quote( code + '%')
+	else
+	    sqlstmt += '= ' + DB.quote( code )
+	end
+	res = DB.instance.exec( sqlstmt )
 	res.each do | tuple |
 	    skus.push( INV::SKU.new( Util.DB2Hash( res, tuple ) ) )
 	end
@@ -167,12 +218,14 @@ class SKU
 
     def SKU.webonly
 	skus = Array.new
-	res = DB.instance.exec( 'select ' << fields << ' from ' << DB_TABLE << ' where webonly = \'t\'' )
+	res = DB.instance.exec('select ' + fields + ' from ' + DB_TABLE + ' where webonly = \'t\'' )
 	res.each do | tuple |
 	    skus.push( INV::SKU.new( Util.DB2Hash( res, tuple ) ) )
 	end
 	skus
     end
+
+
 end
 
 end # module inv

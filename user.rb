@@ -2,6 +2,7 @@
 require 'db/row'
 require 'user/role'
 require 'user/option'
+require 'customer'
 
 class AnonUser
     attr_reader :db_pk, :login, :password, :timeout, :company, :name, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon
@@ -72,8 +73,7 @@ end
 class User
     DB_TABLE = 'users'
     DB_SEQ = 'users_seq'
-    DB_FIELDS = Array[ 'id','login','password','ticket', 'timeout', 'company', 'name', 'address1',
-	'address2', 'city', 'state', 'zip', 'phone', 'email','country', 'disabled', 'createdon' ]
+    DB_FIELDS = Array[ 'id','login','customer_id','password','ticket','timeout', 'disabled', 'createdon' ]
     DEFAULT_TIMEOUT = 1800
     include DB::Row
     ANON_USER =  AnonUser.new
@@ -84,6 +84,10 @@ class User
 	@options = Option.get( self )
     end
 
+    def customer
+	@customer = Customer.new( customer_id ) if ! @customer
+	@customer
+    end
 
     def cart
         if ! @cart
