@@ -80,6 +80,7 @@ CREATE INDEX category_index ON category(parent_id);
 insert into category ( id,parent_id,name,short_descrip,present_order ) values ( 0,null,'Catalog','Catalog Home',0 );
 
 CREATE TABLE item_category (
+   id int default nextval('category_seq') primary key,
    item int NOT NULL
 	REFERENCES item(id)
 	MATCH FULL
@@ -203,6 +204,7 @@ CREATE TABLE sku_attribute_value (
 );
 CREATE UNIQUE INDEX sku_attribute_value_index1 ON sku_attribute_value( sku, attribute_value );
 
+
 --CREATE SEQUENCE attribute_depends_seq;
 --CREATE TABLE attribute_depends (
 --   id int default nextval('attribute_depends_seq')  primary key,
@@ -241,3 +243,38 @@ CREATE TABLE attribute_order (
 );
 CREATE INDEX attribute_order_index1 ON attribute_order(item);
 CREATE UNIQUE INDEX attribute_order_index2 ON attribute_order(item,attribute_id);
+
+CREATE SEQUENCE users_seq;
+CREATE TABLE users (
+    id int default nextval('user_seq')  primary key,
+    login text NOT NULL,
+    password text NOT NULL,
+    ticket text NULL
+);
+
+CREATE UNIQUE INDEX users_index1 ON users( login );
+CREATE UNIQUE INDEX users_index2 ON users( ticket );
+CREATE UNIQUE INDEX users_index3 ON users( login,password );
+
+CREATE SEQUENCE cart_item_seq;
+CREATE TABLE cart_item (
+    id int default nextval('user_seq')  primary key,
+    user_id int NOT NULL,
+	REFERENCES users(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+    item_id int NOT NULL
+	REFERENCES item_category(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+    sku_id int NOT NULL
+	REFERENCES sku(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+);
+
+CREATE UNIQUE INDEX cart_item_index1 ON cart_item( user_id );
+CREATE UNIQUE INDEX cart_item_index2 ON cart_item( sku_id ;)

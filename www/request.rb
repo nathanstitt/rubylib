@@ -1,6 +1,7 @@
 require 'www/cgi'
 require 'tempfile'
 
+
 class << CGI
     def remove_params
 	if (const_defined?(:CGI_PARAMS))
@@ -15,12 +16,12 @@ module WWW
 
 
 class Req < CGI
-    attr_reader :header_sent
+    attr_reader :header_sent, :uri
 
     def initialize( r )
 	CGI.remove_params
 	@request = r
-	super
+	super( r )
 	@header_sent = false
 	@uri = env_table['REQUEST_URI']
 	@uri.gsub!(/\?.*$/,'')
@@ -38,13 +39,6 @@ class Req < CGI
 	@request.out
     end
 
-    def test
-
-    end
-
-    def uri
-	@uri
-    end
 
     def std_header
 	print "Content-Type: text/html\r\n\r\n" if  ! @header_sent 

@@ -81,30 +81,6 @@ class INV_Item_test < Test::Unit::TestCase
 	assert_equal( a.db_pk, a2.db_pk )
     end
 
-
-    def test_depends_attributes
-
-	attr1 = INV::Attribute.find ( Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ] );
-	attr2 = INV::Attribute.find ( Hash[ 'name', 'Size','type_id',DEF::ATTR_MULTI_CHOICE ]  )
-
-	a1 = INV::AttributeValue.new( Hash['value','red','attribute_id',attr1.db_pk ] )
-	a2 = INV::AttributeValue.new( Hash['value','blue','attribute_id',attr1.db_pk ] )
-
-	a3 = INV::AttributeValue.new( Hash['value','small','attribute_id',attr2.db_pk ] )
-	a4 = INV::AttributeValue.new( Hash['value','large','attribute_id',attr2.db_pk ] )
-
-	i = INV::Item.new( item_hash )
-
-	i.set_attribute_depends( a1,a4 )
-
-	assert_equal( attr_depend.first.attribute, a1 )
-
-	i.remove_depend( attr_depend )
-
-	assert_equal( i.attribute_depends.size, 0 )
-	
-    end
-
     def test_categories
 	i = INV::Item.new( item_hash )
 	c = INV::Category.new( Hash[ \

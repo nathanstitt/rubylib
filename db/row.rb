@@ -110,6 +110,7 @@ class DB
 	private :db_pk=
 	
 	def ==( o )
+	    puts 'Comparing: ' << o.type.to_s << ' to ' << self.type.to_s << ' ' << db_pk.to_s << ' == ' << o.db_pk.to_s 	    if ( o )
 	    if o && o.is_a?( self.type ) && ( db_pk == o.db_pk )
 		true
 	    else
@@ -133,7 +134,7 @@ class DB
 	    DB.instance.insert( sqlstmt,self.type::DB_SEQ ).to_i
 	end
 	protected :create_row
-	
+
 	def hash_initialize( h )
 	    found_all = true
 	    for field in self.type::DB_FIELDS.slice(1..self.type::DB_FIELDS.length)
@@ -151,6 +152,8 @@ class DB
 	end
 	protected :hash_initialize
 
+
+
 	def id_initialize( id )
 	    self.send( "db_pk=", id.to_i )
 	    sqlstmt = String.new( 'select ' )
@@ -159,7 +162,6 @@ class DB
 		sqlstmt << comma.to_s << self.type::DB_TABLE << '.' << field
 	    end
 	    sqlstmt << ' from ' << self.type::DB_TABLE << ' where ' << db_pk_name << ' = ' << DB.quote( id )
-	    #$stderr.puts sqlstmt
 	    res = DB.instance.exec( sqlstmt )
 	    if res.result.size == 0
 		raise Error.new('Database Query Failed',sqlstmt )
@@ -168,7 +170,7 @@ class DB
 		i=0
 		for field in self.type::DB_FIELDS.slice(1..self.type::DB_FIELDS.length)
 		    if  row[i] != nil
-			self.send( "set_db_" << field, row[ i ].send( DB.type( res.type( i ) ) )  )
+			self.send( "set_db_" + field, row[ i ].send( DB.type( res.type( i ) ) )  )
 		    end
 		    i+=1
 		end

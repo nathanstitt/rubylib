@@ -268,14 +268,17 @@ ItemBase_skus_with_values( VALUE obj, VALUE values )
 static VALUE
 ItemBase_set_attribute_order( VALUE obj, VALUE attr, VALUE order )
 {
+
 	item_storage *item;
 	Data_Get_Struct(obj, item_storage, item );
 	size_t aid=0;
 	size_t ord=FIX2INT( order );
+	VALUE a = attr;
 	if ( ord < item->attr_order->size() ) {
-		VALUE a=0;
+
 		for ( attr_order_t::iterator it = item->attr_order->begin(); item->attr_order->end() != it; ++it ){
 			for ( set_value_t::iterator oattr = it->begin(); it->end() != oattr; ++oattr ){
+			
 				if ( rb_funcall( attr, rb_method_eq,1,*oattr ) ){
 					aid = FIX2INT( rb_funcall( attr, rb_method_db_pk,0 ) );
 					a = *oattr;
@@ -288,13 +291,14 @@ ItemBase_set_attribute_order( VALUE obj, VALUE attr, VALUE order )
 				}
 			}
 		}
-		set_value_t *attributes = &(*(item->attr_order))[ord];
-		attributes->insert( a );
-		if ( aid ){
-			item->set_attribute_order( aid,ord );
-		}
+	} else {
+		item->attr_order->resize( order+1 );
 	}
-
+ 	set_value_t *attributes = &(*(item->attr_order))[ord];
+ 	attributes->insert( a );
+	if ( aid ){
+		item->set_attribute_order( aid,ord );
+	}
 	return Qnil;
 }
 

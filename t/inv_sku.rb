@@ -18,6 +18,10 @@ class INV_SKU_test < Test::Unit::TestCase
 
 	DB.instance.exec('delete from sku');
 	DB.instance.exec("select setval('sku_seq',1)");
+
+	DB.instance.exec('delete from attribute');
+	DB.instance.exec("select setval('attribute_seq',1)");
+
     end
 
     def test_find_sku
@@ -66,6 +70,64 @@ class INV_SKU_test < Test::Unit::TestCase
 	assert_equal( a2.attribute_id, a1.db_pk )
 	s.add_attribute_val( a2 )
 	assert_equal ( s.attributes.length, 1 )
+    end
+
+    def test_attribute_order
+
+	i = INV::Item.new( item_hash  )
+	assert_equal( i.db_pk, 2 )
+	s = INV::SKU.new( sku_hash )
+	assert_equal( s.db_pk, 2 )
+	assert_equal ( s.attributes.length, 0 )
+	a1 = INV::Attribute.find ( Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ] )
+	a2 = INV::AttributeValue.new( Hash['value','red','attribute_id',a1.db_pk ] )
+
+	
+	assert_equal( a2.attribute_id, a1.db_pk )
+
+	s.add_attribute_val( a2 )
+	i.add_sku( s )
+	assert_equal ( s.attributes.length, 1 )
+
+	begin
+
+	    i2 = INV::Item.new( i.db_pk )
+	    assert_equal ( 1, i2.sku_attributes.length )
+	    
+
+	    i.set_attribute_order( a1, 2 )
+
+	    assert_equal( 2,i.get_attribute_order( a1 ) )
+
+	end
+
+# 	attr1 = INV::Attribute.find ( Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ] );
+# 	attr2 = INV::Attribute.find ( Hash[ 'name', 'Size','type_id',DEF::ATTR_MULTI_CHOICE ]  )
+
+# 	i1 = INV::Item.new( item_hash )
+# 	i1.add_attribute( attr1 )
+# 	i1.add_attribute( attr2 )
+
+# 	begin
+# 	    i = INV::Item.new( i1.db_pk )
+
+# 	    asses = i.sku_attributes
+
+# 	    i.set_attribute_order( asses.first, 2 )
+
+# 	    assert_equal( 2, i.get_attribute_order( asses.first ) )
+# 	    assert_equal( 1,i.get_attribute_order( attr2 ) )
+
+# 	end
+
+# 	begin 
+# 	    i = INV::Item.new( i1.db_pk )
+# 	    assert_equal( i.get_attribute_order( attr1 ), 2 )
+
+# 	    i.set_attribute_order( attr1, 1 )
+# 	    assert_equal( i.get_attribute_order( attr1 ), 1 )
+# 	end
+
     end
 
     def sku_hash

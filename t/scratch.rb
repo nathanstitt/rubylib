@@ -11,10 +11,18 @@ require 'www/handler/item/attributes'
 require 'www/handler/sku'
 require 'www/handler/item/attrspeedload'
 require 'www/request'
+require 'bdb'
 
 require 'eruby'
 
+dbm = BDB::Btree.open( "/var/www/bb_cookie.db",nil,0,0644)
 
+
+cookie = "16fC6#wCBXeYlj9Oh5nEAAEA"
+puts  dbm.get( cookie ).to_i
+
+
+__END__
 
 i = WWW::Handler::Item.new
 

@@ -38,13 +38,11 @@ class SKU
     end
     
     def attributes
-	if ! @attributes
-	    @attributes = Array.new
-	    for av in attribute_values
-		@attributes.push( av.attribute )
-	    end
+	attr = Array.new
+	for av in attribute_values
+	    attr.push( av.attribute )
 	end
-	@attributes
+    	attr
     end
 
     def value_for_attribute( attribute )

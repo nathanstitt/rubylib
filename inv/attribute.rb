@@ -29,7 +29,6 @@ class Attribute
 	@name
     end
 
-
     def Attribute.find( var )
 	if var.kind_of?( Fixnum ) || var.kind_of?( String )
 	    res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE + ' where id = ' + DB.quote( var.to_s ) )
