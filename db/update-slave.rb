@@ -10,7 +10,7 @@ class DB
 
 class UpdateSlave
 
-    METHODS = [ :get_files, :insert_files, :unlink_temp_files, :update_table ]
+    METHODS = [ :get_files, :insert_files, :unlink_temp_files, :update_table, :table_updates ]
 
     def do( *methods )
 	methods = METHODS if methods.empty?
@@ -97,26 +97,29 @@ class UpdateSlave
 
     def update_table
 	for name,location,pk in @files
+
 	    @fields=Array.new
-	    begin
-		msg = "Updateing records for #{name} - "
-		success = true
-		sql="select * from #{name} limit 1"
-		res=DB.instance.exec(sql)
-		for i in 0..res.num_fields-1
-		    @fields.push( res.fieldname( i ) )
+	    if name != 'table_update'
+		begin
+		    msg = "Updateing records for #{name} - "
+		    success = true
+		    sql="select * from #{name} limit 1"
+		    res=DB.instance.exec(sql)
+		    for i in 0..res.num_fields-1
+			@fields.push( res.fieldname( i ) )
+		    end
+		    @fields.delete 'id' 
+		    comma = DB::Comma.new
+		    sql="update #{name} set "
+		    @fields.each{ |fn| sql += "#{comma.to_s}#{fn}=#{name}_temp.#{fn} " }
+		    sql+="where #{name}.#{pk} = #{name}_temp.#{pk}";
+		    DB.instance.exec( sql )
+		rescue PGError
+		    msg += "Failed #{$!.to_s} - sql: #{DB.instance.last_sql}"
+		    yield [ false, msg ]
 		end
-		@fields.delete 'id' if name != 'table_update'
-		comma = DB::Comma.new
-		sql="update #{name} set "
-		@fields.each{ |fn| sql += "#{comma.to_s}#{fn}=#{name}_temp.#{fn} " }
-		sql+="where #{name}.#{pk} = #{name}_temp.#{pk}";
-		DB.instance.exec( sql )
-	    rescue PGError
-		msg += "Failed #{$!.to_s} - sql: #{DB.instance.last_sql}"
-		yield [ false, msg ]
+		yield [ true, msg + 'OK' ] if success
 	    end
-	    yield [ true, msg + 'OK' ] if success
 	    begin
 		msg="Inserting records for #{name} - "
 		comma.reset
@@ -132,10 +135,8 @@ class UpdateSlave
 		yield [ false, msg ]
 	    end
 	    yield [ true, msg + 'OK' ] if success
-	    if name == 'table_update'
-		table_updates{ | res | yield res }
-	    end
 	end
+
     end
 
 end # class UpdateSlave
