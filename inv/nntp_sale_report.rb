@@ -25,6 +25,9 @@ end
 report = NAS::INV::SalesReport.new( date )
 report_name = 'JC_Store_' + date.strftime("%m-%d-%Y") + '.pdf'
 
+puts report_name
+
+exit
 
 msg=<<EOS
 From: #{NAS::LocalConfig::LOCATION_NAME} <#{NAS::LocalConfig::LOCATION_EMAIL}>
