@@ -116,10 +116,11 @@ class WebOrder <  DBTables::WebOrder
 	return  WebOrder.find_one_matching( 'dupskilla'=> killa,'category_id'=>WebOrderCategory::NEW_ORDER_CATEGORY_ID )
     end
 
-    def WebOrder.place( user, ip, payment, cred_card, cart, dupskilla, name, email, phone, bill_address, comments, ship_address=nil )
+    def WebOrder.place( user, ip, payment, cred_card, shiptype, cart, dupskilla, name, email, phone, bill_address, comments, ship_address=nil )
 	data=Hash[
 	    'user_id'=>user.db_pk,
 	    'ip_addr'=>ip,
+	    'ship_type'=>shiptype,
 	    'payment_method'=>payment,
 	    'received_on'=>Time.now,
 	    'dupskilla'=>dupskilla,
