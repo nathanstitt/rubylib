@@ -94,7 +94,7 @@ class Authorization
 
 	if ! results['status'] || results['status'].empty?
 	    results['status'] = 'DATA NOT VERIFIED'
-	end
+	end 
 
 	return Authorization.new( Hash[ 
 				     'should_charge' => order.total,
