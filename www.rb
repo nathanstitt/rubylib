@@ -54,9 +54,7 @@ module WWW
 		ret+="</tr><tr>\n"
 		count = 0
 	    end
-	    ret += '<td>'
 	    ret += proc.call( elem )
-	    ret += "</td>\n"
 	    count += 1
 	end
 	if remainder.nonzero?
