@@ -52,8 +52,12 @@ class CGI
     end
 
     def CGI::unescape(string)
-	string.tr('+', ' ').gsub(/((?:%[0-9a-fA-F]{2})+)/n) do
-	    [$1.delete('%')].pack('H*')
+	if string.is_a? String
+		string.tr('+', ' ').gsub(/((?:%[0-9a-fA-F]{2})+)/n) do
+		    [$1.delete('%')].pack('H*')
+		end
+	else
+		string
 	end
     end
     
