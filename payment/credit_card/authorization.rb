@@ -88,9 +88,6 @@ class Authorization
 	else
 	    desc=Authorization.avs_explain( results['avs'][0..1] )
 	end
-f=File.open("/tmp/weblog","w")
-results.each{ |k,v| f.puts "#{k}\t#{v}" }
-f.close
 	appr='f'
 	if results['approved']=='APPROVED'
 	    proc_appr='t'

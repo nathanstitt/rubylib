@@ -21,9 +21,6 @@ class BackgroundAuthorization < DBTables::BackgroundAuthorizations
     def set_status
 	( pid, authid, secs_running ) = 
 	    DB.instance.single_row("select pid,authorization_id,extract( epoch from now()-started_on)::integer from background_authorizations where id = #{db_pk}")
-$stderr.puts pid
-$stderr.puts authid
-$stderr.puts secs_running
 	@secs_running = secs_running.to_i
 	@dead = ( authid == 0 &&  @secs_running > 90 && ! File.exists?( "/proc/#{pid}" ) )
 	@authid = authid == 0 ? nil : authid
@@ -58,22 +55,22 @@ $stderr.puts secs_running
     end
 
     def BackgroundAuthorization.start( order,card )
-# 	pid = fork
-# 	if pid
-# 	    sleep 0.4 # wait for child to record it's info
-# 	    auth=BackgroundAuthorization.find_first_matching( Hash[ 'pid'=>pid ] )
-# 	    Process.wait
-# 	    return auth
-# 	else # in child
-# 	    Process.setsid                 # Become session leader.
+	pid = fork
+	if pid
+	    sleep 0.4 # wait for child to record it's info
+	    auth=BackgroundAuthorization.find_first_matching( Hash[ 'pid'=>pid ] )
+	    Process.wait
+	    return auth
+	else # in child
+	    Process.setsid                 # Become session leader.
 	    
-#  	    exit if fork                   # Zap session leader. See [1].
-# 	    Dir.chdir "/"                  # Release old working directory.
-# 	    File.umask 0000                # Ensure sensible umask. Adjust as needed.
-# 	    STDIN.reopen "/dev/null"       # Free file descselriptors and
-# 	    STDOUT.reopen "/tmp/out", "a" # point them somewhere sensible.
-# 	    STDERR.reopen STDOUT           # STDOUT/ERR should better go to a logfile.
-#  	    DB.instance.reset_connection
+ 	    exit if fork                   # Zap session leader. See [1].
+	    Dir.chdir "/"                  # Release old working directory.
+	    File.umask 0000                # Ensure sensible umask. Adjust as needed.
+	    STDIN.reopen "/dev/null"       # Free file descselriptors and
+	    STDOUT.reopen "/tmp/out", "a" # point them somewhere sensible.
+	    STDERR.reopen STDOUT           # STDOUT/ERR should better go to a logfile.
+ 	    DB.instance.reset_connection
 	    me=BackgroundAuthorization.new(  Hash[
 					       'pid'=>Process.pid,
 					       'started_on'=>Time.now,
@@ -83,7 +80,7 @@ $stderr.puts secs_running
 	    auth = NAS::Payment::CreditCard::Authorization.CreateFromWeb( results, order, card )
 	    me.authorization_id = auth.db_pk
 	    DB.instance.exec( "insert into web_order_authorizations( web_order_id, authorization_id ) values ( #{order.db_pk}, #{auth.db_pk} )" )
-#	end
+	end
     end
 end
 
