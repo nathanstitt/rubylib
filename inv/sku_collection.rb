@@ -231,6 +231,11 @@ module INV
 	   
         end
 
+	def clear
+	    @refs=Array.new
+	    @refs.each{ | ref | ref.destroy }
+	end
+
 	def read_refs
 	    @refs = Array.new
 	    sql=<<-EOS
