@@ -25,7 +25,7 @@ class Weight < DBTables::SkuWeight
     end
 
     def Weight.remove( sku )
-	DB.instance.exec( 'delete from sku_weight where sku_id = ' + sku.db_pk )
+	DB.instance.exec( 'delete from sku_weight where sku_id = ' + sku.db_pk.to_s )
     end
 
     def Weight.get( sku )

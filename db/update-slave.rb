@@ -118,7 +118,7 @@ class UpdateSlave
 
 		    @fields.delete 'id' 
 		    sql="update #{name} set "
-		    @fields.each{ |fn| sql += "#{comma.to_s}#{fn}=#{name}_temp.#{fn} " }
+		    @fields.each{ |fn| sql += "#{comma.to_s}#{fn}=#{name}_temp.#{fn} " if fn != pk }
 		    sql+="where #{name}.#{pk} = #{name}_temp.#{pk}";
 		    DB.instance.exec( sql )
 		rescue PGError

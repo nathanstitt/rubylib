@@ -51,14 +51,21 @@ class SalesOrder < DBTables::SalesOrder
 	return @packages[ @packages.size-1 ]
     end
 
-    def add_package( skus )
-	@packages.push( skus )
+    def add_package( pskus )
+	@packages.push( pskus )
+	if @insurance
+	    DBTables::PackageInsurance.new( Hash[ 'number' => @insurance, 'sales_order_id' => pk, 'package_number' => @packages.size ] )
+	    @insurance=nil
+	end
+	pskus.each{ | sku |
+ 	    DBTables::SoSkuShipment.new( Hash[ 'sales_order_id' => pk, 'so_sku_id' => sku.pk, 'pkg_number' => @packages.size, 'shipped' => sku.qty_shipped ] )
+	}
     end
 
     def printed?
     	nil != printed
     end
-    
+
     def picked?
 	nil != picked
     end
@@ -74,14 +81,14 @@ class SalesOrder < DBTables::SalesOrder
     end
 
     def ship
-	res = DB.instance.exec( "select tracking,print_id from ups_temp_tracking where print_id like '#{pk.to_s}:%'" )
+	res = DB.instance.exec( "select id,print_id from ups_packages where occured > now()-interval '1 day' and sales_order_id is null" )
 	res.each do | tuple |
-	    id = tuple[2].gsub(/\:.*/,'')
-	    package_num = tuple[2].gsub(/.*\:/,'').to_i
-	    sot = DBTables::SoTracking.new( Hash['sales_order_id'=>id,'weight'=>tuple[1],'tracking_number'=>tuple[0] ] )
-	    
-	    for sku in so.get_package_skus( package_num )
-		DBTables::TrackingSkuXref.new( Hash['tracking_id'=>sot.pk, 'sales_sku_id'=>sku.pk ] )
+ 	    if tuple[1] && tuple[1].count(';') == 1
+		(so_id,package_num) = tuple[1].split(';')
+		begin
+		    DB.instance.exec( "update ups_packages set sales_order_id=#{so_id}, package_number=#{package_num} where id=#{tuple[0]}" )
+		rescue DB::EXCEPTION
+		end
 	    end
 	end
     end
@@ -152,21 +159,23 @@ class SalesOrder < DBTables::SalesOrder
 	end
 	nil
     end
-
+    
+    def add_insurance( number )
+	@insurance=number
+    end
 
     def skus
 	if ! @skus
 	    @skus = Array.new
-	    sql = "select #{SOSKU.fields} from #{SOSKU.table},so_sku_xref  where so_sku_xref.sales_sku_id=so_sku.id and so_sku_xref.sales_order_id=#{pk} order by bin, so_sku_xref.id"
+	    sql = "select #{SOSKU.fields} from #{SOSKU.table},so_sku_xref where so_sku_xref.sales_sku_id=so_sku.id and so_sku_xref.sales_order_id=#{pk} order by bin, so_sku_xref.id"
 	    res=DB.instance.exec( sql )
 	    res.each do | tuple |
 		sku = SOSKU.new( Util.DB2Hash( res, tuple ) )
 		@skus.push( sku )
-		sql="select  processor, #{DB.epoch('occured')} from so_proc_step where exists ( select 1 from so_sku_shipment where so_sku_shipment.shipped=so_proc_step.id and so_sku_shipment.so_sku_id=#{tuple.first})"
-		ship_rec = DB.instance.exec(sql)
-		if ship_rec.num_tuples > 0
-		    sku.shipped_on = Time.at( ship_rec[0].to_i )
-		    sku.qty_shipped = ship_rec[1]
+		sql="select shipped from so_sku_shipment where so_sku_id = #{tuple.first} and sales_order_id=#{pk.to_s}"
+		qty = DB.instance.singleval(sql)
+		if qty
+		    sku.qty_shipped = qty
 		end
 	    end
 	end

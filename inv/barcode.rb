@@ -43,7 +43,7 @@ class Barcode < DBTables::Barcode
     end
 
     def Barcode.remove( sku )
-	DB.instance.exec( 'delete from barcode where sku_id = ' + sku.db_pk )
+	DB.instance.exec( 'delete from barcode where sku_id = ' + sku.db_pk.to_s )
     end
 
     def destroy

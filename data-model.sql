@@ -694,6 +694,38 @@ create table so_tracking (
   tracking_number text null
 );
 
+create sequence shipped_packages_seq;
+create table shipped_packages (
+  id int default nextval('shipped_packages_seq') primary key,
+  sales_order_id int null
+	REFERENCES sales_order(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  package_number int null,
+  voided  char(1) not null,
+  sono text,
+  weight text,
+  cost text,
+  print_id text,
+  workstation text not null default current_user,
+  tracking text,
+  occured timestamp not null default now()
+);
+CREATE index shipped_packages_indx1 on shipped_packages (occured);
+
+create sequence package_insurance_seq;
+create table package_insurance (
+  id int default nextval('package_insurance_seq') primary key,
+  number text not null,
+  sales_order_id int not null
+	REFERENCES sales_order(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  package_number int not null
+);
+
 create sequence ups_packages_seq;
 create table ups_packages (
   id int default nextval('ups_packages_seq') primary key,
@@ -709,35 +741,28 @@ create table ups_packages (
 CREATE index ups_packages_indx1 on ups_packages (occured);
 
 
-create sequence tracking_sku_xref_seq;
-create table tracking_sku_xref (
-  id int default nextval('tracking_sku_xref_seq') primary key,
-  tracking_id int null
+create sequence so_sku_shipment_seq;
+create table so_sku_shipment (
+   id int default nextval('so_sku_shipment_seq') primary key,
+   sales_order_id int null
 	REFERENCES sales_order(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-  sales_sku_id int null
+  so_sku_id int not null
 	REFERENCES so_sku(id)
 	MATCH FULL
 	ON DELETE CASCADE
-	ON UPDATE CASCADE
-);
-CREATE INDEX tracking_sku_xref_indx1 ON tracking_sku_xref(tracking_id,sales_sku_id);
-
-
-create table so_sku_shipment (
-  so_sku_id int not null
-	REFERENCES so_sku_xref(id)
-	MATCH FULL
-	ON DELETE CASCADE
 	ON UPDATE CASCADE,
+  package_id int null
+  	REFERENCES ups_packages(id)
+	MATCH FULL
+	ON DELETE set null
+	ON UPDATE set null,
+  pkg_number int not null,
   shipped int not null
-	references so_proc_step(id)
-	on update set null
-	on delete set null
 );
-
+create index so_sku_shipment_indx1 on so_sku_shipment(sales_order_id,so_sku_id);
 
 create sequence credit_cards_seq;
 create table credit_cards(

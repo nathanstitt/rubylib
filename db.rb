@@ -23,6 +23,7 @@ class DB
     REAL_OID = 700
     BINT_OID = 20
     OID_OID  = 26
+    EXCEPTION = PGError
 
     module Conv
 	def Conv.to_b( str )
