@@ -16,6 +16,8 @@ module WWW
 
 
 class Req < CGI
+
+
     attr_reader :header_sent, :uri
     attr_writer :edit
 
@@ -34,6 +36,18 @@ class Req < CGI
 
     def last_req
 	env_table['LAST_REQUEST'].to_i
+    end
+
+    def key_values( prefix )
+	regex = Regexp.new( /^#{prefix}\./ )
+
+	len = prefix.length
+	for key in keys
+	    if key =~ regex
+		yield key[ len+1, key.length ], $r[key].first 
+	    end
+	end
+
     end
 
     def env_table
@@ -58,6 +72,11 @@ class Req < CGI
 
     def std_header
 	print "Content-Type: text/html\r\n\r\n" if  ! @header_sent 
+	@header_sent = true
+    end
+
+    def txt_header
+	print "Content-Type: text/plain\r\n\r\n" if  ! @header_sent 
 	@header_sent = true
     end
 

@@ -31,7 +31,9 @@ class String
     end
 end
 
-puts true.to_s.to_b
+s = "sit"
+regex = Regexp.new( /#{s}/ )
+puts  "insensitive"  =~ regex
 
 __END__
 

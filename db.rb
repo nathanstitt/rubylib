@@ -3,10 +3,10 @@ require 'postgres'
 
 class String
     def to_b
-	if to_s[0] == 116
-	    true
-	else
+	if downcase[0] == 102
 	    false
+	else
+	    true
 	end
     end
 end

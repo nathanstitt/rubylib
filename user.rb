@@ -46,6 +46,11 @@ class AnonUser
     def get_option( option_id )
 	nil
     end
+
+    def has_option?( option_id )
+	false
+    end
+
 end
 
 
@@ -57,24 +62,37 @@ class User
     include DB::Row
     ANON_USER =  AnonUser.new
 
-
     def initialize( var )
 	initialize_vars( var )
 	@roles = Role.get( self )
 	@options = Option.get( self )
     end
 
-    def set_option( option_id, value=true )
-	opt = get_option( option_id ) 
+    def set_option( new_option, value=true )
+	opt = get_option( new_option )
 	if opt
 	    opt.value = value
 	else
-	    @options[ option_id ] = User.Option.add( self, option_id, value )
+	    o = Option.add( self, new_option, value )
+	    @options[ o.option_id ] = o
 	end
     end
 
-    def get_option( option_id )
-	@options[ option_id ]
+    def remove_option( option )
+	@options.delete( option.db_pk )
+	option.destroy
+    end
+
+    def get_option( opt )
+	if opt.is_a?( Option ) || opt.is_a?( OptionPossibility )
+	    @options[ opt.db_pk ]
+	else
+	    @options[ opt ]
+	end
+    end
+
+    def has_option?( option_id )
+	@options.has_key? option_id
     end
 
     def options
@@ -107,7 +125,6 @@ class User
 	DB.instance.exec( 'update users set ticket=null where id=' + db_pk.to_s )
     end
 
-
     def User.reset( last_req, ticket )
 	ret = ANON_USER 
 	if last_req > 0
@@ -123,18 +140,14 @@ class User
     end
 
     def User.login( user, passwd, ticket )
-$stderr.puts 'login w/ ' << user << passwd << ticket 
 	ret = ANON_USER
 	res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and login = ' <<  DB.quote( user ) )
 	if ! res.result.empty?
-$stderr.puts 'found user'
 	    fields = res.result.first
 	    passwd = passwd.crypt( fields[2] )
 	    if passwd == fields[2]
-$stderr.puts ' pass match'
 		hash = Util.DB2Hash( res, fields )
 		ret = User.new( hash )
-$stderr.puts ret.to_s
 		ret.ticket = ticket
 	    end
 	end
