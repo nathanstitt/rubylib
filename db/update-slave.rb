@@ -10,7 +10,7 @@ class DB
 
 class UpdateSlave
 
-    METHODS = [ :get_files, :insert_files, :unlink_temp_files, :update_table, :table_updates ]
+    METHODS = [ :get_files, :insert_files, :unlink_temp_files, :update_table ]
 
     def do( *methods )
 	methods = METHODS if methods.empty?
@@ -140,6 +140,7 @@ class UpdateSlave
 		yield [ false, msg ]
 	    end
 	    yield [ true, msg + 'OK' ] if success
+	    table_updates{ | res | yield res } if name == 'table_updates'
 	end
 
     end
