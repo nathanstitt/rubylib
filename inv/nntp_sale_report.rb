@@ -61,9 +61,11 @@ encode64( report.pdf ).each_line{ | line |
 }
 msg += '--' + boundary + '---'
 
-f = File.new( '/tmp/report.pdf',"w" )
-f.write( report.pdf )
-f.close
+if ARGV[0]
+    f = File.new( '/tmp/report.pdf',"w" )
+    f.write( report.pdf )
+    f.close
+end
 
-#s.post( msg )
+s.post( msg )
 

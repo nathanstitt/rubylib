@@ -73,7 +73,7 @@ module LocalConfig
 
     OP_HIDE_IMG          = 1
 
-    
+    NNTP_REPORTS_SERVER = '192.168.1.1'
 
     module DB
 	DUMPS_LOCATION   = SITE_ROOT + '/db-dumps'
