@@ -5,6 +5,8 @@ require 'nas/db/table_update'
 require 'nas/db/comma'
 require 'tempfile'
 require 'net/ftp'
+require 'optparse'
+
 module NAS
 class DB
 
@@ -155,9 +157,31 @@ end # class DB
 
 end # module NAS
 
+if __FILE__ == $0
+    quiet = false
+
+    ARGV.options do |q|p
+	q.def_option('--help', 'show this message') { puts q; puts ARGV; exit(0) }
+	q.def_option('--quiet','only display error messages'){ quiet = true }
+	q.parse!
+    end or exit(1)
+
+    cu = NAS::DB::UpdateSlave.new
+
+    if quiet
+	cu.do { | success,msg | 
+	    puts msg if ! success
+	}
+    else
+	cu.do { | success,msg | 
+	    puts msg
+	}
+    end
+
+end
 
 if __FILE__ == $0
-    cu = NAS::DB::UpdateSlave.new
+  
     cu.do { | success,msg | 
 	puts msg #if ! success
     }

@@ -21,24 +21,6 @@ module Update
 
 	end
 	
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     end # class All
 
 end # module Update
@@ -51,6 +33,7 @@ if __FILE__ == $0
     quiet = false
 
     ARGV.options do |q|p
+	q.def_option('--help', 'show this message') { puts q; puts ARGV; exit(0) }
 	q.def_option('--quiet','only display error messages'){ quiet = true }
 	q.parse!
     end or exit(1)
