@@ -74,8 +74,16 @@ create_table( const string &name ){
 	VALUE obj=DBTable_create( table->class_name );
 	Tables.insert( tables_t::value_type( obj, table ) );
 	stringstream sql;
-	sql << "SELECT indkey FROM pg_catalog.pg_index WHERE indisunique AND indrelid=(SELECT oid FROM pg_catalog.pg_class WHERE relname='"
-	    << name << "') AND indpred IS NULL AND indexprs IS NULL ORDER BY indisprimary DESC limit 1";
+
+	sql << "SELECT pg_attribute.attname "
+	    << "FROM pg_class, pg_attribute, pg_index "
+	    << "WHERE pg_class.oid = pg_attribute.attrelid AND "
+	    << "pg_class.oid = pg_index.indrelid AND "
+	    << "pg_index.indkey[0] = pg_attribute.attnum AND "
+	    << "pg_index.indisprimary = 't' " 
+	    << "AND pg_class.relname = '" 
+	    << name << '\'';
+
  	PGconn *conn = db_conn();
 	PGresult *res=PQexec( conn, sql.str().c_str() );
 	if (!res || PQresultStatus(res) != PGRES_TUPLES_OK ) {
@@ -83,9 +91,9 @@ create_table( const string &name ){
 		PQclear(res);
 		rb_raise( rb_eDBError, sql.str().c_str() );
 	}
-	int pk = -1;
-	if  ( PQntuples( res )  && ( index( PQgetvalue(res, 0, 0), ' ' ) == NULL  ) ) {
-		pk = atoi( PQgetvalue(res, 0, 0) )-1;
+
+	if  ( PQntuples( res ) ) {
+		table->pk = PQgetvalue(res, 0, 0);
 	} else {
 		table->pk      = "oid";
 		table->pk_type = "int4";
@@ -103,15 +111,11 @@ create_table( const string &name ){
 		rb_raise( rb_eDBError, sql.str().c_str() );
 	}
 	for (int i = 0; i < PQntuples(res); i++) {
-		if ( i == pk ) {
-			table->pk        = PQgetvalue(res, i, 0);
+		if ( table->pk == PQgetvalue(res, i, 0) ){
 			table->pk_type   = PQgetvalue(res, i, 1 );
 			string def = PQgetvalue(res, i, 3 );
 			if ( def.find( "nextval" ) != string::npos ){
 				table->pk_seq=def.substr( 9, def.find_first_of(  '\'',9 )-9 );
-			} else {
-				table->pk      = "oid";
-				table->pk_type = "int4";
 			}
 		} else {
 			bool nul=( (PQgetvalue(res, i, 2 ))[0]=='f' );

@@ -609,7 +609,6 @@ create table so_proc_step (
 create sequence sales_order_seq;
 create table sales_order (
   id int default nextval('sales_order_seq')  primary key,
-  number text not null,
   custno text not null,
   bill_addr_id int null
   	REFERENCES so_address(id)
@@ -623,6 +622,7 @@ create table sales_order (
 	ON UPDATE SET NULL,
   taken_on date null,
   ship_method text null,
+  number text not null,
   payment_terms text null,
   ponum text null,
   sales_territory text null,
@@ -645,7 +645,7 @@ create table sales_order (
 	on update set null
 	on delete set null
 );
-
+create  index sales_order_indx1 on sales_order(custno);
 
 
 
