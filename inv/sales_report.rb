@@ -55,16 +55,17 @@ class SalesReport
 				   sale.formated_tax,
 				   sale.formated_total ) )
 	payments = sale.payments
-	if payments.size > 1
+#	if payments.size > 1
 	    for payment in payments
-		line =  sprintf('      <b>Payment: %-20s %10.2f',
-				payment.name_of,
-				payment.amount )
+		line =  '<b>Payment: ' + payment.name_of + '         ' + payment.formated_amount
+		if payment.change != 0
+		    line += '    Change: ' + payment.change + '   Total ' + payment.formated_change
+		end
 		line += '  REF# ' + payment.transaction_id if ( payment.transaction_id ) && ( ! payment.transaction_id.empty? )
 		line += '</b>'
 		y_pos=pdf.ez_text( line )
 	    end
-	end
+#	end
 	pdf.ez_set_y( y_pos-15 )
     end
 
@@ -87,7 +88,7 @@ class SalesReport
 
 
     def html
-	<<EOT
+ret=<<EOT
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html>
   <head>
@@ -101,6 +102,9 @@ class SalesReport
 	<tr>
 	    <td align="center" valign="top">
 	      <strong>Days Receipts</strong>
+EOT
+if @receipt
+ret+=<<EOT
 	      <table border="1">
 		  <tr><th>Type</th><th>Amount</th></tr>
 		  <tr><td>Check</td><td align="right">#{@receipt.formated_checks}</td></tr>
@@ -108,6 +112,11 @@ class SalesReport
 		  <tr><td>Credit Cards</td><td align="right">#{@receipt.formated_credit_cards}</td></tr>
 		  <tr><td>Total</td><td align="right">#{@receipt.formated_total}</td></tr>
 	      </table>
+EOT
+else
+    ret+="<br>No Totals entered"
+end
+ret+=<<EOT
 	    </td>
 	    <td align="center" valign="top">
 	      <strong>Point of Sale record</strong>

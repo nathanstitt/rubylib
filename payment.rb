@@ -22,13 +22,23 @@ class Payment
 	Payment::Type.find( method_id ).name
     end
 
+    def formated_amount
+	sprintf('%.2f',amount)
+    end
+
     def change
 	@change = 0.0 if ! @change
 	@change
     end
-    
+    def formated_change
+	sprintf('%.2f',change)
+    end
     def total
 	amount-change
+    end
+
+    def formated_total
+	sprintf('%.2f',total)
     end
 
     def sale
