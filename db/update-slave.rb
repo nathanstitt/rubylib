@@ -96,8 +96,9 @@ class UpdateSlave
 
 
     def update_table
+	comma = DB::Comma.new
 	for name,location,pk in @files
-
+	    comma.reset
 	    @fields=Array.new
 	    if name != 'table_update'
 		begin
@@ -109,7 +110,6 @@ class UpdateSlave
 			@fields.push( res.fieldname( i ) )
 		    end
 		    @fields.delete 'id' 
-		    comma = DB::Comma.new
 		    sql="update #{name} set "
 		    @fields.each{ |fn| sql += "#{comma.to_s}#{fn}=#{name}_temp.#{fn} " }
 		    sql+="where #{name}.#{pk} = #{name}_temp.#{pk}";
@@ -149,6 +149,6 @@ end # module NAS
 if __FILE__ == $0
     cu = NAS::DB::UpdateSlave.new
     cu.do { | success,msg | 
-	puts msg
+	puts msg if ! success
     }
 end
