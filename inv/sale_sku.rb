@@ -8,8 +8,8 @@ module INV
 class SaleSKU
     DB_TABLE = 'sale_skus'
 
-    attr_accessor :code, :descrip, :um,  :qty, :db_pk
-    attr_writer  :discount, :price
+    attr_accessor :code, :descrip, :um,  :qty, :db_pk, :discount
+    attr_writer   :price
 
     def SaleSKU.fields
 	'id, sale_id, code, descrip, um, price, qty, discount, returned'
@@ -36,7 +36,7 @@ class SaleSKU
 		@qty      = val.qty
 #		@db_pk    = val.db_pk
 		@returned = val.returned?
-		@discount = val.discount
+		@discount = val.discount.to_i
 	    end
 	else
 	    @returned = false
@@ -95,10 +95,6 @@ class SaleSKU
 	( @price * ( ( 100 - @discount ).to_f / 100 ) )
     end
 
-    def discount
-	@discount
-    end
-
     def formated_price
 	sprintf( "%0.2f",price)
     end
@@ -129,7 +125,7 @@ class SaleSKU
 
 
     def formated_discount
-	sprintf( '%0.0f%%', discount )
+	sprintf( '%i%%', discount )
     end
 
 end

@@ -12,12 +12,12 @@ class Sale
     include DB::Row
 
     def Sale.find_on_date( date )
-	orders = Array.new
+	sales = Array.new
 	res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE + ' where ' + DB.date_trunc('day','occured') + ' = \'' + date.strftime('%Y-%m-%d') + '\'' )
 	res.each do | tuple |
-	    orders.push( INV::Sale.new( Util.DB2Hash( res, tuple ) ) )
+	    sales.push( INV::Sale.new( Util.DB2Hash( res, tuple ) ) )
 	end
-	orders
+	sales
     end
 
     def initialize( var )

@@ -2,6 +2,9 @@ require 'www/cgi'
 require 'tempfile'
 
 
+
+module WWW
+
 class << CGI
     def remove_params
 	if (const_defined?(:CGI_PARAMS))
@@ -10,9 +13,6 @@ class << CGI
 	end
     end
 end
-
-module WWW
-
 
 
 class Req < CGI

@@ -1,6 +1,8 @@
 
 raise "Please, use ruby1.5.4 or later." if RUBY_VERSION < "1.5.4"
 require 'English'
+module WWW
+
 class CGI
     CR  = "\015"
     LF  = "\012"
@@ -558,3 +560,6 @@ class CGI
 
 end
 
+
+
+end
