@@ -66,6 +66,7 @@ class ScaleWeight
 	@dialog.run
     end
 
+
     def destroy
 	Gtk.idle_remove(@idler)
 	@dialog.destroy
