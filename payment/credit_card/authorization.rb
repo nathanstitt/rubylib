@@ -88,8 +88,10 @@ class Authorization
 	else
 	    desc=results['error']
 	end
-$stderr.puts results
-results.each{ |k,v| $stderr.puts "#{k}\t#{v}" }
+f=File.open("/tmp/weblog","w")
+f.puts results
+results.each{ |k,v| f.puts "#{k}\t#{v}" }
+f.close
 	appr='f'
 	if results['status']=='APPROVED'
 	    proc_appr='t'
