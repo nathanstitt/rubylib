@@ -38,8 +38,7 @@ class GetString
 	@dialog.show_all
 	@dialog.run
 	@dialog.destroy
-    endp
-
+    end
 
     def destroy
     end
@@ -56,8 +55,8 @@ class GetString
 	@ok
     end
 
-end
+end # class GetString
 
-end
+end # module Widgets
 
-end
+end # module NAS
