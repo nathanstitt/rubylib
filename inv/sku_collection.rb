@@ -193,8 +193,6 @@ module INV
 
         def tax
 	    if @user && ( @user.open_billing? || @user.reseller? ) && @user.tax_rate
-$stderr.puts subtotal.class.to_s
-$stderr.puts @user.tax_rate
 		subtotal * @user.tax_rate
 	    elsif @zip
 		rate = NAS::SalesTax.get_rate( @zip )

@@ -84,13 +84,16 @@ class Template
 	file = File.new( @file_name )
 	oldout = $stdout
 	$stdout=DEVNULL
-	str =  COMPILER.compile_string( file.gets("\n") )
-	begin
-	    eval(str, binding )
-	rescue Exception => e
+	str=file.gets("\n")
+	if str
+	    str = COMPILER.compile_string( str )
+	    begin
+		eval(str, binding )
+	    rescue Exception => e
+	    end
+	    $stdout=oldout
+	    file.rewind
 	end
-	$stdout=oldout
-	file.rewind
 	@compiled_file = COMPILER.compile_file( file )
     end
 
