@@ -39,8 +39,12 @@ class User <  Customer
 
     def tax_rate
 	rate=super
-	if rate && rate > 0
-	    return rate.to_f/100
+	if rate
+	    if rate > 0
+		return rate.to_f/100
+	    else
+		return 0
+	    end
 	else
 	    return NAS::SalesTax.get_rate( self.zip )
 	end
