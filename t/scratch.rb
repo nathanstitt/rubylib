@@ -14,16 +14,18 @@
 # require 'bdb'
 
 
-Kernel.global_variables.each{ |gv| puts gv.to_s }
 
+r = Regexp.new( /[0-9]+$/ )
 
+s = String.new("/tmp/fsdaf/002"[r] )
+puts s[ r ]
 
 __END__
 
 
 require 'eruby'
 
-dbm = BDB::Btree.open( "/var/www/bb_cookie.db",nil,0,0644)
+dbm = BD/var/www/bb_cookie.db",nil,0,0644)
 
 
 cookie = "16fC6#wCBXeYlj9Oh5nEAAEA"

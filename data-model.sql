@@ -9,7 +9,6 @@ create database nas;
 CREATE SEQUENCE item_seq;
 CREATE TABLE item (
    id int default nextval('item_seq') primary key,
-   code text NOT NULL,
    title text NOT NULL,
    short_descrip text NOT NULL,
    long_descrip text NOT NULL
@@ -73,7 +72,7 @@ CREATE TABLE category (
    emblem_id int NULL REFERENCES web_file(id),
    short_descrip text NULL,
    long_descrip text NULL,
-   present_order int default 0
+   present_order numeric(2,1) default 0
 );
 CREATE INDEX category_index ON category(parent_id);
 

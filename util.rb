@@ -38,4 +38,8 @@ class Util
 	s
     end
 
+
+    def Util.price( sku )
+	return sprintf( "%.2f", sku.price1.to_f )
+    end
 end

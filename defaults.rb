@@ -3,13 +3,14 @@
 class DEF
     
     SITE_ROOT            = '/home/nas/code/allmedweb'
+    SITE_CONF            = SITE_ROOT + '/conf/'
     MANAGED_FILES_PATH 	 = SITE_ROOT + '/www/mngd/'
     MANAGED_FILES_URL 	 = '/mngd/'
     TEMPLATE_ROOT 	 = SITE_ROOT + '/tmpl/'
     ACCESS_DENY_TEMPLATE = TEMPLATE_ROOT + 'access_deny.html'
     HELP_EMAIL 		 = 'help@allmed.net'
-    HTDOCS_ROOT          =  SITE_ROOT + '/www'
-
+    HTDOCS_ROOT          = SITE_ROOT + '/www'
+    THUMBNAIL_TYPE_ID    = '1'
     HTTP_OK     = 200
     HTTP_404 	= 404
     HTTP_MOVED 	= 302

@@ -49,6 +49,14 @@ class Req < CGI
 	@header_sent = true
     end
 
+    def redirect( loc )
+	if @header_sent 
+	    raise 'Header already sent'
+	else
+	    print "Status: 302 Temporarily Moved \nLocation: " + loc + "\r\n\r\n";
+	end
+    end
+
     def send_header( line )
 	print line if  ! @header_sent 
 	@header_sent = true

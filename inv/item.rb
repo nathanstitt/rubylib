@@ -2,6 +2,7 @@ require 'inv/item_attribute'
 require 'inv/category'
 require 'inv/attribute'
 require 'inv/attribute_value'
+require 'inv/sku'
 require 'inv/ItemBase'
 require 'db'
 require 'util'
@@ -14,7 +15,7 @@ class Item < ItemBase
     
     DB_TABLE = 'item'
     DB_SEQ = 'item_seq'
-    DB_FIELDS = Array['id','code', 'title', 'short_descrip', 'long_descrip']
+    DB_FIELDS = Array['id', 'title', 'short_descrip', 'long_descrip']
     include DB::Row
 
     alias_method :name, :title
@@ -129,6 +130,18 @@ class Item < ItemBase
 	    end
 	end
 	ret
+    end
+
+    def Item.get_thumb( item_id )
+	res = DB.instance.exec( 'select ' << WebFile.fields << ' from ' << WebFile::DB_TABLE << ' where file_type = ' << DEF::THUMBNAIL_TYPE_ID << ' and exists ( ' << \
+			       'select item_file.web_file from item_file where item_file.web_file = web_file.id and item_file.item = ' << \
+			       item_id.to_s << ') order by web_file.present_order' );
+	if res.num_tuples > 0
+	    tuple = res[0]
+	    return WebFile.new( Util.DB2Hash( res, tuple ) )
+	else
+	    return nil
+	end
     end
 
     def emblems

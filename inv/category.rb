@@ -56,24 +56,42 @@ class Category
 
 
 
-    def move_up
-	sqlstmt = 'SELECT present_order-1 from category where parent_id = ' << @parent_id.to_s << ' and present_order < ' << @present_order.to_s << ' limit 1 '
-	neworder = DB.instance.singleval( sqlstmt )
-	if neworder
-	    self.send( "present_order=", neworder )
+    def move_cat( up )
+	p_last_po = last_po = nil
+	sqlstmt = 'select id, present_order from category where parent_id = ' << @parent_id.to_s  << 'order by present_order'
+	if up
+	    sqlstmt += ' asc'
 	else
-	    self.send( "present_order=", 1 )
+	    sqlstmt += ' desc'
 	end
+	res = DB.instance.exec( sqlstmt )
+	res.each do | tuple |
+	    if tuple[0].to_i == db_pk
+		if last_po
+		    if p_last_po
+			val = (p_last_po-last_po).to_f
+			val = (val/2)
+			val += last_po;
+		    else
+			val = last_po-0.01
+		    end
+		end
+		self.send( "present_order=", val )
+	    end
+	    if last_po != nil
+		p_last_po = last_po
+	    end
+	    last_po = tuple[1].to_f
+	end
+    end
+    private :move_cat
+
+    def move_up
+	move_cat(true)
     end
 
     def move_down
-	sqlstmt = 'SELECT present_order+1 from category where parent_id = ' << @parent_id.to_s << ' and present_order > ' << @present_order.to_s << ' limit 1 '
-	neworder = DB.instance.singleval( sqlstmt )
-	if neworder
-	    self.send( "present_order=", neworder )
-	else
-	    self.send( "present_order=", -1 )
-	end
+	move_cat(false)
     end
 
     def is_root
@@ -119,7 +137,7 @@ class Category
     def children
 	if ! @children
 	    @children = Array.new
-	    res = DB.instance.exec('select ' << fields << ' from ' << DB_TABLE << ' where parent_id = ' << db_pk.to_s << ' order by present_order' )
+	    res = DB.instance.exec('select ' << fields << ' from ' << DB_TABLE << ' where parent_id = ' << db_pk.to_s << ' order by present_order asc' )
 	    res.each do | tuple |
 		@children.push( INV::Category.new( Util.DB2Hash( res, tuple ) ) )
 	    end

@@ -194,33 +194,35 @@ item_storage::attribute_storage_list( int pass, set_value_t selected_values ){
 	std::list< attribute_storage > list;
 
 
-	// get all the attributes that are possible for the next pass
-	set_value_t attributes = (*(attr_order))[pass];
+	if ( attr_order->size() >= pass ){
+		// get all the attributes that are possible for this pass
+		set_value_t attributes = (*(attr_order))[pass];
 
-	// did we recieve any selected_values to narrow the attributes with?
-	if ( selected_values.empty() ){
-		for ( sku_attribute_values_t::iterator sku_it=sku_attribute_values->begin(); sku_attribute_values->end() != sku_it; ++sku_it ){
-			sku_values_for_attributes( sku_it, attributes, list );
-		}
-	} else {
+		// did we recieve any selected_values to narrow the attributes with?
+		if ( selected_values.empty() ){
+			for ( sku_attribute_values_t::iterator sku_it=sku_attribute_values->begin(); sku_attribute_values->end() != sku_it; ++sku_it ){
+				sku_values_for_attributes( sku_it, attributes, list );
+			}
+		} else {
 
-		// first we compute the hash of the selected values
-		hash_value_t hash = 0;
-		for ( set_value_t::iterator val=selected_values.begin(); selected_values.end() != val; ++val ){
-			compute_hash( *val, &hash );
-		}
+			// first we compute the hash of the selected values
+			hash_value_t hash = 0;
+			for ( set_value_t::iterator val=selected_values.begin(); selected_values.end() != val; ++val ){
+				compute_hash( *val, &hash );
+			}
 
-		// now find all the skus that have the remaining attribute values 
-		std::pair<attribute_values_sku_t::const_iterator,attribute_values_sku_t::const_iterator> skus =	attribute_values_sku->equal_range( hash );
+			// now find all the skus that have the remaining attribute values 
+			std::pair<attribute_values_sku_t::const_iterator,attribute_values_sku_t::const_iterator> skus =	attribute_values_sku->equal_range( hash );
 	
-		// now that we've found the skus, we need to narrow the attributes returned to only the one's held by the remaining skus
-		for ( attribute_values_sku_t::const_iterator sku=skus.first; skus.second != sku; ++sku ){
+			// now that we've found the skus, we need to narrow the attributes returned to only the one's held by the remaining skus
+			for ( attribute_values_sku_t::const_iterator sku=skus.first; skus.second != sku; ++sku ){
 
-			sku_attribute_values_t::iterator sku_it = sku_attribute_values->find( sku->second );
+				sku_attribute_values_t::iterator sku_it = sku_attribute_values->find( sku->second );
 
-			assert ( sku_it != sku_attribute_values->end() );
+				assert ( sku_it != sku_attribute_values->end() );
 
-			sku_values_for_attributes( sku_it, attributes,list );
+				sku_values_for_attributes( sku_it, attributes,list );
+			}
 		}
 	}
 	return list;

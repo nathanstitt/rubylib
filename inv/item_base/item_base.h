@@ -73,13 +73,22 @@ struct item_storage
 {
 	item_storage();
 	~item_storage();
-	
+
 	set_value_t 			sku_attributes( VALUE sku );
 	set_value_t 			sku_attributes( const sku_attribute_values_t::iterator &sku );
 	VALUE           		sku_attribute_value_for_attribute( VALUE sku, VALUE attribute );
 	attribute_storage_list_t 	attribute_storage_list( int pass, set_value_t selected_values );
-	void 				sku_values_for_attributes( sku_attribute_values_t::iterator &sku_it, set_value_t &attributes, attribute_storage_list_t &attr_values );
-	void 	validate_combo( int pass, item_storage *item, std::list< attribute_storage >::iterator attribute, std::list< attribute_storage >::iterator end, set_value_t our_values, VALUE rb_ary );
+	void 				sku_values_for_attributes(
+								  sku_attribute_values_t::iterator &sku_it,
+								  set_value_t &attributes,
+								  attribute_storage_list_t &attr_values
+								  );
+	void 	validate_combo( int pass,
+				item_storage *item, 
+				std::list< attribute_storage >::iterator attribute,
+				std::list< attribute_storage >::iterator end,
+				set_value_t our_values, VALUE rb_ary 
+				);
 	void 	read_skus( int new_id );
 	void    set_attribute_order( size_t aid, size_t order );
 	// array holding our skus

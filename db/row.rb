@@ -81,6 +81,7 @@ class DB
 
 	def initialize_vars( val )
 	    if val.kind_of?( Hash ) || val.kind_of?( WWW::Req )
+
 		if val.has_key?( db_pk_name )
 		    hash_initialize( val )
 		    self.send( 'db_pk=', val[ db_pk_name ].to_i )

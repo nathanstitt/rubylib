@@ -20,10 +20,6 @@ static const ID rb_method_to_s = rb_intern("to_s");
 static const ID rb_method_type = rb_intern("type");
 static const ID rb_method_attribute = rb_intern("attribute");
 
-
-
-
-
 static VALUE cItemBase;
 
 static void
@@ -209,15 +205,15 @@ ItemBase_error_messages( VALUE obj )
 	item_storage *item;
 	Data_Get_Struct(obj, item_storage, item );
 
-	VALUE ret = rb_ary_new();
-	
-	set_value_t tmp;
-	attribute_storage_list_t attr_values=item->attribute_storage_list( 1, tmp );
-	
+ 	VALUE ret = rb_ary_new();
+
+ 	set_value_t tmp;
+ 	attribute_storage_list_t attr_values=item->attribute_storage_list( 1, tmp );
+
 	if ( ! attr_values.empty() ) {
 		item->validate_combo(1, item, attr_values.begin(),attr_values.end(), tmp, ret ); 
 	}
-	
+
 	return ret;
 }
 
@@ -231,6 +227,21 @@ ItemBase_skus( VALUE obj )
 
 	return item->skus;
 }
+
+static VALUE
+ItemBase_has_attributes( VALUE obj )
+{
+	item_storage *item;
+	Data_Get_Struct(obj, item_storage, item );
+ 	set_value_t tmp;
+ 	attribute_storage_list_t attr_values = item->attribute_storage_list( 1, tmp );
+	if ( attr_values.empty() ) {
+		return Qfalse;
+	} else {
+		return Qtrue;
+	}
+}
+
 
 static VALUE
 ItemBase_get_attribute_order( VALUE obj, VALUE attr ){
@@ -268,7 +279,6 @@ ItemBase_skus_with_values( VALUE obj, VALUE values )
 static VALUE
 ItemBase_set_attribute_order( VALUE obj, VALUE attr, VALUE order )
 {
-
 	item_storage *item;
 	Data_Get_Struct(obj, item_storage, item );
 	size_t aid=0;
@@ -308,6 +318,7 @@ Init_ItemBase(){
 	cItemBase = rb_define_class("ItemBase", rb_cObject);
 	rb_define_singleton_method(cItemBase, "new", RB_METHOD(ItemBase_new),-1);
 	rb_define_method(cItemBase, "initialize", RB_METHOD(ItemBase_init), 1 );
+	rb_define_method(cItemBase, "has_attributes?", RB_METHOD(ItemBase_has_attributes), 0 );
 	rb_define_method(cItemBase, "sku_attributes", RB_METHOD(ItemBase_sku_attributes), 0 );
 	rb_define_method(cItemBase, "skus_with_values", RB_METHOD(ItemBase_skus_with_values ), 1 );
 	rb_define_method(cItemBase, "attributes_for_pass", RB_METHOD(ItemBase_attributes_for_pass), 2 );
