@@ -34,7 +34,7 @@ VALUE
 DBTable_pk( VALUE klass ){
 	Table *table;
 	Data_Get_Struct( klass, Table, table );
-	return rb_iv_get( klass, "db_pk" );
+	return rb_iv_get( klass, "pk" );
 }
 
 VALUE
@@ -100,7 +100,7 @@ DBTable_method_set( VALUE klass, VALUE val ){
 	}
 	ensure_compatible_types( name, field->second.type, val );
 	stringstream sql;
-	sql << "update " << table->db_name << " set " << name << " = "  << RBval(val) << " where " << table->pk << " = " << RBval( rb_iv_get( klass, "db_pk" ) );
+	sql << "update " << table->db_name << " set " << name << " = "  << RBval(val) << " where " << table->pk << " = " << RBval( rb_iv_get( klass, "pk" ) );
 	PGconn *conn = db_conn();
 	PGresult *res=PQexec( conn, sql.str().c_str() );
 	if ( PQresultStatus(res) != PGRES_COMMAND_OK ){
@@ -162,14 +162,14 @@ create_from_hash( Table *table, VALUE klass, VALUE val ){
 			rb_raise( rb_eSystemCallError, sql.str().c_str() );
 		}
 		if ( table->pk == "oid" ){
-			rb_iv_set( klass, "db_pk", INT2FIX( PQoidValue( res ) ) );
+			rb_iv_set( klass, "pk", INT2FIX( PQoidValue( res ) ) );
 		} else {
 			PQclear(res);
 			sql.str("");
 			sql << "select currval('" << table->pk_seq << "')";
 			res=PQexec( conn, sql.str().c_str() );
 			if ( PQresultStatus(res) == PGRES_TUPLES_OK ){
-				rb_iv_set( klass, "db_pk", to_rb_value( table->pk_type, PQgetvalue(res, 0, 0) ) );
+				rb_iv_set( klass, "pk", to_rb_value( table->pk_type, PQgetvalue(res, 0, 0) ) );
 			} else {
 				PQclear(res);
 				sql << "\nFailed. " <<  PQerrorMessage(conn);
@@ -252,7 +252,7 @@ set_from_array( Table *table, VALUE klass, VALUE array ){
 	list<VALUE> vals;
 	rb_iterate(m1, array, m2, (VALUE)&vals);
 
-	rb_iv_set( klass, "db_pk", vals.front() );
+	rb_iv_set( klass, "pk", vals.front() );
 	vals.pop_front();
 	for ( fields_t::const_iterator f=table->fields.begin(); f != table->fields.end(); ++f ){
 		if ( vals.empty() ){
@@ -270,7 +270,7 @@ set_from_hash( Table *table, VALUE klass, VALUE val ){
 	stringstream notfound;
 	Comma comma;
 
-	rb_iv_set( klass, "db_pk", rb_hash_aref( val, rb_str_new2( table->pk.c_str() ) ) );
+	rb_iv_set( klass, "pk", rb_hash_aref( val, rb_str_new2( table->pk.c_str() ) ) );
 
  	for ( fields_t::const_iterator f=table->fields.begin(); f != table->fields.end(); ++f ){
 		VALUE v = rb_funcall( val, rb_method_fetch,2, rb_str_new2(f->first.c_str()),Qnil );
@@ -293,8 +293,8 @@ set_from_hash( Table *table, VALUE klass, VALUE val ){
 }
 
 void
-set_from_db_pk( Table *table, VALUE klass, VALUE val ){
-	rb_iv_set( klass, "db_pk", val );
+set_from_pk( Table *table, VALUE klass, VALUE val ){
+	rb_iv_set( klass, "pk", val );
 	stringstream sql;
 	Comma comma;
 	sql << "select " << field_str( table,false ) 
@@ -343,9 +343,23 @@ DBTable_init( VALUE klass, VALUE val ){
 		set_from_array( table, klass, val );
 	} else {
 		// id initialize
-		set_from_db_pk( table, klass, val );
+		set_from_pk( table, klass, val );
 	}
 	return klass;
+}
+
+std::string
+db_representation( const std::string &table, const std::string &name, const Field &f ){
+	std::string ret;
+	if ( ( f.type == "timestamp" ) || ( f.type == "date" ) ){
+		ret="extract(epoch from " + table;
+		ret+='.' + name;
+		ret+=") as " + name;
+	} else {
+		ret=table+'.';
+		ret+=name;
+	}
+	return name;
 }
 
 std::string
@@ -357,7 +371,8 @@ field_str( const Table *t, bool with_id ){
 		++comma;
 	}
 	for ( fields_t::const_iterator f=t->fields.begin(); f != t->fields.end(); ++f ){
-		str << comma << t->db_name << '.' << f->first;
+		str << comma << db_representation( t->db_name, f->first, f->second );
+			//t->db_name << '.' << f->first;
 	}
 	return str.str();
 }
@@ -377,7 +392,6 @@ DBTable_table( VALUE klass ){
 
 VALUE
 DBTable_singleton_fields( int argc, VALUE *argv, VALUE klass ){
-	cout << "Herea" << endl;
 	Table *table = get_table( klass );
 	VALUE with_id;
 	rb_scan_args(argc, argv, "01", &with_id);

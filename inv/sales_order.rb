@@ -41,19 +41,19 @@ class SalesOrder < DBTables::SalesOrder
     def printed_by=( pb )
 	@printed_on=Time.new
 	@printed_by=pb
-	printed=DB.instance.insert( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @printed_on.to_s + '\')', 'so_proc_step_seq' )
+	self.printed=DB.instance.insert( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @printed_on.to_s + '\')', 'so_proc_step_seq' )
     end
 
     def picked_by=( pb )
 	@picked_on=Time.new
 	@picked_by=pb
-	picked=DB.instance.insert( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @picked_on.to_s + '\')', 'so_proc_step_seq' )
+	self.picked=DB.instance.insert( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @picked_on.to_s + '\')', 'so_proc_step_seq' )
     end
 
     def shipped_by=( sb )
 	@shipped_on=Time.new
 	@shipped_by=sb
-	shipped=DB.instance.insert( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @shipped_on.to_s + '\')', 'so_proc_step_seq' )
+	self.shipped=DB.instance.insert( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @shipped_on.to_s + '\')', 'so_proc_step_seq' )
     end
 
     
@@ -80,11 +80,11 @@ class SalesOrder < DBTables::SalesOrder
 	end
     end
 
-
     def bill_addr
 	@bill_addr = SOAddress.new( bill_addr_id ) if ! @bill_addr
 	@bill_addr
     end
+
     def ship_addr
 	@ship_addr = SOAddress.new( ship_addr_id ) if ! @ship_addr
 	@ship_addr
@@ -116,7 +116,8 @@ class SalesOrder < DBTables::SalesOrder
 		sku = SOSKU.new( Util.DB2Hash( res, tuple ) ) 
 		@skus.push( sku )
 		if tuple.first
-		    ship_rec = DB.instance.exec( 'select ' + DB.epoch('occured') + ',qty_shipped from so_sku_skipment where id = ' + res.first )
+		    sql="select  processor, #{DB.epoch('occured')} from so_proc_step where exists ( select 1 from so_sku_shipment where so_sku_shipment.shipped=so_proc_step.id and so_sku_shipment.so_sku_id=#{tuple.first})"
+		    ship_rec = DB.instance.exec(sql)
 		    sku.shipped_on = Time.at( ship_rec[0].to_i )
 		    sku.qty_shipped = ship_rec[1]
 		end
