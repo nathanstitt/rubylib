@@ -20,11 +20,6 @@ class Authorization
     def initialize( var )
 	initialize_vars( var )
 	@charge_amount=should_charge
-	@charge_amt=should_charge
-    end
-    
-    def charging_amount=( amt )
-	@charge_amt=amt
     end
 
     def charging_transaction
@@ -37,7 +32,7 @@ class Authorization
 
     def charging_authorization
 	if ! @ch_tran
-	    res=DB.instance.exec("select #{fields} from cc_authorizations where sono = #{DB.quote(@sono)} and amount >= #{DB.quote(@charge_amt)} and used='f' and processor_approved='t' order by amount asc limit 1")
+	    res=DB.instance.exec("select #{fields} from cc_authorizations where sono = #{DB.quote(@sono)} and amount >= #{DB.quote(@charge_amount)} and used='f' and processor_approved='t' order by amount asc limit 1")
 	    res.each do| row |
 		@ch_tran=Authorization.new( Util.DB2Hash( res, row ) )
 	    end
