@@ -28,7 +28,11 @@ class Authorization
     end
 
     def charging_transaction
-	charging_authorization.transaction
+	if charging_authorization
+	    charging_authorization.transaction
+	else
+	    nil
+	end
     end
 
     def charging_authorization

@@ -30,7 +30,11 @@ class Batch
     end
 
     def charging_transaction
-	@charging_authorization.transaction
+	if @charging_authorization
+	    @charging_authorization.transaction
+	else
+	    nil
+	end
     end
 
     def charge
@@ -41,9 +45,9 @@ class Batch
 		self.status='Error: ' + res['error']
 	    else
 		self.status=res['approved'] + ' : ' + res['ordernum']
+		self.charging_authorization_id = @charging_authorization.db_pk
+		@charging_authorization.used=true
 	    end
-	    self.charging_authorization_id = @charging_authorization.db_pk
-	    @charging_authorization.used=true
 	    true
 	rescue  Exception
 	    msg = ''
