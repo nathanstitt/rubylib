@@ -36,27 +36,19 @@ class WebFile
 
     def initialize( var,type = nil, descrip = nil, orig_name = nil )
 
-
 	if var.kind_of?( StringIO ) || var.kind_of?( File )
 	    var = handle_new_file( var,type,descrip,orig_name )
-
-	end
-	    initialize_vars( var )
-
 	end
 
-    def get_type
-	if  @tp == nil
-	    @tp = FileType.new( @file_type )
-	end
-	@tp
+	initialize_vars( var )
     end
 
-    def handle_new_file( var, type,  desc, orig_name )
+
+    def handle_new_file( var, type,  descrip, orig_name )
 
 	h = Hash.new
-
-	sz = ImageSize.new( var.read )
+	contents = var.read
+	sz = ImageSize.new( contents )
 
 	h['file_type'] = type.db_pk
 
@@ -81,13 +73,13 @@ class WebFile
 	end
 
 	begin
-	    f = File.new( location, "w" )
+	    f = File.new( location, File::CREAT | File::WRONLY )
 	rescue
 	    Dir.mkdir( DEF::MANAGED_FILES_PATH + dir )
 	    retry
 	end
 
-	f.write( var )
+	f.write( contents )
 	f.close
 
 	h['bytes'] = File.size( location )
@@ -96,7 +88,15 @@ class WebFile
 	h
     end
 
-    def set_type=(var)
+
+    def get_type
+	if  @tp == nil
+	    @tp = FileType.new( @file_type )
+	end
+	@tp
+    end
+
+    def set_type(var)
 	@tp = var
 	DB.instance.exec( 'update web_file set file_type = ' + var.db_pk.to_s )
     end
