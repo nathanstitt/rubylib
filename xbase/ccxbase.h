@@ -21,7 +21,7 @@ struct DBF {
 	int err;
 	xbXBase *x;
 	xbDbf *d;
-	static std::string error_msg( int err );
+	static const char* error_msg( int err );
 };
 
 

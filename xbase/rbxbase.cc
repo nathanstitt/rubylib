@@ -41,7 +41,7 @@ XBase_new( VALUE self, VALUE rbfile ) {
 	DBF &d = *(new DBF( RSTRING(rbfile)->ptr ));
 
 	if ( XB_NO_ERROR != d.err ){
-		rb_raise( rb_eRuntimeError, "XBase error %i", d.err );
+		rb_raise( rb_eRuntimeError, "XBase error %i ( %s)", d.err, DBF::error_msg( d.err ) );
 	}
 
 	VALUE obj = Data_Wrap_Struct(rb_cXBase, mark_xbase, delete_xbase, &d );
@@ -85,7 +85,7 @@ XBase_update( VALUE self, VALUE i, VALUE val ) {
 		res = dbf->PutRecord();
 	}
 	if  ( XB_NO_ERROR != res ){
-		rb_raise( rb_eRuntimeError, "error %i ( %s ) encountered while storing value in column %i",res,DBF::error_msg( res ).c_str(),index );
+		rb_raise( rb_eRuntimeError, "error %i ( %s ) encountered while storing value in column %i",res,DBF::error_msg( res ),index );
 	}
 	return val;
 }
@@ -105,7 +105,6 @@ XBase_each_row( VALUE self ) {
 	      for ( xbShort i = 0; i < rowlen; ++i ){
 		      const char *fld = dbf->GetField( i );
 		      std::stringstream d;
-		      std::cout << "Type: " << dbf->xbDbf::GetFieldType( i )  << std::endl;
 		      switch ( dbf->xbDbf::GetFieldType( i )  ){
 		      case 'C':
 			      rb_ary_push( row, rb_str_new2( fld ) );
@@ -139,7 +138,7 @@ XBase_seek( VALUE self, VALUE pos ) {
 	int index = NUM2INT( pos );
 	int res = get_dbf( self )->GetRecord( index );
 	if  ( XB_NO_ERROR != res ){
-		rb_raise( rb_eRuntimeError, "error %i ( %s ) encountered while seeking to record %i",res,DBF::error_msg( res ).c_str(),index );
+		rb_raise( rb_eRuntimeError, "error %i ( %s ) encountered while seeking to record %i",res,DBF::error_msg( res ),index );
 	}
 	return Qtrue;
 }

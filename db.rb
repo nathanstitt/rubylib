@@ -103,9 +103,9 @@ class DB
 	    val.to_s
 	else
 	    if surround
-		'\''+val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )+'\''
+		 PGconn.quote( val )
 	    else
-		val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )
+		PGconn.escape( val ) #val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )
 	    end
 	end
     end
@@ -160,12 +160,14 @@ class DB
 
 
     def single_row(sqlstmt)
+
 	ret=Array.new
 	@last_sql = sqlstmt
 	res = @conn.exec( sqlstmt )
 	if res.num_tuples > 0
 	    for i in 0..res.num_fields-1
-		ret.push( DB.convert( res.type( i ), res.getvalue( 0, i ) ),sqlstmt )
+		ret.push( DB.convert( res.type( i ), res.getvalue( 0, i ),sqlstmt ) )
+
 	    end
 	end
 	ret

@@ -9,7 +9,7 @@ class Customer
     DB_TABLE = 'customers'
     DB_SEQ = 'customers_seq'
     DB_FIELDS = Array[ 'id','code', 'company', 'name', 'address1', 'address2', 'city', 'state', 'zip', 'phone','country','pricelevel',
-	'skulevel','taxrate','credit_limit','acct_balance','payment_terms','comments','tax_rate','salesman']
+	'skulevel','taxrate','credit_limit','acct_balance','payment_terms','comments','tax_rate','salesman','tax_cert_expiration']
     DEFAULT_TIMEOUT = 1800
     include DB::Row
 
@@ -33,6 +33,9 @@ class Customer
 	end
     end
 
+    def tax_exempt?
+	1 == tax_cert_expiration.to_i
+    end
 end
 
 end # module NAS

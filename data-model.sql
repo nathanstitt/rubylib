@@ -307,6 +307,7 @@ create table customers(
   comments text null,
   tax_rate real not null,
   salesman text not null,
+  tax_cert_expiration date not null
 );
 
 CREATE UNIQUE INDEX customers_index1 ON customers( lower(code) );

@@ -32,7 +32,7 @@ DBF::operator->() const{
 }
 
 
-std::string
+const char*
 DBF::error_msg( int err ){
 	switch( err ){
 	case XB_NO_ERROR:
@@ -47,6 +47,8 @@ DBF::error_msg( int err ){
 		return "Error seeking file";
 	case XB_WRITE_ERROR:
 		return "Error writing to file";
+	case XB_OPEN_ERROR:
+		return "File Not Open Error";
 	default:
 		return "unkown error";
 	}

@@ -1,4 +1,6 @@
 require 'nas/db'
+require 'nas/db/comma'
+require 'nas/xbase/XBase'
 require 'tempfile'
 
 module NAS
@@ -50,10 +52,10 @@ class UpdateBase
     def get_files
 	for datum in files
 	    success = true
-	    file = Tempfile.new("afile")
+	    file = "/tmp/#{datum[1]}-#{rand(1000).to_s}.dbf"
 	    msg = "Retrieved http://#{NAS::LocalConfig::SBT_SERVER}/#{datum[0]} - "
 	    datum.push( file )
-	    command = "wget --quiet  'http://#{NAS::LocalConfig::SBT_SERVER}/#{datum[0]}' -O #{file.path}"
+	    command = "wget --quiet  'http://#{NAS::LocalConfig::SBT_SERVER}/#{datum[0]}' -O #{file}"
 	    res = system(command)
 	    if res
 		msg+= "OK\n"
@@ -67,30 +69,59 @@ class UpdateBase
 
     def insert_dbf
 	for datum in files
-	    success = true
-	    msg="Inserting #{datum[1]} - "
-	    command = "dbf2pg -d #{NAS::LocalConfig::DB::DB} -c "
-	    cols = rename_dbf_columns[ datum[1] ]
-	    if cols
-		command += '-s '
-		cols.each{ | k,v | command += k + '=' + v + ' '}
-	    end
-	    command += "-t #{datum[1]} #{datum[2].path} "
-puts command
-	    res = `#{command}`
+	    msg="Dropping table #{datum[1]}"
+	    success=true
 	    begin
-		val = DB.instance.singleval("select count(*) from #{datum[1]}")
+		DB.instance.exec("drop table #{datum[1]}" )
 	    rescue PGError
-		msg += "Failed - #{command}\n"
+		msg += "\n#{DB.instance.last_sql}\nFailed"
 		success=false
 	    end
-	    if success && ( ! val || val.to_i < 1 )
-		msg += "#{command}\nFailed: #{res}\n"
-		success=false
-	    else
-		msg+= "OK\n"
+	    yield [success,msg]
+
+	    sql = "create table #{datum[1]} (\n"
+	    comma = DB::Comma.new
+	    dbf = XBase.new( datum[2] )
+	    rename = rename_dbf_columns[ datum[1] ]
+	    fields = Array.new
+	    dbf.each_field do | type,name |
+		name = rename[name] if ( rename && rename.has_key?(name) )
+		sql += "    #{comma.to_s}#{name} #{type}\n"
+		fields.push( name )
 	    end
-	    yield [success,msg]	    
+	    sql+=")"
+
+	    msg="Creating table #{datum[1]}"
+	    success=true
+	    begin
+		DB.instance.exec( sql )
+	    rescue PGError
+		msg += "\n#{DB.instance.last_sql}\nFailed"
+		success=false
+	    end
+	    yield [success,msg]
+
+	    num=1
+	    total = dbf.size.to_s
+	    dbf.each_row{ | row |
+		comma.reset
+		msg='inserting row ' + num.to_s + ' / ' + total + ' into ' + datum[1]
+		sql = "insert into #{datum[1]} ( "
+		fields.each{ | f| sql+= comma.to_s + f }
+		sql+=") values ("
+		comma.reset
+		row.each{ |field| sql+= comma.to_s+DB.quote(field) }
+		sql+=')'
+		success=true
+		begin
+		    DB.instance.exec( sql )
+		rescue PGError
+		    msg += "#{DB.instance.last_sql}\nFailed"
+		    success=false
+		end
+		num+=1
+		yield [success,msg]
+	    }
 	end
     end
 
@@ -99,9 +130,9 @@ puts command
 	    msg = "Removing temporary dbf file for #{datum[1]} - "
 	    success = true
 	    begin
-		datum[2].unlink
+		File.unlink(datum[2])
 	    rescue Errno::ENOENT
-		msg += "Failed Removal of #{datum[2].path} #{$!.to_s}"
+		msg += "Failed Removal of #{datum[2]} #{$!.to_s}"
 		success=false
 	    end
 	    msg += 'OK' if success

@@ -29,11 +29,13 @@ module Update
 	    FILES
 	end
 
+
 	def sql_pre_process
 	    yield 'update arcust set pterms=\'Immediate\' where pterms is null'
 	    yield 'update arcust set pricecode=1 where ascii(pricecode) > 54 or ascii(pricecode) < 49'
 	    yield 'update arcust set level=\'0\' where ascii(level) > 54 or ascii(level) < 48 or level is null'
 	    yield 'update arcust set salesmn=\'\' where salesmn is null'
+
 	end
 
 	def sql_update
@@ -57,7 +59,8 @@ module Update
 		payment_terms = arcust.pterms,
 		comments = arcust.comment,
 		tax_rate = arcust.tax,
-		salesman = arcust.salesmn
+		salesman = arcust.salesmn,
+		tax_cert_expiration=to_date(arcust.texpdate,'MM/DD/YY')
 	    where
 	        customers.code = arcust.custno
 	    EOS
@@ -86,7 +89,8 @@ module Update
 		pterms,
 		comment,
 		tax,
-		salesmn
+		salesmn,
+		to_date(arcust.texpdate,'MM/DD/YY')
 	    from 
 	        arcust 
 	    where 
