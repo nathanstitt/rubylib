@@ -57,7 +57,7 @@ avs = Array[
      end
  puts '------------'
 
-for ms in i.invalid_skus
+for ms in i.error_messages
     if ms.is_a? Array
 	puts ms.first.to_s + " : " << ms[1].to_s
     else

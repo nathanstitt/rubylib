@@ -17,6 +17,7 @@
 static const size_t HASH_M = 49409;
 static const ID rb_method_db_pk = rb_intern("db_pk");
 static const ID rb_method_to_s = rb_intern("to_s");
+static const ID rb_method_type = rb_intern("type");
 static const ID rb_method_attribute = rb_intern("attribute");
 
 item_storage::item_storage(){
@@ -261,7 +262,13 @@ ItemBase_attributes_for_pass( VALUE obj, VALUE pass_num, VALUE selected_values )
 }
 
 void
-validate_combo( item_storage *item, std::list< attribute_storage >::iterator attribute, std::list< attribute_storage >::iterator end, set_value_t values, VALUE rb_ary ){
+validate_combo( int pass, 
+		item_storage *item,
+		std::list< attribute_storage >::iterator attribute,
+		std::list< attribute_storage >::iterator end,
+		set_value_t values,
+		VALUE rb_ary )
+{
 
 	bool is_end = false;
 	std::list< attribute_storage >::iterator next_attribute = attribute;
@@ -285,28 +292,106 @@ validate_combo( item_storage *item, std::list< attribute_storage >::iterator att
 			}
 			compute_hash( *attr_val, &hash );
 
-			if ( ! item->attribute_values_sku->count( hash ) ) {
+			size_t num_skus = item->attribute_values_sku->count( hash );
+
+			if ( ! num_skus ) {
 			
 				std::stringstream msg;
 
-				msg << "No sku matches: ";
-
+				msg << "Pass " << pass << ": No sku matches:\n";
+				values.insert( *attr_val );
 				for ( set_value_t::iterator val=values.begin(); values.end() != val; ++val ){
 					VALUE a=rb_funcall( *val, rb_method_attribute,0 );
-					msg << STR2CSTR( rb_funcall( a, rb_method_to_s,0 ) )
-					    << "->" << STR2CSTR( rb_funcall( *val, rb_method_to_s,0 ) ) << "; ";
+					msg << "    " << STR2CSTR( rb_funcall( a, rb_method_to_s,0 ) )
+					    << "->" << STR2CSTR( rb_funcall( *val, rb_method_to_s,0 ) ) << "\n";
 				}
-				VALUE a=rb_funcall( *attr_val, rb_method_attribute,0 );
-				msg << STR2CSTR( rb_funcall( a, rb_method_to_s,0 ) )
-				    << "->" << STR2CSTR( rb_funcall( *attr_val, rb_method_to_s,0 ) ) << "; ";
-
 				rb_ary_push( rb_ary, rb_str_new2( msg.str().c_str() ) );
+			} else if ( num_skus > 1 ){
+				++pass;
+				// do we have any valid passes left
+				if ( pass < item->attr_order->size() ) {
+					std::list< attribute_storage > attr_values;
+		
+					// get all the attributes that are possible for the next pass
+					set_value_t attributes = (*(item->attr_order))[pass];
+					std::set<VALUE> tmp_attributes;
+
+					// now find all the skus that have the remaining attribute values 
+
+					std::pair<attribute_values_sku_t::const_iterator,attribute_values_sku_t::const_iterator> skus =
+						item->attribute_values_sku->equal_range( hash );
+
+					// now that we've found the skus, we need to narrow the attributes returned to only the one's held by the remaining skus
+					for ( attribute_values_sku_t::const_iterator sku=skus.first; skus.second != sku; ++sku ){
+
+						// look up the attributes that the sku holds
+						std::set<VALUE> skus_attributes = item->sku_attributes( sku->second );
+
+						// find the intersection of the attributes already found and the attributes held by the sku
+						std::set_intersection( attributes.begin(), attributes.end(), skus_attributes.begin(),skus_attributes.end(),
+								       std::insert_iterator<std::set<VALUE> >( tmp_attributes, tmp_attributes.begin() ) );
+						// swap them for the next sku loop
+						attributes = tmp_attributes;
+						tmp_attributes.clear();
+
+						for ( set_value_t::iterator attr = attributes.begin(); attributes.end() != attr; ++attr ){
+						
+							set_value_t *avset;
+							bool found = false;
+							for ( std::list< attribute_storage >::iterator it=attr_values.begin(); attr_values.end() != it; ++it ){
+								if ( it->attribute == *attr ){
+									avset = &(it->values);
+									found = true;
+									break;
+								}
+							}
+							if ( ! found ) {
+								attr_values.push_back( attribute_storage( *attr ) );
+								avset=&( attr_values.back().values );
+							}
+							VALUE attr_val = item->sku_attribute_value_for_attribute( sku->second, *attr );
+							if ( attr_val && ! avset->count( attr_val )  ) {
+								avset->insert( attr_val );
+							}
+						}
+					}
+
+					if ( attr_values.empty() ) {
+						std::stringstream msg;
+						msg << "Pass " << pass << ": Did not find any attributes in common between remaining skus after selection of:\n";
+						values.insert( *attr_val );
+						for ( set_value_t::iterator val=values.begin(); values.end() != val; ++val ){
+							VALUE a=rb_funcall( *val, rb_method_attribute,0 );
+							msg << "    " << STR2CSTR( rb_funcall( a, rb_method_to_s,0 ) )
+							    << "->" << STR2CSTR( rb_funcall( *val, rb_method_to_s,0 ) ) << "\n";
+						}
+						rb_ary_push( rb_ary, rb_str_new2( msg.str().c_str() ) );	
+					} else {
+						set_value_t tmp_values( values );
+						//	tmp_values.insert( *attr_val );
+						validate_combo(pass, item, attr_values.begin(),attr_values.end(),tmp_values, rb_ary ); 
+					}
+					
+				} else {
+					std::stringstream msg;
+					msg << "Pass " << pass << ": No more passes, but more than one sku remains for attributes:\n";
+					values.insert( *attr_val );
+					for ( set_value_t::iterator val=values.begin(); values.end() != val; ++val ){
+						VALUE a=rb_funcall( *val, rb_method_attribute,0 );
+						msg << "    " << STR2CSTR( rb_funcall( a, rb_method_to_s,0 ) )
+						    << "->" << STR2CSTR( rb_funcall( *val, rb_method_to_s,0 ) ) << "\n";
+					}
+					rb_ary_push( rb_ary, rb_str_new2( msg.str().c_str() ) );	
+				}
+				
+				// get all the attributes that are possible for the next pass
+				set_value_t *attributes = &(*(item->attr_order))[pass];
 			}
 
 		} else {
 			set_value_t tmp_values( values );
 			tmp_values.insert( *attr_val );
-			validate_combo( item, next_attribute, end, tmp_values, rb_ary );
+			validate_combo(pass, item, next_attribute, end, tmp_values, rb_ary );
 
 		}
 	}
@@ -323,50 +408,44 @@ ItemBase_error_messages( VALUE obj )
 	
 	std::list<VALUE> skus;
 
-	// loop through each pass.
-	for ( int pass=1; pass < item->attr_order->size(); ++pass ){
+	std::list< attribute_storage > attr_values;
+	
+	// get all the attributes that are possible for the first pass
+	set_value_t *attributes = &(*(item->attr_order))[1];
 
-		// get all the attributes that are possible for that pass
-		set_value_t *attributes = &(*(item->attr_order))[pass];
-		
-		// if it's the first pass, ensure that the sku has the attributes for that pass
-		if ( 1==pass ){
-			std::list< attribute_storage > attr_values;
+	// loop through each sku.
+	for ( sku_attribute_values_t::iterator sku = item->sku_attribute_values->begin(); item->sku_attribute_values->end() != sku; ++sku ) {
 
-			// loop through each sku.
-			for ( sku_attribute_values_t::iterator sku = item->sku_attribute_values->begin(); item->sku_attribute_values->end() != sku; ++sku ) {
-
-
- 				set_value_t sku_attribs = item->sku_attributes( sku );
-			
- 				// if sku doesn't have all the attributes it should have in order to qualify for the first pass, then it's invalid
- 				if ( ! std::includes( sku_attribs.begin(), sku_attribs.end(), attributes->begin(), attributes->end() ) ){
-					std::stringstream msg;
-					msg << STR2CSTR( rb_funcall( sku->first, rb_method_to_s,0 ) )
-					    << " Doesn't have all attributes needed to be included on pass 1";
- 					rb_ary_push(ret,rb_str_new2(msg.str().c_str() ) );
-				} else {
-					for ( set_value_t::iterator attr = attributes->begin(); attributes->end() != attr; ++attr ){
-						set_value_t *avset;
-						bool found = false;
-						for ( std::list< attribute_storage >::iterator it=attr_values.begin(); attr_values.end() != it; ++it ){
-							if ( it->attribute == *attr ){
-								avset = &(it->values);
-								found = true;
-								break;
-							}
-						}
-						if ( ! found ) {
-							attr_values.push_back( attribute_storage( *attr ) );
-							avset=&( attr_values.back().values );
-						}
-						VALUE attr_val = item->sku_attribute_value_for_attribute( sku->first, *attr );
-						if ( attr_val && ! avset->count( attr_val )  ) {
-							avset->insert( attr_val );
-						}
+		set_value_t sku_attribs = item->sku_attributes( sku );
+		// if sku doesn't have all the attributes it should have in order to qualify for the first pass, then it's invalid
+		if ( ! std::includes( sku_attribs.begin(), sku_attribs.end(), attributes->begin(), attributes->end() ) ){
+			std::stringstream msg;
+			msg << "Pass 1: " << STR2CSTR( rb_funcall( sku->first, rb_method_to_s,0 ) )
+			    << " Doesn't have all attributes needed to be included.\n";
+			rb_ary_push(ret,rb_str_new2(msg.str().c_str() ) );
+		} else {
+			for ( set_value_t::iterator attr = attributes->begin(); attributes->end() != attr; ++attr ){
+				set_value_t *avset;
+				bool found = false;
+				for ( std::list< attribute_storage >::iterator it=attr_values.begin(); attr_values.end() != it; ++it ){
+					if ( it->attribute == *attr ){
+						avset = &(it->values);
+						found = true;
+						break;
 					}
 				}
+				if ( ! found ) {
+					attr_values.push_back( attribute_storage( *attr ) );
+					avset=&( attr_values.back().values );
+				}
+				VALUE attr_val = item->sku_attribute_value_for_attribute( sku->first, *attr );
+				if ( attr_val && ! avset->count( attr_val )  ) {
+					avset->insert( attr_val );
+				}
 			}
+		}
+	}
+
 
 // 			for ( std::list< attribute_storage >::iterator it = attr_values.begin(); attr_values.end() != it; ++it ){
 // 				std::cout << STR2CSTR( rb_funcall( it->attribute, rb_method_to_s,0 ) ) << std::endl;
@@ -375,13 +454,8 @@ ItemBase_error_messages( VALUE obj )
 // 				}
 // 			}
 
-			if ( ! attr_values.empty() ) {
-				validate_combo( item, attr_values.begin(),attr_values.end(),set_value_t(), ret ); 
-			}
-	
-		} else {
-			
-		}
+	if ( ! attr_values.empty() ) {
+		validate_combo(1, item, attr_values.begin(),attr_values.end(),set_value_t(), ret ); 
 	}
 	
 	return ret;
