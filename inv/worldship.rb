@@ -21,6 +21,8 @@ module WorldShip
 	sock.puts( so.ship_addr.line2 )
 	sock.puts( so.ship_addr.city )
 	sock.puts( so.ship_addr.state )
+puts '|'+so.ship_addr.state+'|'
+puts '|'+so.ship_addr.zip+'|'
 	sock.puts( so.ship_addr.zip )
 	if customer
 	   sock.puts( customer.phone )
