@@ -373,7 +373,7 @@ item_storage::read_skus()
 	VALUE 	level2 	     = rb_str_new2("level2");
 	VALUE 	price3	     = rb_str_new2("price3");
 	VALUE 	level3	     = rb_str_new2("level3");
-	VALUE 	price4	     = rb_str_new2("prcice4");
+	VALUE 	price4	     = rb_str_new2("price4");
 	VALUE 	level4	     = rb_str_new2("level4");
 	VALUE 	price5	     = rb_str_new2("price5");
 	VALUE 	level5	     = rb_str_new2("level5");
