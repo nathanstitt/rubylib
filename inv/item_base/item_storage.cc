@@ -28,6 +28,7 @@ static char sql[] = "select " \
 "sku.price4, sku.level4," \
 "sku.price5, sku.level5," \
 "sku.price6, sku.level6," \
+"sku.isbn," \
 "attribute.name,  attribute.type_id, " \
 "attribute_value.attribute_id, attribute_value.value, attribute_value.present_order," \
 "attribute_order.display_order as order " \
@@ -48,6 +49,35 @@ static char sql[] = "select " \
 "( attribute_order.attribute_id=attribute.id and attribute_order.item =            ) "\
 "order by sku.code,attribute.id" ;
 
+
+enum sql_order {
+	sql_sid,
+	sql_aid,
+	sql_avid,
+	sql_sku_webonly,
+	sql_sku_code,
+	sql_sku_descrip,
+	sql_sku_um,
+	sql_sku_price1,
+	sql_sku_level1,
+	sql_sku_price2,
+	sql_sku_level2,
+	sql_sku_price3,
+	sql_sku_level3,
+	sql_sku_price4,
+	sql_sku_level4,
+	sql_sku_price5,
+	sql_sku_level5,
+	sql_sku_price6,
+	sql_sku_level6,
+	sql_sku_isbn,
+	sql_attr_name,
+	sql_attr_type_id,
+	sql_attr_val_attr_id,
+	sql_attr_val_value,
+	sql_attr_val_present_order,
+	sql_attr_order_display_order
+};
 
 item_storage::item_storage(){
 	attr_order = new attr_order_t;
@@ -349,11 +379,12 @@ item_storage::read_skus()
 	VALUE 	level5	     = rb_str_new2("level5");
 	VALUE 	price6	     = rb_str_new2("price6");
 	VALUE 	level6	     = rb_str_new2("level6");
+	VALUE 	isbn 	     = rb_str_new2("isbn");
 	VALUE 	name	     = rb_str_new2("name");
 	VALUE 	type_id	     = rb_str_new2("type_id");
 	VALUE 	attribute_id = rb_str_new2("attribute_id");
 	VALUE 	value	     = rb_str_new2("value");
-
+	VALUE   present_order= rb_str_new2("present_order");
 
 	this->skus = rb_ary_new();
 
@@ -376,27 +407,26 @@ item_storage::read_skus()
 	bool end = false;
  	for ( i=0; i<10; ++i ){
  		if ( ! end && dest[i] != '\0' ) {
- 			sql[597+i] = dest[i];
+ 			sql[606+i] = dest[i];
 		} else {
 			end = true;
- 			sql[597+i] = ' ';
+ 			sql[606+i] = ' ';
 		}
  	}
 
 	end = false;
  	for ( i=0; i<10; ++i ){
  		if ( ! end && dest[i] != '\0' )
- 			sql[843+i] = dest[i];
+ 			sql[852+i] = dest[i];
  		else {
 			end = true;
- 			sql[843+i] = ' ';
+ 			sql[852+i] = ' ';
 		}
  	}
 
  	PGresult *res = PQexec(conn, sql );
  	if ( PQresultStatus(res) != PGRES_TUPLES_OK ) {
-		std::string msg ( sql );
-		msg += "\nFailed.  Erorr is: ";
+		std::string msg ( sql );		msg += "\nFailed.  Erorr is: ";
 		msg +=  PQerrorMessage( conn );
  		rb_raise( rb_eStandardError,msg.c_str() );
 	}
@@ -408,37 +438,40 @@ item_storage::read_skus()
 
 	for ( row=0; row<PQntuples(res); ++row ){
 
-   		if ( PQgetvalue(res,row,3)[0] == 'f' ) {
+   		if ( PQgetvalue(res, row, sql_sku_webonly )[0] == 'f' ) {
 			rb_hash_aset( hash,webonly,Qfalse );
  		} else {
 			rb_hash_aset( hash,webonly,Qtrue );
   		}
 
- 		rb_hash_aset( hash,code, rb_str_new2(PQgetvalue(res,row,4 ) ) );
+ 		rb_hash_aset( hash,code, rb_str_new2(PQgetvalue(res,row,sql_sku_code ) ) );
 
- 		rb_hash_aset( hash,descrip,rb_str_new2(PQgetvalue(res,row,5 ) ) );
+ 		rb_hash_aset( hash,descrip,rb_str_new2(PQgetvalue(res,row,sql_sku_descrip ) ) );
 
- 		rb_hash_aset( hash,um,rb_str_new2(PQgetvalue(res,row,6 ) ) );
+ 		rb_hash_aset( hash,um,rb_str_new2(PQgetvalue(res,row,sql_sku_um ) ) );
 
-		rb_hash_aset( hash,price1, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,7 ),NULL) ) ) );
-		rb_hash_aset( hash,level1,INT2FIX( atoi( PQgetvalue(res,row,8 ) ) ) );
-		rb_hash_aset( hash,price2, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,9 ),NULL) ) ) );
-		rb_hash_aset( hash,level2,INT2FIX( atoi( PQgetvalue(res,row,10 ) ) ) );
-		rb_hash_aset( hash,price3, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,11 ),NULL) ) ) );
-		rb_hash_aset( hash,level3,INT2FIX( atoi( PQgetvalue(res,row,12 ) ) ) );
-		rb_hash_aset( hash,price4, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,13 ),NULL) ) ) );
-		rb_hash_aset( hash,level4,INT2FIX( atoi( PQgetvalue(res,row,14 ) ) ) );
-		rb_hash_aset( hash,price5, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,15 ),NULL) ) ) );
-		rb_hash_aset( hash,level5,INT2FIX( atoi( PQgetvalue(res,row,16 ) ) ) );
-		rb_hash_aset( hash,price6, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,17 ),NULL) ) ) );
-		rb_hash_aset( hash,level6,INT2FIX( atoi( PQgetvalue(res,row,18 ) ) ) );
-		rb_hash_aset( hash,name,rb_str_new2(PQgetvalue(res,row,19 ) ) );
-		rb_hash_aset( hash,type_id,INT2FIX( atoi( PQgetvalue(res,row,20 ) ) ) );
-		rb_hash_aset( hash,attribute_id,INT2FIX( atoi( PQgetvalue(res,row,21 ) ) ) );
-		rb_hash_aset( hash,value,rb_str_new2(PQgetvalue(res,row,22 ) ) );
+		rb_hash_aset( hash,price1, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,sql_sku_price1 ),NULL) ) ) );
+		rb_hash_aset( hash,level1,INT2FIX( atoi( PQgetvalue(res,row,sql_sku_level1 ) ) ) );
+		rb_hash_aset( hash,price2, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,sql_sku_price2 ),NULL) ) ) );
+		rb_hash_aset( hash,level2,INT2FIX( atoi( PQgetvalue(res,row,sql_sku_level2 ) ) ) );
+		rb_hash_aset( hash,price3, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,sql_sku_price3 ),NULL) ) ) );
+		rb_hash_aset( hash,level3,INT2FIX( atoi( PQgetvalue(res,row,sql_sku_level3 ) ) ) );
+		rb_hash_aset( hash,price4, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,sql_sku_price4 ),NULL) ) ) );
+		rb_hash_aset( hash,level4,INT2FIX( atoi( PQgetvalue(res,row,sql_sku_level4 ) ) ) );
+		rb_hash_aset( hash,price5, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,sql_sku_price5 ),NULL) ) ) );
+		rb_hash_aset( hash,level5,INT2FIX( atoi( PQgetvalue(res,row,sql_sku_level5 ) ) ) );
+		rb_hash_aset( hash,price6, rb_funcall( money, new_method,1, rb_float_new( strtod( PQgetvalue(res,row,sql_sku_price6 ),NULL) ) ) );
+		rb_hash_aset( hash,level6,INT2FIX( atoi( PQgetvalue(res,row,sql_sku_level6 ) ) ) );
+
+ 		rb_hash_aset( hash,isbn,rb_str_new2(PQgetvalue(res,row,sql_sku_isbn ) ) );
+
+		rb_hash_aset( hash,name,rb_str_new2(PQgetvalue(res,row,sql_attr_name ) ) );
+		rb_hash_aset( hash,type_id,INT2FIX( atoi( PQgetvalue(res,row,sql_attr_type_id ) ) ) );
+		rb_hash_aset( hash,attribute_id,INT2FIX( atoi( PQgetvalue(res,row,sql_attr_val_attr_id ) ) ) );
+		rb_hash_aset( hash,value,rb_str_new2(PQgetvalue(res,row,sql_attr_val_value ) ) );
 
 		// create sku if the sku id column has changed
-  		if ( strncmp( PQgetvalue(res,row,0), sid, 15 ) ) {
+  		if ( strncmp( PQgetvalue(res,row, sql_sid ), sid, 15 ) ) {
  			if ( ! sku_values.empty() ){
 				std::vector<size_t> elements( sku_values.begin(), sku_values.end() );
 				std::vector<size_t> results( sku_values.size() + 1, 0);
@@ -457,7 +490,7 @@ item_storage::read_skus()
  				sku_values.clear();
  			}
 
-   			sid=PQgetvalue(res,row,0);
+   			sid=PQgetvalue(res,row,sql_sid);
 			rb_hash_aset( hash,db_pk, INT2FIX( atoi( sid ) ) );
   			cur_sku=rb_funcall( sku, new_method,1,hash );
 
@@ -472,9 +505,9 @@ item_storage::read_skus()
 
 		// if the attribute value field is not null then we need to add
 		// the attribute value to the sku
-		if (! PQgetisnull( res,row,2) ) {
+		if (! PQgetisnull( res,row,sql_avid) ) {
 
-			int avid =  atoi( PQgetvalue(res,row,2) );
+			int avid =  atoi( PQgetvalue(res,row,sql_avid) );
 			VALUE av;
 
 			// we now find or create the attribute value that the id refers to.
@@ -484,8 +517,8 @@ item_storage::read_skus()
 
 				// if this attribute_value has an order associated with it
 				// add it to hash
-				if ( ! PQgetisnull( res,row,23 ) ) {
-					rb_hash_aset( hash, rb_str_new2("present_order"), INT2FIX( atoi( PQgetvalue(res,row,23 ) ) ) );
+				if ( ! PQgetisnull( res,row,sql_attr_val_present_order ) ) {
+					rb_hash_aset( hash, present_order, INT2FIX( atoi( PQgetvalue(res,row,sql_attr_val_present_order ) ) ) );
 				}
 
 				rb_hash_aset( hash,db_pk, INT2FIX( avid ) );
@@ -498,7 +531,7 @@ item_storage::read_skus()
 			}
 
 			// convert attribute id to int
-			int i_aid = atoi( PQgetvalue(res,row,1) );
+			int i_aid = atoi( PQgetvalue(res,row,sql_aid) );
 
 			// we now find or create the attribute that the value refers to.
 			gnu::hash_map<int,VALUE>::iterator attr_it =  attributes.find( i_aid );
@@ -518,8 +551,8 @@ item_storage::read_skus()
 				// if it does not then we default to one
 				unsigned int element=1;
 				// yes it does so reset our element varible to the proper order
-				if ( ! PQgetisnull( res,row,24 ) ) {
-					element = atoi( PQgetvalue(res,row,24 ) );
+				if ( ! PQgetisnull( res,row, sql_attr_order_display_order ) ) {
+					element = atoi( PQgetvalue(res,row,sql_attr_order_display_order ) );
 				}
 				// check and see if we need to enlarge our attr_order vector
 				if ( this->attr_order->size() <= element ) {

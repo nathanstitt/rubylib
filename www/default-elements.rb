@@ -22,8 +22,8 @@ module WWW
 
     IMG_UP_FNCY_ARROW    = WebFile.new( 9 )
     IMG_DOWN_FNCY_ARROW  = WebFile.new( 10 )
-    HTML_HEADER = WWW::Template.new( 'main-header.html' )
-    HTML_FOOTER = WWW::Template.new( 'main-footer.html' )
+    HTML_HEADER = WWW::Template.new( 'default-header.html' )
+    HTML_FOOTER = WWW::Template.new( 'default-footer.html' )
 
 end # module WWW
 

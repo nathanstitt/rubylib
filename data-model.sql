@@ -159,7 +159,8 @@ CREATE TABLE sku (
    price5 numeric NOT NULL,
    level5 text NULL,
    price6 numeric NOT NULL,
-   level6 text NULL
+   level6 text NULL,
+   isbn text null,
 );
 CREATE UNIQUE INDEX sku_index1 ON sku(code);
 
@@ -232,7 +233,8 @@ CREATE TABLE attribute (
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-   name text NOT NULL
+   name text NOT NULL,
+   present_order int,
 );
 CREATE INDEX attribute_indx1 ON attribute(name);
 CREATE UNIQUE INDEX attribute_indx2 ON attribute(name,type_id);

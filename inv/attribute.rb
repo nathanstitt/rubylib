@@ -10,7 +10,7 @@ module INV
 class Attribute
     DB_TABLE = 'attribute'
     DB_SEQ = 'attribute_seq'
-    DB_FIELDS = Array['id','name','type_id']
+    DB_FIELDS = Array['id','name','type_id','present_order']
     include DB::Row
 
     def initialize( var )
@@ -18,13 +18,7 @@ class Attribute
     end
 
     def <=>( a )
-	if a.name > @name
-	    -1
-	elsif a.name < @name
-	    1
-	else
-	    0
-	end
+	self.present_order <=> a.present_order
     end
 
     def to_s
@@ -58,7 +52,7 @@ class Attribute
 
     def Attribute.all
 	a = Array.new
-	res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE )
+	res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE + ' order by present_order' )
 	res.each do | tuple |
 	    a.push( INV::Attribute.find( Util.DB2Hash( res, tuple ) ) )
 	end
@@ -77,12 +71,29 @@ class MultiChoiceAttribute < Attribute
     def options
 	if ! @options
 	    @options = Array.new
-	    res = DB.instance.exec( 'select ' + AttributeValue.fields + ' from ' + AttributeValue::DB_TABLE + ' where attribute_id = ' + db_pk.to_s + ' order by value' )
+	    res = DB.instance.exec( 'select ' + AttributeValue.fields + ' from ' + AttributeValue::DB_TABLE + ' where attribute_id = ' + db_pk.to_s + ' order by present_order' )
 	    res.each do | tuple |
 		@options.push( INV::AttributeValue.new( Util.DB2Hash( res, tuple ) ) )
 	    end
 	end
 	@options
+    end
+
+    def move_self_up
+	NAS::Util.MoveCollection( Attribute.all, self, true )
+    end
+
+    def move_self_down
+	NAS::Util.MoveCollection( Attribute.all, self, false )
+    end
+
+    def move_value_up( value )
+	NAS::Util.MoveCollection( self.options, value, true )
+    end
+
+
+    def move_value_down( value )
+	NAS::Util.MoveCollection( self.options, value, false )
     end
 
     def add_option( option )

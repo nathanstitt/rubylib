@@ -49,33 +49,33 @@ module INV
 	end
 
         def subtotal( user )
-            sub = 0.0
-            @skus.each{ | s | sub+=Util.price( s.sku,user ).to_f }
-            sprintf( "%.2f", sub )
+            sub = Money.new
+            @skus.each{ | s | sub+=Util.price( s.sku,user ) }
+            sub
         end
 
         def handling( user )
-            if subtotal(user).to_f < 100
-                '9.50'
+            if subtotal(user) < LocalConfig::HANDLING_CHARGE_CUTOFF_AMOUNT
+                Money.new(9.5)
             else
-                '0.00'
+                Money.new
             end
         end
 
         def shipping( user )
-            if subtotal(user).to_f < 100
-                '9.50'
+            if subtotal(user) < LocalConfig::SHIPPING_CHARGE_CUTOFF_AMOUNT
+                Money.new(9.5)
             else
-                '0.00'
+                Money.new
             end
         end
 
         def tax( user )
-            sprintf( "%.2f", ( subtotal(user).to_f * 0.0654 ) )
+	    subtotal(user) * 0.0654
         end
 
         def total(user)
-            sprintf( "%.2f", subtotal(user).to_f + handling( user ).to_f + shipping( user ).to_f + tax( user ).to_f )
+	    subtotal(user) + handling( user ) + shipping( user ) +  tax( user )
         end
 
 	def each

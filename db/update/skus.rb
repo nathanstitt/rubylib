@@ -31,6 +31,7 @@ module Update
 	def sql
 	    yield [ 'fix null unitmeasre' , 'update arinvt set unitmeasre = \'\' where unitmeasre is null' ]
 	    yield [ 'fix null descrip2', 'update arinvt set descrip2 = \'\' where descrip2 is null' ]
+	    yield [ 'fix null isbn', 'update arinvt set isbn = \'\' where isbn is null' ]
 
 	    sql=<<-EOS
 	    update sku set
@@ -47,7 +48,8 @@ module Update
 		price5 = arinvt.price5, 
 		level5 = arinvt.level5, 
 		price6 = arinvt.price6, 
-		level6 = arinvt.level6 
+		level6 = arinvt.level6,
+		isbn   = arinvt.isbn,
 	    where
 	        sku.code = arinvt.item
 	    EOS
@@ -65,7 +67,8 @@ module Update
 		price3,level3,
 		price4,level4,
 		price5,level5,
-		price6,level6 
+		price6,level6,
+		isbn
 	    from 
 	        arinvt 
 	    where 

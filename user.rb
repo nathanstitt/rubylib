@@ -22,7 +22,7 @@ class AnonUser
     end
 
     def name
-	'Anon O Mouse'
+	''
     end
 
     def cart
