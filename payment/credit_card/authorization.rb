@@ -81,8 +81,16 @@ class Authorization
 	res.each do| row |
 	    yield Authorization.new( Util.DB2Hash( res, row ) )
 	end
-
     end
+
+    def Authorization.with_transaction( transaction )
+	sql="select #{fields} from #{DB_TABLE} where transaction=#{DB.quote( transaction )}"
+	res = DB.instance.exec(sql)
+	res.each do| row |
+	    yield Authorization.new( Util.DB2Hash( res, row ) )
+	end
+    end
+
 end
 
 end # module CreditCards
