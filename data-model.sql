@@ -203,10 +203,30 @@ CREATE TABLE sku_attribute_value (
 );
 CREATE UNIQUE INDEX sku_attribute_value_index1 ON sku_attribute_value( sku, attribute_value );
 
+--CREATE SEQUENCE attribute_depends_seq;
+--CREATE TABLE attribute_depends (
+--   id int default nextval('attribute_depends_seq')  primary key,
+--   item int NOT NULL
+--	REFERENCES item(id)
+--	MATCH FULL
+--	ON DELETE CASCADE
+--	ON UPDATE CASCADE,
+--   attribute_id int NOT NULL
+--	REFERENCES attribute(id)
+--	MATCH FULL
+--	ON DELETE CASCADE
+--	ON UPDATE CASCADE,
+--   depends_id int NOT NULL
+--	REFERENCES attribute_value(id)
+--	MATCH FULL
+--	ON DELETE CASCADE
+--	ON UPDATE CASCADE
+--);
+--CREATE INDEX attributes_depends_index1 ON attribute_depends(item);
+--CREATE UNIQUE INDEX attribute_depends_index2 ON attribute_depends(item,attribute_id,depends_id);
 
-CREATE SEQUENCE attribute_depends_seq;
-CREATE TABLE attribute_depends (
-   id int default nextval('attribute_depends_seq')  primary key,
+
+CREATE TABLE attribute_order (
    item int NOT NULL
 	REFERENCES item(id)
 	MATCH FULL
@@ -217,10 +237,7 @@ CREATE TABLE attribute_depends (
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-   depends_id int NOT NULL
-	REFERENCES attribute(id)
-	MATCH FULL
-	ON DELETE CASCADE
-	ON UPDATE CASCADE
+   display_order int NOT NULL
 );
-CREATE INDEX attributes_depends_index1 ON attribute_depends(item);
+CREATE INDEX attribute_order_index1 ON attribute_order(item);
+CREATE UNIQUE INDEX attribute_order_index2 ON attribute_order(item,attribute_id);

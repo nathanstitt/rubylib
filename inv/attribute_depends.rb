@@ -1,12 +1,16 @@
 
+require 'inv/attribute'
+require 'inv/attribute_value'
+
 module INV
 
 class AttributeDepends
     DB_TABLE = 'attribute_depends'
     DB_SEQ = 'attribute_depends_seq'
     DB_FIELDS = Array['id','item','attribute_id', 'depends_id']
+    include DB::Row
 
-    def initialize
+    def initialize( var )
 	initialize_vars( var )
     end
 
@@ -19,7 +23,7 @@ class AttributeDepends
 
     def depends
 	if ! @attribute_depends
-	    @attribute_depends = Attribute.find( @depends_id )
+	    @attribute_depends = AttributeValue.new( @depends_id )
 	end
 	@attribute_depends
     end

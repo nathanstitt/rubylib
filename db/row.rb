@@ -75,7 +75,7 @@ class DB
 	end
 
 	def destroy
-	    DB.instance.exec( 'delete from  ' + self.type::DB_TABLE + ' where ' + db_pk_name + ' = ' + db_pk )
+	    DB.instance.exec( 'delete from  ' << self.type::DB_TABLE << ' where ' << db_pk_name << ' = ' << db_pk.to_s )
 	end
 	protected :destroy
 

@@ -13,7 +13,7 @@
 (defun my-limited-save-and-compile ()
   (interactive "")
   (save-buffer 0)
-  (compile "cd ~/code/allmedweb/test && ./test.rb"))
+  (compile "cd ~/code/allmedweb/test && ./scratch.rb"))
 (global-set-key "\C-c\C-v" 'my-limited-save-and-compile)
 
 

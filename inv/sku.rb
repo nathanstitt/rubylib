@@ -13,32 +13,38 @@ class SKU
 
     def initialize( var )
 	initialize_vars( var )
-	@attributes = Array.new
+	@attribute_values = Array.new
     end
 
     def push_attribute_value( av )
-	@attributes.push( av )
+	@attribute_values.push( av )
     end
 
     def clone_attributes( sku )
 	clear_attributes
 	DB.instance.exec \
 	( 'insert into sku_attribute_value select ' << sku.db_pk.to_s << ',attribute_value from sku_attribute_value where sku=' << db_pk.to_s );
-	@attributes = nil
+	@attribute_values = nil
     end
     
+    def to_s
+	@code
+    end
+
     def clear_attributes
 	DB.instance.exec \
 	( 'delete from sku_attribute_value where sku=' << db_pk.to_s );
-	@attributes = nil
+	@attribute_values = nil
     end
     
     def attributes
-	ret = Array.new
-	for av in attribute_values
-	    ret.push( av.attribute )
+	if ! @attributes
+	    @attributes = Array.new
+	    for av in attribute_values
+		@attributes.push( av.attribute )
+	    end
 	end
-	ret
+	@attributes
     end
 
     def value_for_attribute( attribute )
@@ -48,17 +54,34 @@ class SKU
 	nil
     end
 
+    def values_for_attributes( attribs )
+	ret = Array.new
+	avs=attribute_values
+	for attr in attribs
+	    found = false
+	    for av in avs
+		if av.attribute == attr
+		    ret.push( av )
+		    found=true
+		    break
+		end
+	    end
+	    return nil if ! found
+	end
+	ret
+    end
+
     def attribute_values
-	if ! @attributes
-	    @attributes = Array.new
+	if ! @attribute_values
+	    @attribute_values = Array.new
 	    res = DB.instance.exec \
 	    ( 'select id, attribute_id, value from attribute_value where exists( ' << \
 	     'select sku from sku_attribute_value where attribute_value.id = sku_attribute_value.attribute_value and sku = ' << db_pk.to_s << ' )' );
 	    res.each do | tuple |
-		@attributes.push( INV::AttributeValue.new( Util.DB2Hash( res, tuple ) ) )
+		@attribute_values.push( INV::AttributeValue.new( Util.DB2Hash( res, tuple ) ) )
 	    end
 	end
-	@attributes
+	@attribute_values
     end
 
     def SKU.find( code )
@@ -71,21 +94,33 @@ class SKU
     end
 
     def has_attribute?( attr )
-	for oattr in attributes
-	    if attr == oattr
-		return true
+	attributes.include?( attr )
+    end
+
+    def has_attributes?( attrs )
+	our_attrs = attributes
+	for attr in attrs
+	    if ( ! our_attrs.include?( attr ) )
+		return false
+		break # superfluous I know
 	    end
 	end
-	false
+	true
+    end
+
+    def has_attribute_values?( attr_vals )
+	our_attr_vals = attribute_values
+	for av in attr_vals
+	    if ( ! our_attr_vals.include?( av ) )
+		return false
+		break # superfluous I know
+	    end
+	end
+	true
     end
 
     def has_attribute_value?( av )
-	for oav in attribute_values
-	    if av == oav
-		return true
-	    end
-	end
-	false
+	attribute_values.include? av
     end
 
     def add_attribute_val( attr )
@@ -95,15 +130,15 @@ class SKU
 	    end
 	end
 	DB.instance.exec( 'insert into sku_attribute_value ( sku, attribute_value ) values ( ' << db_pk.to_s << ',' << attr.db_pk.to_s << ')' )
-	if @attributes
-	    @attributes.push( attr )
+	if @attribute_values
+	    @attribute_values.push( attr )
 	end
     end
 
     def rm_attribute_val( attr )
 	DB.instance.exec( 'delete from sku_attribute_value where sku = ' << db_pk.to_s << ' and  attribute_value = ' << attr.db_pk.to_s )
-	if @attributes
-	    @attributes.delete( attr )
+	if @attribute_values
+	    @attribute_values.delete( attr )
 	end
     end
 

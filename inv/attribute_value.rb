@@ -15,6 +15,9 @@ class AttributeValue
 	initialize_vars( var )
     end
 
+    def to_s
+	@value
+    end
 
     def attribute=( a )
 	@attr=a

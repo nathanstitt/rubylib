@@ -1,6 +1,7 @@
 
 require 'mkmf'
 
+CC="g++"
 
 
 dir_config('pgsql')
@@ -24,7 +25,7 @@ if have_func("socket") or have_func("cygwin32_socket")
   libdir = ENV["POSTGRES_LIB"]
   libdir ||= with_config("pgsql-lib-dir")
   if libdir
-    $LDFLAGS += "-L#{libdir}"
+    $LDFLAGS += "-L#{libdir} "
     puts "Using PostgreSQL lib directory: #{libdir}"
   end
   if have_library("pq", "PQsetdbLogin")
