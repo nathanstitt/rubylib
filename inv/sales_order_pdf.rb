@@ -110,7 +110,7 @@ class SalesOrderPDF
        pos-=25
        show_totals( pdf, so, pos )
        pos-=25
-       for line in so.comments.split("\n").reverse
+       for line in so.comments.split("\n")
 	   pos-=12
 	   pdf.show_boxed(line, 20, pos, 0,0,'left','')
        end
