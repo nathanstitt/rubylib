@@ -24,13 +24,12 @@ module WWW
 
     def WWW.tableify( proc, collection, num_columns, cssclass=nil )
 	ret = '<table'
-	ret+=' class="tclist"' if cssclass
-	ret+='>' + "\n<tr>"
-	(num,remainder)=collection.size.divmod(num_columns)
-	num+=1 if remainder.nonzero?
+	ret+=" class=\"#{cssclass}\"" if cssclass
+	ret+=">\n<tr>\n"
+	(numrows,remainder)=collection.size.divmod(num_columns)
 	count=0
 	collection.each do | elem |
-	    if count == num
+	    if count == num_columns
 		ret+="</tr><tr>\n"
 		count = 0
 	    end
@@ -38,6 +37,11 @@ module WWW
 	    ret += proc.call( elem )
 	    ret += "</td>\n"
 	    count += 1
+	end
+	if remainder.nonzero?
+	    ret+="<td"
+	    ret+=" colspan=\"#{num_columns-remainder}\"" if remainder > 1
+	    ret+=">&nbsp;</td>"
 	end
 	ret+="</tr>\n</table>\n"
 	ret

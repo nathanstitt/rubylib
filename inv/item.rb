@@ -229,6 +229,9 @@ class Item < ItemBase
 	ret
     end
 
+    def has_thumbnail?
+	self.thumbnail == NAS::WWW::IMG_BLANK_THUMB
+    end
 
     def thumbnail
 	for f in self.files
@@ -236,7 +239,7 @@ class Item < ItemBase
 		return f
 	    end
 	end
-	nil
+	NAS::WWW::IMG_BLANK_THUMB
     end
 
     def Item.get_thumb( item_id )

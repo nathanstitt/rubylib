@@ -187,6 +187,12 @@ class User
 	end
     end
 
+    def items_list
+	if ! @mylist
+	    @mylist=NAS::INV::MyList.new( $u.db_pk )
+	end
+	@mylist
+    end
 
     def corp_list
 	acct=nil
