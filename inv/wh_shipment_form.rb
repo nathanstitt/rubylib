@@ -47,6 +47,7 @@ class WHShipmentForm < NAS::PDF
 	self.SetY(top)
 	add_history
 	self.Ln
+	self.Ln
 	add_comments
     end
 
@@ -119,8 +120,7 @@ class WHShipmentForm < NAS::PDF
        SetXY( 10, self.top_margin )
        self.SetLargeFont
        Cell( 65,6,"PONO: #{so.ponum}",1,0,'L' )
-       Cell( 40,6,"Ordered: #{so.taken_on.strftime('%m-%d-%Y')}",1,0,'C' )
-       Cell( 30,6,"Ship: #{so.ship_method}",1,0,'C' )
+       Cell( 70,6,"Ship: #{so.ship_method}",1,0,'C' )
        Cell( 65,6,"Customer: #{so.custno}",1, 1,'R' )
        Cell( 45,6,"Ordered: #{so.taken_on.strftime('%m-%d-%Y')}", 1,0,'L' )
        Cell( 60,6,"Terms: #{so.payment_terms}", 1,0,'C' )

@@ -14,7 +14,7 @@ class ReorderReport < NAS::PDF
 
     def ReorderReport.post_to_nntp
 	
-	report = ReorderReport.new
+	report = ReorderReport.new( Time.now,Time.now )
 
 	from="#{NAS::LocalConfig::LOCATION_NAME} <#{NAS::LocalConfig::LOCATION_EMAIL}>"
 	msg=RMail::Message.new

@@ -68,7 +68,7 @@ class CreditCard <  DBTables::CreditCards
     end
 
     def CreditCard.find_card( first, last )
-	res=DB.instance.exec( "select cc_authorizations.id,#{CredidCard.fields} from #{CreditCard.table}, cc_authorizations where cc_authorizations.card_id = credit_cards.id and credit_cards.card_num like '#{first}%#{last}'" )
+	res=DB.instance.exec( "select cc_authorizations.id,#{CreditCard.fields} from #{CreditCard.table}, cc_authorizations where cc_authorizations.card_id = credit_cards.id and credit_cards.card_num like '#{first}%#{last}'" )
 	res.each do| row |
 	    card=CreditCard.new( Util.DB2Hash( res, row ) )
 	    card.authorization=Authorization.new( row[0] )
