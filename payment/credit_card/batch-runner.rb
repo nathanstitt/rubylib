@@ -16,6 +16,7 @@ batches.each{ | batch |
 	  
 	end
     rescue  Exception
+	msg = ''
 	for line in $!.backtrace
 	    msg += line
 	end
