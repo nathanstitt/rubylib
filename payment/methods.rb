@@ -12,18 +12,27 @@ class CreditCard
     def initialize
 	@db_pk = 1
 	@name = 'Credit Card'
-	@needs = Array[ ]
+	@needs = Array['Credit Card Processing Transaction #' ]
 	@open_drawer = false
 	# 'Card Number','CCV','Expiration Month','Expiration Year'
     end
 
-    def validate( elements )
-	''
-    end
-
-    def default_account
+    def get_customer( elements )
 	LocalConfig::Accounts.credit_card
     end
+
+    def validate( elements )
+	if ( ! elements.empty? ) && ( ! elements.first.empty? )
+	    ''
+	else
+	    'Valid Credit Card Processing Transaction # not entered'
+	end
+    end
+
+    def transaction_id(elements)
+	elements.first
+    end
+
 end
 
 
@@ -42,7 +51,11 @@ class Cash
 	''
     end
 
-    def default_account
+    def transaction_id(elements)
+	''
+    end
+
+    def get_customer( elements )
 	LocalConfig::Accounts.cash
     end
 end
@@ -54,14 +67,22 @@ class Check
 	@db_pk = 3
 	@name = 'Check'
 	@open_drawer = true
-	@needs = Array[ 'Check Number' ]
+	@needs = Array[ 'Telecheck Transaction #' ]
     end
 
     def validate( elements )
-	''
+	if ( ! elements.empty? ) && ( ! elements.first.empty? )
+	    ''
+	else
+	    'Valid Telecheck Transaction # not entered'
+	end
     end
 
-    def default_account
+    def transaction_id(elements)
+	elements.first
+    end
+
+    def get_customer( elements )
 	LocalConfig::Accounts.check
     end
 
@@ -78,8 +99,13 @@ class BillingAcct
 	@needs = Array[ 'Customer Code' ]
     end
 
-    def default_account
-	nil
+
+    def get_customer( elements )
+	Customer.find( elements.first )
+    end
+
+    def transaction_id(elements)
+	''
     end
 
     def validate( elements )

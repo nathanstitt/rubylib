@@ -8,7 +8,7 @@ class Sale
 
     DB_TABLE = 'sales'
     DB_SEQ = 'sales_seq'
-    DB_FIELDS = Array['id', 'customer_id', 'payment_id', 'subtotal','TIMEoccured']
+    DB_FIELDS = Array['id', 'customer_id',  'subtotal','TIMEoccured']
     include DB::Row
 
     def Sale.find_on_date( date )
@@ -58,8 +58,19 @@ class Sale
 	sprintf( "%0.2f",total )
     end
 
-    def payment
-	return ::Payment.new( payment_id )
+    def payments
+	Payment.belonging_to( self )
+    end
+
+
+    def change_given
+	rec = Payment.formated_total( payments ) 
+	tot = formated_total
+	rec.to_f - tot.to_f
+    end
+
+    def formated_change_given
+	sprintf( '%.2f', change_given )
     end
 
     def skus
@@ -77,10 +88,8 @@ class Sale
 	@customer = ::Customer.new( customer_id ) if ! @customer
 	@customer
     end
-    
-    def clear
-	@skus.clear
-    end
+
+
 
 end
 

@@ -27,7 +27,19 @@ class SalesSummary
 	sprintf('%0.2f',returns_total )
     end
 
-    def total_amount
+    def subtotal
+	total = 0.0
+	for sale in @sales
+	    total += sale.subtotal
+	end
+	total
+    end
+
+    def formated_subtotal
+	sprintf('%0.2f',subtotal)
+    end
+
+    def total
 	total = 0.0
 	for sale in @sales
 	    total += sale.total
@@ -35,8 +47,8 @@ class SalesSummary
 	total
     end
 
-    def formated_total_amount
-	sprintf('%0.2f',total_amount)
+    def formated_total
+	sprintf('%0.2f',total)
     end
 
     def tax_collected
@@ -54,7 +66,9 @@ class SalesSummary
     def amount_of_type( type )
 	total = 0.0
 	for sale in @sales
-	    total += sale.total if sale.payment.payment_method.is_a? type
+	    for payment in sale.payments
+		total += payment.amtreceived if payment.payment_method.is_a? type
+	    end
 	end
 	total
     end

@@ -47,7 +47,7 @@ class SaleSKU
     end
     
     def formated_tax
-	sprintf( '.2f',tax )
+	sprintf( '%.2f',tax )
     end
 
     def array_set( val )
@@ -125,8 +125,16 @@ class SaleSKU
 	price * qty
     end
 
+    def total_with_tax
+	total + tax
+    end
+
+    def formated_total_with_tax
+	sprintf( '%.2f',total_with_tax)
+    end
+
     def formated_total
-	sprintf( "%0.2f",total)
+	sprintf( '%0.2f',total)
     end
 
     def undiscounted_price
@@ -134,7 +142,7 @@ class SaleSKU
     end
 
     def formated_undiscounted_price
-	sprintf( '%0.2f', undiscounted_price )
+	sprintf( '%.2f', undiscounted_price )
     end
 
     def undiscounted_total

@@ -6,7 +6,7 @@ class Customer
 
     DB_TABLE = 'customers'
     DB_SEQ = 'customers_seq'
-    DB_FIELDS = Array[ 'id','code', 'company', 'name', 'address1', 'address2', 'city', 'state', 'zip', 'phone','country','pricelevel','skulevel' ]
+    DB_FIELDS = Array[ 'id','code', 'company', 'name', 'address1', 'address2', 'city', 'state', 'zip', 'phone','country','pricelevel','skulevel','taxrate','credit_limit','acct_balance','payment_terms','comments' ]
     DEFAULT_TIMEOUT = 1800
     include DB::Row
 

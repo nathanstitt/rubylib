@@ -42,23 +42,28 @@ class PendingSale
 	@skus.empty?
     end
 
-    def record( customer, payment )
+    def record( customer, payments )
 
 	return nil if @skus.empty?
 
 	throw 'Order already stored' if @stored
+
 	@stored = true
 	sale = ::INV::Sale.new( Hash[
 				   'customer_id' => customer.db_pk,
-				   'payment_id' => payment.db_pk,
 				   'subtotal' => subtotal,
 				   'tax' => tax,
 				   'occured' => Time.new,
 			       ] )
 
+	for payment in payments
+	    payment.sale_id = sale.db_pk
+	end
+
 	for sku in @skus
 	    sku.record( sale )
 	end
+
 	sale
     end
 
