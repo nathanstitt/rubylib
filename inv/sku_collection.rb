@@ -102,11 +102,11 @@ module INV
 	    end
 	end
 
-	def order_by_price( reverse,customer )
+	def order_by_price( reverse )
 	    if reverse
-		@refs.sort!{ | a, b | b.sku.price( customer ) <=> a.sku.price( customer ) }
+		@refs.sort!{ | a, b | b.sku.price( customer ) <=> a.sku.price }
 	    else
-		@refs.sort!{ | a, b | a.sku.price( customer ) <=> b.sku.price( customer ) }
+		@refs.sort!{ | a, b | a.sku.price( customer ) <=> b.sku.price }
 	    end
 	end
 

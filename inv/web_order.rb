@@ -126,9 +126,9 @@ class WebOrder <  DBTables::WebOrder
 	    'category_id'=>WebOrderCategory::NEW_ORDER_CATEGORY_ID,
 	    'bill_addr_id'=>bill_address.pk,
 	    'received_on'=>Time.now,
-	    'tax_charged'=>cart.tax(user),
-	    'shipping_charged'=>cart.shipping(user),
-	    'handling_charged'=>cart.handling(user),
+	    'tax_charged'=>cart.tax,
+	    'shipping_charged'=>cart.shipping,
+	    'handling_charged'=>cart.handling,
 	    'discount_amount'=>cart.total_discount_savings,
 	    'contact'=>name,
 	    'email'=>email,
@@ -145,7 +145,7 @@ class WebOrder <  DBTables::WebOrder
 	end
 	order = WebOrder.new( data  )
 	cart.each{ | s | 
-	    h=Hash[ 'web_order_id'=>order.pk,'qty'=>s.qty,'code'=>s.sku.code,'descrip'=>s.description,'um'=>s.sku.um,'price'=> user.price_sku(s.sku) ]
+	    h=Hash[ 'web_order_id'=>order.pk,'qty'=>s.qty,'code'=>s.sku.code,'descrip'=>s.description,'um'=>s.sku.um,'price'=> s.sku.price ]
 	    sk=WebOrderSku.new(h)
 	    order.add_sku( sk )
 	}

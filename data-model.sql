@@ -52,6 +52,11 @@ create table item_display_handlers (
    descrip text not null
 );
 
+create table tax_rates (
+	zip int not null primary key,
+	rate numeric not null
+);
+
 
 -- insert into item_display_handlers ( url, descrip ) values ( '/catalog/item','Default item display' );
 -- insert into item_display_handlers ( url, descrip ) values ( '/catalog/badges', 'Special Display for badges' );
