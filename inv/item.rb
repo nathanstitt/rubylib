@@ -133,7 +133,7 @@ class Item < ItemBase
     end
 
     def Item.get_thumb( item_id )
-	res = DB.instance.exec( 'select ' << WebFile.fields << ' from ' << WebFile::DB_TABLE << ' where file_type = ' << DEF::THUMBNAIL_TYPE_ID << ' and exists ( ' << \
+	res = DB.instance.exec( 'select ' << WebFile.fields << ' from ' << WebFile::DB_TABLE << ' where file_type = ' << DEF::IMG_RGB_THUMBNAIL_T.db_pk.to_s << ' and exists ( ' << \
 			       'select item_file.web_file from item_file where item_file.web_file = web_file.id and item_file.item = ' << \
 			       item_id.to_s << ') order by web_file.present_order' );
 	if res.num_tuples > 0
@@ -153,7 +153,7 @@ class Item < ItemBase
 		@emblems.push( e ) if e
 		p = c.parent
 		while p
-		    e = c.emblem
+		    e = p.emblem
 		    emblems.push( e ) if e
 		    p = p.parent
 		end

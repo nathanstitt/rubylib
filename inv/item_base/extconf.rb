@@ -1,8 +1,8 @@
 
 require 'mkmf'
 
-CC="g++"
-LDSHARED = "g++ -shared "
+#CC="g++"
+#LDSHARED = "g++ -shared "
 
 dir_config('pgsql')
 

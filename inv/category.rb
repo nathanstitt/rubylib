@@ -44,17 +44,21 @@ class Category
     end
 
     def emblem=( e )
-	@emblem = e
-	self.send( "emblem_id=", e.db_pk )
+	if ! e
+	    rm_emblem
+	else
+	    @emblem = e
+	    self.send( "emblem_id=", e.db_pk )
+	end
     end
 
-    def rm_emble
-	@emblem = nil
+    def rm_emblem
+	# FIXME
+	res = DB.instance.exec('update ' << DB_TABLE << ' set emblem_id = null where id = ' + db_pk.to_s )
+	emblem_id = nil 
+	emblem.destroy
 	@emblem_id = nil
-	DB.instance.exec( 'update catalog set emblem_id = null where id = ' << db_pk.to_s )
     end
-
-
 
     def move_cat( up )
 	p_last_po = last_po = nil

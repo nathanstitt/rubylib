@@ -22,8 +22,10 @@ CREATE TABLE file_type (
 );
 CREATE UNIQUE INDEX file_type_index1 ON file_type(name);
 
+insert into file_type(name) values ( 'Navigation Element' );
 insert into file_type(name) values ( 'RGB Thumbnail' );
 insert into file_type(name) values ( 'RGB Medium' );
+insert into file_type(name) values ( 'Emblem' );
 
 CREATE SEQUENCE web_file_seq;
 CREATE TABLE web_file (
@@ -42,6 +44,12 @@ CREATE TABLE web_file (
 );
 CREATE INDEX web_file_index1 ON web_file(file_type);
 CREATE INDEX web_file_index2 ON web_file(descrip);
+
+insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Delete','del.gif',596,16,16 );
+insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 2,'No Thumbnail Available','blank.gif',131,70,70 );
+insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 3,'Add','plus.gif',574,16,16 );
+insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Move Up','up.gif',564,16,16 );
+insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Move Down','down.gif',569,16,16 );
 
 CREATE TABLE item_file (
   web_file int not null
@@ -68,6 +76,9 @@ CREATE TABLE category (
 	ON UPDATE CASCADE,
    name text NOT NULL,
    emblem_id int NULL REFERENCES web_file(id),
+	MATCH FULL
+	ON DELETE SET NULL
+	ON UPDATE CASCADE,
    short_descrip text NULL,
    long_descrip text NULL,
    present_order numeric(2,1) default 0
@@ -330,7 +341,7 @@ CREATE SEQUENCE sku_collection_seq;
 CREATE TABLE sku_collection (
   id int default nextval('sku_collection_seq') primary key,
   qty int NOT NULL DEFAULT 1,
-  present_order numeric(2,1) default 0,
+  present_order numeric(2,1) default 1,
   sku_id int NOT NULL DEFAULT 1
 	REFERENCES sku(id)
 	MATCH FULL

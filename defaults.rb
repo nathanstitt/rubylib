@@ -11,8 +11,19 @@ class DEF
     ACCESS_DENY_TEMPLATE = TEMPLATE_ROOT + 'access_deny.html'
     HELP_EMAIL 		 = 'help@allmed.net'
     HTDOCS_ROOT          = SITE_ROOT + '/www'
-    IMG_RGB_THUMBNAIL    = FileType.new( 1 )
-    IMG_RGB_MEDIUM       = FileType.new( 2 )
+
+    IMG_NAV_ELEMENT_T    = FileType.new( 1 ) 
+    IMG_RGB_THUMBNAIL_T  = FileType.new( 2 )
+    IMG_RGB_MEDIUM_T     = FileType.new( 3 )
+    IMG_EMBLEM_T         = FileType.new( 4 )
+
+    IMG_DEL              = WebFile.new( 1 )
+    IMG_BLANK_THUMB      = WebFile.new( 2 )
+    IMG_ADD              = WebFile.new( 3 )
+    IMG_UP_ARROW         = WebFile.new( 4 )
+    IMG_DOWN_ARROW       = WebFile.new( 5 )
+
+
     HTTP_OK     = 200
     HTTP_404 	= 404
     HTTP_MOVED 	= 302

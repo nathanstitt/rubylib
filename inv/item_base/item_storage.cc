@@ -326,7 +326,7 @@ item_storage::read_skus( int new_id )
 	int i,row,field;
 	char dest[10];
 
-	snprintf( dest,10,"%i",this->id );
+	snprintf( dest,10,"%i",id );
 
 	VALUE 	cur_attr;
 
@@ -374,26 +374,33 @@ item_storage::read_skus( int new_id )
 
 	std::list<size_t> sku_values;
 	VALUE hash = rb_hash_new();
-
+	bool end = false;
  	for ( i=0; i<10; ++i ){
- 		if ( dest[i] != '\0' )
+ 		if ( ! end && dest[i] != '\0' ) {
  			sql[566+i] = dest[i];
- 		else
- 			break;
+		} else {
+			end = true;
+ 			sql[566+i] = ' ';
+		}
  	}
 
-
+	end = false;
  	for ( i=0; i<10; ++i ){
- 		if ( dest[i] != '\0' )
+ 		if ( ! end && dest[i] != '\0' )
  			sql[812+i] = dest[i];
- 		else
- 			break;
+ 		else {
+			end = true;
+ 			sql[812+i] = ' ';
+		}
  	}
 
  	PGresult *res = PQexec(conn, sql );
- 	if ( PQresultStatus(res) != PGRES_TUPLES_OK )
- 		rb_raise(rb_eStandardError, "query failed");
-
+ 	if ( PQresultStatus(res) != PGRES_TUPLES_OK ) {
+		std::string msg ( sql );
+		msg += "\nFailed.  Erorr is: ";
+		msg +=  PQerrorMessage( conn );
+ 		rb_raise( rb_eStandardError,msg.c_str() );
+	}
 
  	VALUE cur_sku;
 	set_value_t *cur_attr_set;

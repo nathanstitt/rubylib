@@ -31,9 +31,7 @@ delete_item(item_storage *ptr){
 static void
 skus_mark( item_storage *storage )
 {
-
 	rb_gc_mark( storage->skus );
-
 }
 
 
@@ -48,7 +46,9 @@ ItemBase_new( VALUE argc, VALUE *argv, VALUE self ){
 static VALUE
 ItemBase_init( VALUE self, VALUE obj )
 {
-  	item_storage *item;
+
+
+	item_storage *item;
  	Data_Get_Struct(self, item_storage, item);
 	item->read_skus( FIX2INT(obj) );
 	return self;
@@ -72,7 +72,6 @@ ItemBase_sku_attributes( VALUE obj )
 
 			rb_ary_push(ret, *attr );
 		}
-
 	}
 	
 	return ret;

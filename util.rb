@@ -18,8 +18,10 @@ class Util
 
     def Util.CGI_Saver( obj, cgi )
 	for method in obj.type::DB_FIELDS
-	    if ( cgi.has_key? method ) && ! ( obj.send( method ).to_s == cgi[ method ][0] )
-		obj.send( method + '=',  cgi[ method ] )
+	    if cgi.has_key? method
+		val = cgi[ method ].first
+		val = cgi[ method ].first.read if val.is_a? StringIO
+		obj.send( method + '=',  val ) if obj.send( method ).to_s != val
 	    end
 	end
     end

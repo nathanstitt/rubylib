@@ -4,7 +4,6 @@ require 'inv/attribute'
 
 module INV
 
-
     class IndivSKU
 
 	DB_TABLE = 'sku_collection'
@@ -42,12 +41,8 @@ module INV
 	attr_reader :skus, :ticket
 	
 	def initialize( ticket )
-	    @skus = Array.new
 	    @ticket = ticket
-	    res = DB.instance.exec( sqlstmt )
-	      res.each do | tuple |
-		@skus.push( IndivSKU.new( Util.DB2Hash( res, tuple ) ) )
-	    end
+	    read_skus
 	end
 
 	def each
@@ -66,6 +61,13 @@ module INV
 	    DB.quote( @ticket.to_s ) + ') order by sku_collection.present_order asc, sku_collection.id desc'
 	end
 
+	def read_skus
+	    @skus = Array.new
+	    res = DB.instance.exec( sqlstmt )
+	    res.each do | tuple |
+		@skus.push( IndivSKU.new( Util.DB2Hash( res, tuple ) ) )
+	    end
+	end
 
 	def move( obj, up )
 	    p_last_po = last_po = nil
@@ -92,31 +94,49 @@ module INV
 		end
 		last_po = sku.present_order
 	    end
+	    
 	end
 	private :move
 
 	def add( sku, item=nil, category=nil )
-	    for s in @skus
-		if s.db_pk == sku.db_pk
-		    s.qty = s.qty+1
-		    return s
+	    ret = nil
+	    found = false
+	    @skus.each_index { |x| 
+		s=@skus[x]
+		if s.sku.db_pk == sku.db_pk
+		    s.qty += 1
+		    @skus.delete_at( x )
+		    @skus.unshift( s )
+		    ret = s
+		    break
 		end
+	    }
+	    if ! ret
+		item_id = item ? item.db_pk : nil
+		category_id = category ? category.db_pk : nil
+		ret = IndivSKU.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> 1, 'item_id' => item_id, 'category_id' => category_id ] )
+		DB.instance.exec( 'insert into ' << table << ' ( collection_id, ' <<  field_name << ' ) values ( ' << ret.db_pk.to_s << ',' <<  DB.quote( @ticket.to_s ) << ')' )
+		@skus.unshift( ret )
+
 	    end
-	    item_id = item ? item.db_pk : nil
-	    category_id = category ? category.db_pk : nil
-	    is = IndivSKU.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> 1, 'item_id' => item_id, 'category_id' => category_id ] )
-	    DB.instance.exec( 'insert into ' << table << ' ( collection_id, ' <<  field_name << ' ) values ( ' << is.db_pk.to_s << ',' <<  DB.quote( @ticket.to_s ) << ')' )
-	    @skus.unshift( is )
-	    is
+	    ret
 	end
 
 	def empty?
 	    @skus.empty?
 	end
 
+	def get( id )
+	    skus.each do | sku |
+		return sku if sku.db_pk == id
+	    end
+	    nil
+	end
+
 	def rm( sku )
 	    @skus.each_index { |x| 
 		s=@skus[x]
+		$stderr.puts 'Testing ' + s.db_pk.to_s + ' : ' + sku.db_pk.to_s
 		if s.db_pk == sku.db_pk
 		    s.destroy
 		    @skus.delete_at( x )
@@ -124,12 +144,50 @@ module INV
 	    }
 	end
 
+
+	def move( obj,up )
+	    next_last = last = nil
+	    if up
+		coll = @skus
+	    else
+		coll = @skus.reverse
+	    end
+
+	    for is in coll
+		$stderr.puts 'Testing: ' + obj.db_pk.to_s + ' == ' + is.db_pk.to_s + ' : ' + is.present_order.to_s
+		
+		if obj.db_pk == is.db_pk
+$stderr.puts 'Found'
+		    if last
+$stderr.puts 'have last'
+			if next_last
+$stderr.puts 'have next_last ' + next_last.to_s + ' : ' + last.to_s
+			    val = (next_last-last).to_f
+			    val = (val/2)
+			    val += last
+			else
+$stderr.puts 'no have last_next'
+			    val = last - 0.01
+			end
+		    end
+		    obj.present_order = val;
+$stderr.puts val
+		    read_skus
+		    break
+		end
+		next_last = last if last
+		last = is.present_order
+	    end
+	end
+	private :move
+
+
 	def move_up( obj )
-	    move_cat( obj,true )
+	    move( obj,true )
 	end
 
-	def move_down
-	    move_cat( obj,false )
+	def move_down( obj )
+	    move( obj,false )
 	end
 
     end # class SKU_Collection
@@ -160,5 +218,12 @@ module INV
 	end
     end # class UserCart
 
+
+    class MyList < UserCart
+	TABLE = 'my_list_collection'
+	def table
+	    TABLE
+	end
+    end # class UserCart
 
 end # module INV
