@@ -18,7 +18,7 @@ class SalesOrderPDF
     end
 
     def print
-	`pdf2ps #{@filename} - | lp -h mushroom -d pongo`
+	`pdf2ps #{@filename} - | lp -h mushroom -d lexmark-up`
     end
 
     def display
