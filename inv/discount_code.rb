@@ -86,7 +86,7 @@ class DiscountCode < DBTables::DiscountCode
     def apply( cart, user )
 	if custom_logic
 	    tot_savings=Money.new
-	    cart.skus.each{ | entry |
+	    cart.refs.each{ | entry |
 		sku=entry.sku
 		a=sku.price(user)
 		eval( custom_logic, binding )
