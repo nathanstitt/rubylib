@@ -12,8 +12,13 @@ class String
     end
 end
 
+
+
+
 class DB  < PGconn
-  include Singleton
+    
+    include Singleton
+   
 
     attr_reader :last_sql
     NUMERICOID = 1700
@@ -23,11 +28,11 @@ class DB  < PGconn
 
   def initialize
       PGconn.connect(LocalConfig::PG::HOST,
-		   LocalConfig::PG::PORT,
-		   LocalConfig::PG::OPTIONS,
-		   LocalConfig::PG::TTY,
-		   LocalConfig::PG::DB,
-		   LocalConfig::PG::PASS )
+ 		     LocalConfig::PG::PORT,
+ 		     LocalConfig::PG::OPTIONS,
+ 		     LocalConfig::PG::TTY,
+ 		     LocalConfig::PG::DB,
+ 		     LocalConfig::PG::PASS)
   end
 
   def seq_value( seq )
