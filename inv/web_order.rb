@@ -125,7 +125,7 @@ class WebOrder <  DBTables::WebOrder
 	end
     end
 
-    def WebOrder.place( user, ip, payment, cred_card, cart, dupskilla, name, email, phone, bill_address, discount, comments, ship_address=nil )
+    def WebOrder.place( user, ip, payment, cred_card, cart, dupskilla, name, email, phone, bill_address, comments, ship_address=nil )
 	data=Hash[
 	    'user_id'=>user.db_pk,
 	    'ip_addr'=>ip,
