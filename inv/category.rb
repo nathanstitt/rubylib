@@ -16,6 +16,32 @@ class Category
 	initialize_vars( var )
     end
 
+    def items
+	if  @items == nil
+	    @items = Array.new
+	    res = DB.instance.exec( 'select id, code, title, short_descrip, long_descrip from item where exists( ' + \
+				   'select item.id from item_category where  item_category.item = item.id and item_category.category = ' + db_pk.to_s + ')' )
+	    res.each do | tuple |
+		@items.push( INV::Item.new( Util.DB2Hash( res, tuple ) ) )
+	    end
+	end
+	@items
+    end
+
+    def add_item( item )
+	DB.instance.exec( 'insert into item_category ( item, category ) values ( ' + item.db_pk.to_s + ',' + db_pk.to_s + ')' )
+	if  @items != nil
+	    @items.push( item )
+	end
+    end
+
+    def rm_item( item )
+	DB.instance.exec( 'delete from item_category where item = ' + item.db_pk.to_s + ' and category = ' + db_pk.to_s )
+	if  @items != nil
+	    @items.delete_if { |x| x.db_pk == item.db_pk }
+	end
+    end
+
     def parent
 	if @parent == nil && @parent_id != nil
 	    @parent = Category.new( @parent_id )
@@ -28,31 +54,29 @@ class Category
 	    parent.remove_child_category( self )
 	end
 	@parent_id = cat.db_pk
-	@parent = nil
+	@parent = cat
 	DB.instance.exec( 'update category set parent_id = ' + cat.db_pk.to_s + ' where id = ' + db_pk.to_s );
     end
-
-
 
     def children
 	if @children == nil
 	    @children = Array.new
-	    res = DB.instance.exec('select parent_id, name, present_order from category where id = ' + db_pk.to_s )
+	    res = DB.instance.exec('select id, parent_id, name, present_order from category where parent_id = ' + db_pk.to_s )
 	    res.each do | tuple |
 		@children.push( INV::Category.new( Util.DB2Hash( res, tuple ) ) )
 	    end
 	end
+	@children
     end
 
-
-  
     def remove_child_category( cat )
 	if  @children != nil
 	    @children.delete_if { |x| x.db_pk == cat.db_pk }
 	end
     end
 
-    private :remove_child_category
+
+    protected :remove_child_category
 
 end
 

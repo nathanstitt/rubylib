@@ -15,6 +15,17 @@ class Item
 	initialize_vars( var )
     end
 
+    def categories
+	if @categories == nil
+	    @categories = Array.new
+	    res = DB.instance.exec( 'select id, parent_id, name, present_order from category where exists ( ' + \
+			     'select item_category.item from item_category where item_category.category = category.id and item_category.item = ' + db_pk.to_s + ')' );
+	    res.each do | tuple |
+		@categories.push( INV::Category.new( Util.DB2Hash( res, tuple ) ) )
+	    end
+	end
+	@categories
+    end
 
     def add_attribute( var)
 	ia = Item_Attribute.new( DB.instance.insert \

@@ -139,7 +139,9 @@ module Row
 		row=res.result[0]
 		i=0
 		for field in self.db_fields
-		    self.send( "set_db_"+field, row[ i ].send( DB.type( res.type( i ) ) )  )
+		    if  row[i] != nil
+			self.send( "set_db_"+field, row[ i ].send( DB.type( res.type( i ) ) )  )
+		    end
 		    i+=1
 		end
 		true

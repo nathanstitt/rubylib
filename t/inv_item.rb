@@ -102,7 +102,6 @@ class INV_Item_test < Test::Unit::TestCase
 
 
     def test_illegal_attributes
-	
 
 	attr1 = INV::Attribute.new ( Hash['name','color'] );
 	attr2 = INV::Attribute.new ( Hash['name','size' ] )
@@ -128,8 +127,19 @@ class INV_Item_test < Test::Unit::TestCase
 	i.allow_attribute_combination( a2,a3 )
 
     end
-    
 
+    def test_categories
+	i = INV::Item.new( item_hash )
+	c = INV::Category.new( Hash[ \
+				  "parent",'', \
+				  "name","General Merchandise" \
+			      ] );
+	c.add_item( i )
+	assert_equal( c.items.length, 1 )
+	assert_equal( c.items[0].db_pk, i.db_pk )
+	assert_equal( i.categories.length, 1 )
+	assert_equal( i.categories[0].db_pk, c.db_pk )
+    end
 end
 
 

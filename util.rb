@@ -7,7 +7,11 @@ class Util
 	h = Hash.new
 	i = 0
 	tup.each do | field |
-	    h[ res.fieldname( i ) ] = field.send( DB.type( res.type( i ) ) )
+	    if field == nil
+		h[ res.fieldname( i ) ] = nil
+	    else
+		h[ res.fieldname( i ) ] = field.send( DB.type( res.type( i ) ) )
+	    end
 	    i += 1
 	end
 	h

@@ -5,7 +5,7 @@
 (defun my-full-save-and-compile ()
   (interactive "")
   (save-buffer 0)
-  (compile "cd ~/code/allmedweb && if [ ! `psql nas < data-model.sql 2>&1 | grep  ERR` ]; then  ./test.rb; else echo 'SQL ERROR'; fi;"))
+  (compile "cd ~/code/allmedweb/test && if [ ! `psql nas < ../lib/data-model.sql 2>&1 | grep  ERR` ]; then  ./test.rb; else echo 'SQL ERROR'; fi;"))
 (global-set-key "\C-c\C-d" 'my-full-save-and-compile)
 
 
@@ -13,7 +13,7 @@
 (defun my-limited-save-and-compile ()
   (interactive "")
   (save-buffer 0)
-  (compile "cd ~/code/allmedweb && ./test.rb"))
+  (compile "cd ~/code/allmedweb/test && ./test.rb"))
 (global-set-key "\C-c\C-v" 'my-limited-save-and-compile)
 
 

@@ -40,7 +40,6 @@ CREATE TABLE item_category (
 CREATE INDEX item_category_index1 ON item_category(item);
 CREATE INDEX item_category_index2 ON item_category(category);
 
-
 CREATE SEQUENCE sku_seq;
 CREATE TABLE sku (
    id int default nextval('sku_seq') primary key,
