@@ -14,9 +14,8 @@ class DEF
     HTTP_MOVED 	= 302
     HTTP_DENIED = 403
 
-    ATTR_BOOL 	      = 1
-    ATTR_MULTI_CHOICE = 2
-    ATTR_NUM_PROMPT   = 3
-    ATTR_TEXT_PROMPT  = 4
+    ATTR_MULTI_CHOICE = 1
+    ATTR_NUM_PROMPT   = 2
+    ATTR_TEXT_PROMPT  = 3
 
 end

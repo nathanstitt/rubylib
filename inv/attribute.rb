@@ -1,62 +1,9 @@
 require 'db/row'
 require 'delegate'
 require 'util'
+require 'inv/attribute_value'
 
 module INV
-
-
-class AttributeType
-    attr_reader :name, :db_pk
-
-    def initialize( name,key )
-	@name = name
-	@db_pk = key
-    end
-
-
-    def AttributeType.get( id )
-	case id
-	when DEF::ATTR_BOOL
-	    ret = BooleanAttributeType.new
-	when DEF::ATTR_MULTI_CHOICE
-	    ret = MultiChoiceAttributeType.new
-	when DEF::ATTR_NUM_PROMPT
-	    ret = NumberPromptAttributeType.new
-	when DEF::ATTR_TEXT_PROMPT
-	    ret = TextPromptAttributeType.new
-	else
-	    ret = AttributeType.new( 'Unknown',nil )
-	end
-	ret
-    end
-end
-
-class BooleanAttributeType < AttributeType
-    def initialize
-	super( 'Boolean',DEF::ATTR_BOOL )
-    end
-end
-
-
-class MultiChoiceAttributeType < AttributeType
-    def initialize
-	super( 'Muliple Choice',DEF::ATTR_MULTI_CHOICE )
-    end
-end
-
-
-class NumberPromptAttributeType < AttributeType
-    def initialize
-	super( 'Numeric Entry',DEF::ATTR_NUM_PROMPT )
-    end
-end
-
-class TextPromptAttributeType < AttributeType
-    def initialize
-	super( 'Textual Entry',DEF::ATTR_TEXT_PROMPT )
-    end
-end
-
 
 class Attribute
     extend DB::Row
@@ -69,19 +16,93 @@ class Attribute
     def initialize( var )
 	initialize_vars( var )
     end
-
-    def attr_type
-	if @attr_type == nil
-	    @attr_type = new AttributeType.get( @type_id )
+    
+    def Attribute.find( var )
+	if var.kind_of?( Fixnum ) || var.kind_of?( String )
+	    res = DB.instance.exec( 'select ' + DB_COLUMN_SPEC + ' from ' + DB_TABLE + ' where id = ' + DB.quote( var.to_s ) )
+	    h = Util.DB2Hash( res, res.result.shift )
+	else
+	    h = var
 	end
-	@attr_type
+	
+	if  h[ 'type_id' ].kind_of? Array
+	    id = h['type_id'].at(0).to_i
+	else
+	    id = h['type_id'].to_i
+	end
+	case id
+	when DEF::ATTR_MULTI_CHOICE
+	    MultiChoiceAttribute.new( h )
+	when DEF::ATTR_NUM_PROMPT
+	    NumberPromptAttribute.new( h )
+	when DEF::ATTR_TEXT_PROMPT
+	    TextPromptAttribute.new( h )
+	else
+	    nil
+	end
+    end
+    
+    def Attribute.all
+	a = Array.new
+	res = DB.instance.exec( 'select ' + DB_COLUMN_SPEC + ' from ' + DB_TABLE )
+	res.each do | tuple |
+	    a.push( INV::Attribute.find( Util.DB2Hash( res, tuple ) ) )
+	end
+	a
+    end
+  
+    protected :initialize
+
+end
+
+class MultiChoiceAttribute < Attribute
+    def initialize( var )
+	super( var )
     end
 
-    def attr_type=(t)
-	self.send( "type_id=", t.db_pk.to_i )
+    def options
+	if @options == nil
+	    @options = Array.new
+	    res = DB.instance.exec( 'select ' + AttributeValue::DB_COLUMN_SPEC + ' from ' + AttributeValue::DB_TABLE + ' where attribute_id = ' + db_pk.to_s + ' order by value' )
+	    res.each do | tuple |
+		@options.push( INV::AttributeValue.new( Util.DB2Hash( res, tuple ) ) )
+	    end
+	end
+	@options
     end
-    private :type_id
+
+    def add_option( option )
+	option.attribute = db_pk
+	if @options != nil
+	    options.push( option )
+	end
+    end
+
+    def rm_option( option )
+	if @options != nil
+	    options.delete_if {|x| x.db_pk == option.db_pk }
+	end
+	option.destroy
+    end
 end
+
+
+class NumberPromptAttribute < Attribute
+    def initialize( var )
+	super( var )
+    end
+
+end
+
+class TextPromptAttribute < Attribute
+    def initialize( var )
+	super( var )
+    end
+
+end
+
+
+
 
 
 

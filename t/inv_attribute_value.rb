@@ -1,17 +1,20 @@
 require 'test/unit'
 require 'inv/attribute_value'
 
-class INV_Attribute_vale_test < Test::Unit::TestCase
+class INV_AttributeValue_test < Test::Unit::TestCase
+
+    def teardown
+	DB.instance.exec('delete from attribute');
+	DB.instance.exec('delete from attribute_value');
+    end
 
     def test_attribute_value
-	h = Hash.new
-	h[ 'name'] = 'color' ;
-	a1 = INV::Attribute.new ( h );
+	h = Hash[ 'name', 'Sizer','type_id',DEF::ATTR_MULTI_CHOICE ]
+	a1 = INV::Attribute.find ( h );
 
-	
-	a2 = INV::Attribute_Value.new( Hash['value','red','attribute',a1.db_pk ] )
+	a2 = INV::AttributeValue.new( Hash['value','red','attribute_id',a1.db_pk ] )
 
-	assert_equal( a2.attribute, a1.db_pk )
+	assert_equal( a2.attribute_id, a1.db_pk )
     end
 
 

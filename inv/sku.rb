@@ -1,5 +1,6 @@
 require 'db'
-
+require 'inv/item'
+require 'inv/attribute'
 
 module INV
 
@@ -8,20 +9,21 @@ class SKU
     DB_TABLE = 'sku'
     DB_SEQ = 'sku_seq'
     db_pk :id
-    db_rows :code, :descrip, :um, :price1, :level1, :price2, :level2, :price3, :level3, :price4, :level4, :price5, :level5, :price6, :level6
+    DB_COLUMN_SPEC = 'shu.webonly, sku.code, sku.descrip, sku.um, sku.price1, sku.level1, sku.price2, sku.level2, sku.price3, sku.level3, sku.price4, sku.level4, sku.price5, sku.price6, sku.level6'
+    db_rows :webonly, :code, :descrip, :um, :price1, :level1, :price2, :level2, :price3, :level3, :price4, :level4, :price5, :level5, :price6, :level6
 
     def initialize( var )
 	initialize_vars( var )
     end
-    
+
     def attributes
 	if  @attributes == nil
 	    @attributes = Array.new
 	    res = DB.instance.exec \
-	    ( 'select id, attribute, value from attribute_value where exists( ' + \
+	    ( 'select id, attribute_id, value from attribute_value where exists( ' + \
 	     'select sku from sku_attribute_value where attribute_value.id = sku_attribute_value.attribute_value and sku = ' + db_pk.to_s + ' )' );
 	    res.each do | tuple |
-		@attributes.push( INV::Attribute_Value.new( Util.DB2Hash( res, tuple ) ) )
+		@attributes.push( INV::AttributeValue.new( Util.DB2Hash( res, tuple ) ) )
 	    end
 	end
 	@attributes

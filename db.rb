@@ -1,6 +1,14 @@
 require 'singleton'
 require 'postgres'
 
+def String.to_b
+    if to_s.downcase == 't'
+	true
+    else
+	false
+    end
+end
+
 class DB  < PGconn
   include Singleton
 
@@ -8,6 +16,7 @@ class DB  < PGconn
     NUMERICOID = 1700
     INT4OID = 23
     TEXTOID = 25
+    BOOLOID = 16
 
   def initialize
     pghost = nil
@@ -34,7 +43,7 @@ class DB  < PGconn
   end
 
   def DB.quote( val )
-      if ( val.kind_of? Fixnum )
+      if  val.kind_of? Fixnum
 	  val.to_s
       else
 	  '\''+val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )+'\''
@@ -46,6 +55,8 @@ class DB  < PGconn
 	  'to_f'
       elsif key == INT4OID
 	  'to_i'
+      elsif key == BOOLOID
+	  'to_b'
       else
 	  'to_s'
       end

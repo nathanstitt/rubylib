@@ -6,8 +6,9 @@ class Comma
 	@count = 0
     end
 
+
     def +( p )
-	return self.to_s+p.to_s
+	self.to_s + p.to_s
     end
 
     def to_s

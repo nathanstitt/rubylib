@@ -14,6 +14,7 @@ class INV_Item_test < Test::Unit::TestCase
 	DB.instance.exec('delete from item');
 	DB.instance.exec("select setval('item_seq',1)");
 	DB.instance.exec('delete from category where parent_id is not null');
+	DB.instance.exec('delete from attribute' )
     end
 
     def item_hash
@@ -50,69 +51,47 @@ class INV_Item_test < Test::Unit::TestCase
     end
 
     def test_add_attribute
-
-	h = Hash.new
-	h[ 'name'] = 'color' ;
-	a = INV::Attribute.new ( h );
+	a = INV::Attribute.find( Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ] );
 	assert_equal( a.name, 'color' )
 
 	i = INV::Item.new( item_hash  )
 	assert_equal( i.attributes.length, 0 )
-	ia= i.add_attribute( a )
+	i.add_attribute( a )
 	assert_equal( i.attributes.length, 1 )
-	i.rm_attribute( ia )
+	i.rm_attribute( a )
 	assert_equal( i.attributes.length, 0 )
 	
     end
 
-    def test_attribute_present_order
-
-	h = Hash.new
-	h[ 'name'] = 'color' ;
-	a = INV::Attribute.new ( h );
-	assert_equal( a.name, 'color' )
-
-	i = INV::Item.new( item_hash  )
-	attr = i.add_attribute( a )
-
-	assert_equal ( attr.present_order, 0 )
-	attr.present_order=1
-	assert_equal ( attr.present_order, 1 )
-    end
-
 
     def test_attributes
-	h = Hash.new
-	h[ 'name'] = 'color' ;
-	a = INV::Attribute.new ( h );
+	h = Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ]
+	a = INV::Attribute.find( h );
 	assert_equal( a.name, 'color' )
 
 	i = INV::Item.new( item_hash  )
-	a1 = i.add_attribute( a )
-
-	a1.present_order=1
+	i.add_attribute( a )
 
 	attribs = i.attributes
 
 	assert_equal ( attribs.length, 1 )
 	a2 = attribs.shift
 
-	assert_equal( a1.name, a2.name )
-	assert_equal( a1.db_pk, a2.db_pk )
-	assert_equal( a1.present_order, a2.present_order )
+	assert_equal( a.name, a2.name )
+	assert_equal( a.db_pk, a2.db_pk )
     end
 
 
     def test_illegal_attributes
 
-	attr1 = INV::Attribute.new ( Hash['name','color'] );
-	attr2 = INV::Attribute.new ( Hash['name','size' ] )
+	attr1 = INV::Attribute.find ( Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ] );
+	attr2 = INV::Attribute.find ( Hash[ 'name', 'Size','type_id',DEF::ATTR_MULTI_CHOICE ]  )
 
-	a1 = INV::Attribute_Value.new( Hash['value','red','attribute',attr1.db_pk ] )
-	a2 = INV::Attribute_Value.new( Hash['value','blue','attribute',attr1.db_pk ] )
+	a1 = INV::AttributeValue.new( Hash['value','red','attribute_id',attr1.db_pk ] )
+	a2 = INV::AttributeValue.new( Hash['value','blue','attribute_id',attr1.db_pk ] )
 
-	a3 = INV::Attribute_Value.new( Hash['value','small','attribute',attr2.db_pk ] )
-	a4 = INV::Attribute_Value.new( Hash['value','large','attribute',attr2.db_pk ] )
+	a3 = INV::AttributeValue.new( Hash['value','small','attribute_id',attr2.db_pk ] )
+	a4 = INV::AttributeValue.new( Hash['value','large','attribute_id',attr2.db_pk ] )
 
 	i = INV::Item.new( item_hash )
 

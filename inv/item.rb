@@ -34,18 +34,14 @@ class Item
     end
 
     def add_attribute( attr )
-	ia = Item_Attribute.new( DB.instance.insert \
-			   ('insert into item_attributes ( item, attribute, present_order ) values ( ' + db_pk.to_s + ',' + attr.db_pk.to_s + ',0)', \
-			    INV::Item_Attribute::DB_SEQ ) \
-			   );
+	DB.instance.exec('insert into item_attributes ( item_id, attribute_id, present_order ) values ( ' + db_pk.to_s + ',' + attr.db_pk.to_s + ',0)' )
 	if  @attributes != nil
-	    @attributes.push ( ia )
+	    @attributes.push ( attr )
 	end
-	ia
     end
 
     def rm_attribute( attr )
-	DB.instance.exec( 'delete from item_attributes where item = ' + db_pk.to_s + ' and id = ' + attr.db_pk.to_s );	
+	DB.instance.exec( 'delete from item_attributes where item_id = ' + db_pk.to_s + ' and attribute_id = ' + attr.db_pk.to_s );
 	if  @attributes != nil
 	    @attributes.delete_if { |x| x.db_pk == attr.db_pk }
 	end
@@ -54,13 +50,33 @@ class Item
     def attributes
 	if  @attributes == nil
 	    @attributes = Array.new
-	    res = DB.instance.exec( 'select id,item,attribute,present_order from item_attributes where item = ' + db_pk.to_s + ' order by present_order' )
+
+	    res = DB.instance.exec( 'select attribute.id, attribute.name, attribute.type_id from attribute, item_attributes where attribute.id = item_attributes.attribute_id and item_attributes.item_id = ' +  db_pk.to_s + ' order by item_attributes.present_order' )
 	    res.each do | tuple |
-		@attributes.push( INV::Item_Attribute.new( Util.DB2Hash( res, tuple ) ) )
+		@attributes.push( INV::Attribute.find( Util.DB2Hash( res, tuple ) ) )
 	    end
 	end
 	@attributes
     end
+
+    def move_attr_up( attr )
+	neworder = DB.instance.singleval( 'SELECT present_order-1 from item_attributes where present_order < ( select present_order from item_attributes where item_id = ' << db_pk.to_s << ' and attribute_id = ' << attr.db_pk.to_s << ' limit 1 ) order by present_order limit 1' )
+	if neworder == nil
+	    neworder = 1
+	end
+	DB.instance.exec( 'update item_attributes set present_order = ' << neworder.to_s << ' where  item_id = ' << \
+			 db_pk.to_s << ' and attribute_id = ' << attr.db_pk.to_s )
+    end
+    
+    def move_attr_down( attr )
+	neworder = DB.instance.singleval( 'SELECT present_order+1 from item_attributes where present_order > ( select present_order from item_attributes where item_id = ' << db_pk.to_s << ' and attribute_id = ' << attr.db_pk.to_s << ' limit 1 ) order by present_order limit 1' )
+	if neworder == nil
+	    neworder = 1
+	end
+	DB.instance.exec( 'update item_attributes set present_order = ' << neworder.to_s << ' where  item_id = ' << \
+			 db_pk.to_s << ' and attribute_id = ' << attr.db_pk.to_s )
+    end
+
 
     def forbid_attribute_combination( selected, illegal )
 	DB.instance.exec( 'insert into illegal_attributes ( item, selected_value, illegal_value ) values ( ' +  \
@@ -82,8 +98,8 @@ class Item
 	    res.each do | tuple |
 		@illegal_attributes.push( \
 					 Array[ \
-					     INV::Attribute_Value.new( tuple[0].to_i  ), \
-					     INV::Attribute_Value.new( tuple[1].to_i  ) \
+					     INV::AttributeValue.new( tuple[0].to_i  ), \
+					     INV::AttributeValue.new( tuple[1].to_i  ) \
 					 ] \
 					 );
 	    end
@@ -117,6 +133,8 @@ class Item
 	end
 	@emblems
     end
+
+
 
 
     def move_file_up( file )

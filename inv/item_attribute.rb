@@ -5,6 +5,7 @@ require 'delegate'
 module INV
 
 class ItemAttribute
+
     extend DB::Row
     DB_TABLE = 'item_attributes'
     DB_SEQ = 'item_attributes_seq'
@@ -14,11 +15,12 @@ class ItemAttribute
 
     def initialize( var )
 	initialize_vars( var )
-	@attrib = Attribute.new( @attribute_id )
-
     end
 
     def attribute
+	if @attrib == nil
+	    @attrib = Attribute.find( @attribute_id )
+	end
 	@attrib
     end
 

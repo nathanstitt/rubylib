@@ -10,19 +10,14 @@ require 'defaults'
 #require 'test/db_row'
 #require 'test/inv_item'
 #require 'test/inv_attribute'
-#require 'test/inv_attribute_value'
-#require 'test/inv_sku'
-require 'test/webfile.rb'
-require 'test/inv_category'
-
-
+require 'test/inv_attribute_value'
+require 'test/inv_sku'
+#require 'test/webfile.rb'
+#require 'test/inv_category'
 
 
 
 __END__
-
-
-
 
 
 io = open("/home/nas/code/allmedweb/www/css/main.css", "r")

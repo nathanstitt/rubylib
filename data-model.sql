@@ -97,21 +97,22 @@ CREATE INDEX item_category_index2 ON item_category(category);
 CREATE SEQUENCE sku_seq;
 CREATE TABLE sku (
    id int default nextval('sku_seq') primary key,
+   webonly boolean NULL,
    code text NOT NULL,
    descrip text NOT NULL,
    um text NOT NULL,
    price1 numeric(2) NOT NULL,
-   level1 int NOT NULL,
+   level1 text NULL,
    price2 numeric(2) NOT NULL,
-   level2 int NOT NULL,
+   level2 text NULL,
    price3 numeric(2) NOT NULL,
-   level3 int NOT NULL,
+   level3 text NULL,
    price4 numeric(2) NOT NULL,
-   level4 int NOT NULL,
+   level4 text NULL,
    price5 numeric(2) NOT NULL,
-   level5 int NOT NULL,
+   level5 text NULL,
    price6 numeric(2) NOT NULL,
-   level6 int NOT NULL
+   level6 text NULL
 );
 CREATE UNIQUE INDEX sku_index1 ON sku(code);
 
@@ -138,10 +139,9 @@ CREATE TABLE attribute_type (
 );
 CREATE UNIQUE INDEX attribute_type_indx1 ON attribute_type(name);
 
-insert into attribute_type ( id,name ) values ( 1,'BOOL' );
-insert into attribute_type ( id,name ) values ( 2,'Multiple Choice' );
-insert into attribute_type ( id,name ) values ( 3,'Numberic Entry' );
-insert into attribute_type ( id,name ) values ( 4,'Textual Entry' );
+insert into attribute_type ( id,name ) values ( 1,'Multiple Choice' );
+insert into attribute_type ( id,name ) values ( 2,'Numberic Entry' );
+insert into attribute_type ( id,name ) values ( 3,'Textual Entry' );
 
 CREATE SEQUENCE attribute_seq;
 CREATE TABLE attribute (
@@ -154,21 +154,21 @@ CREATE TABLE attribute (
    name text NOT NULL
 );
 CREATE INDEX attribute_indx1 ON attribute(name);
-CREATE UNIQUE INDEX attribute_indx2 ON attribute(name,type);
+CREATE UNIQUE INDEX attribute_indx2 ON attribute(name,type_id);
 
 
 CREATE SEQUENCE attribute_value_seq;
 CREATE TABLE attribute_value (
    id int default nextval('attribute_value_seq') primary key,
-   attribute int NOT NULL
+   attribute_id int NOT NULL
 	REFERENCES attribute(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
    value text NOT NULL
 );
-CREATE INDEX attribute_value_index1 ON attribute_value(attribute);
-CREATE UNIQUE INDEX attribute_value_index2 ON attribute_value(attribute,value);
+CREATE INDEX attribute_value_index1 ON attribute_value( attribute_id );
+CREATE UNIQUE INDEX attribute_value_index2 ON attribute_value( attribute_id,value );
 
 
 CREATE SEQUENCE item_attributes_seq;
@@ -179,12 +179,12 @@ CREATE TABLE item_attributes (
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-   attribute_id int NOT NULL,
+   attribute_id int NOT NULL
 	REFERENCES attribute(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-   present_order int NOT NULL
+   present_order int default 0
 );
 CREATE INDEX item_attributes_index1 ON item_attributes( item_id );
 

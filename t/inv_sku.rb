@@ -27,7 +27,7 @@ class INV_SKU_test < Test::Unit::TestCase
 
 	s = INV::SKU.new( sku_hash )
 	assert_equal( s.db_pk, 2 )
-
+	s.webonly = false
 	assert_equal( s.code,sku_hash['code'] )
 	assert_equal( s.descrip,sku_hash['descrip'] )
 	assert_equal( s.um,sku_hash['um'] )
@@ -45,10 +45,10 @@ class INV_SKU_test < Test::Unit::TestCase
 
 	assert_equal ( s.attributes.length, 0 )
 
-	a1 = INV::Attribute.new ( Hash[ 'name','color' ] );
-	a2 = INV::Attribute_Value.new( Hash['value','red','attribute',a1.db_pk ] )
+	a1 = INV::Attribute.find ( Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ] )
+	a2 = INV::AttributeValue.new( Hash['value','red','attribute_id',a1.db_pk ] )
 
-	assert_equal( a2.attribute, a1.db_pk )
+	assert_equal( a2.attribute_id, a1.db_pk )
 
 	s.add_attribute( a2 )
 	
@@ -60,6 +60,7 @@ class INV_SKU_test < Test::Unit::TestCase
 	    'code','0002', \
 	    'descrip','flashlight, black, white beam, w/90 flash per minute', \
 	    'um','each', \
+	    'webonly',false, \
 	    'price1',1.85, \
 	    'level1',1, \
 	    'price2',1.75, \

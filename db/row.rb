@@ -100,7 +100,6 @@ module Row
 		sqlstmt += comma + DB.quote( self.send( field ) ) if h.has_key?( field )
 	    end
 	    sqlstmt += ' )'
-#	    puts sqlstmt
 	    DB.instance.insert( sqlstmt,DB_SEQ ).to_i
 	end
 	protected :create_row
@@ -109,7 +108,11 @@ module Row
 	    found_all = true
 	    for field in self.db_fields
 		if h.has_key?( field )
-		    self.send( "set_db_"+field, h[ field ] )
+		    if  h[ field ].kind_of? Array
+			self.send( "set_db_"+field, h[ field ].at(0) )
+		    else
+			self.send( "set_db_"+field, h[ field ] )
+		    end
 		else
 		    found_all = false
 		end
@@ -123,10 +126,9 @@ module Row
 	    sqlstmt = String.new( 'select ' )
 	    comma = DB::Comma.new
 	    for field in self.db_fields
-		sqlstmt += comma +  DB_TABLE+'.'+field
+		sqlstmt << comma.to_s <<  DB_TABLE << '.' << field
 	    end
-	    sqlstmt += ' from ' + DB_TABLE + ' where ' + db_pk_name + ' = ' + DB.quote( id )
-#	    $stderr.puts sqlstmt
+	    sqlstmt << ' from ' << DB_TABLE << ' where ' << db_pk_name << ' = ' << DB.quote( id )
 	    res = DB.instance.exec( sqlstmt )
 	    if res.result.size == 0
 		raise Error.new('Database Query Failed',sqlstmt )
