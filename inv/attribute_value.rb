@@ -15,6 +15,16 @@ class AttributeValue
 	initialize_vars( var )
     end
 
+    def <=>( av )
+	if av.value > @value
+	    -1
+	elsif av.value < @value
+	    1
+	else
+	    0
+	end
+    end
+
     def to_s
 	@value
     end
