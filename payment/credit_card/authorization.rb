@@ -11,7 +11,7 @@ class Authorization
 
     DB_TABLE = 'cc_authorizations'
     DB_SEQ = 'cc_authorizations_seq'
-    DB_FIELDS = Array[ 'id','should_charge','transaction','sono','amount','name','avs','descrip','allmed_approved','charged_from','charged_by','TIMEdate_recorded','used','status','processor_approved','code' ]
+    DB_FIELDS = Array[ 'id','should_charge','transaction','sono','amount','name','avs','descrip','allmed_approved','charged_from','charged_by','TIMEdate_recorded','used','status','processor_approved','code','comments' ]
 
     include DB::Row
 
