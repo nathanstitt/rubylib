@@ -12,8 +12,6 @@ VALUE cItemBase;
 VALUE cDumb_Hash;
 VALUE cSku_Hash;
 
-//static PGconn* get_pgconn( VALUE );
-
 char sql[800] = "select " \
 "sku.id as sid, " \
 "attribute.id as aid, " \
@@ -108,7 +106,6 @@ ItemBase_read_skus( self, db )
 	VALUE 	attribute_id = rb_str_new2("attribute_id");
 	VALUE 	value	     = rb_str_new2("value");
 
-
 	VALUE hash = rb_hash_new();
 
  	for ( i=0; i<10; ++i ){
@@ -121,7 +118,6 @@ ItemBase_read_skus( self, db )
  	PGresult *res = PQexec(conn, sql );
  	if ( PQresultStatus(res) != PGRES_TUPLES_OK )
  		rb_raise(rb_eStandardError, "query failed");
-
 
  	VALUE cur_sku;
  	char *aid="";
@@ -186,64 +182,14 @@ ItemBase_read_skus( self, db )
 			rb_funcall( cur_sku, push_attribute_val,1,av );
    		}
 	}
-	
+	PQclear(res);
 	return skus;
-
-// 	//	rb_funcall(hash, hash_set_method,2,rb_str_new2("id"), rb_str_new2("glory") );
-
-// 	return Data_Wrap_Struct(cur_attr, 0, 0, 0); ///w/INT2FIX( row );//hash;
-// 	//return  	rb_str_new2( sql );
-// 	//	strncat(sql, const char *src, size_t n);
-
-//     //    if (conn == 0) rb_raise(rb_ePGError, "closed connection");//
-//     //PGconn *conn = get_pgconn(db);
-// 	//return INT2NUM( strlen( sql ) );
-// 		//	return 
 }
 
 Init_ItemBase(){
 	cItemBase = rb_define_class("ItemBase", rb_cObject);
 	rb_define_method(cItemBase, "initialize", ItemBase_init, 1 );
 	rb_define_method(cItemBase, "read_skus", ItemBase_read_skus, 1 );
-
-	
 }
 
 
-
-
-#if 0
-
-	cDumb_Hash = rb_define_class("DumbHash", rb_cObject );
-	rb_define_method(cDumb_Hash, "get_value", Dumb_Hash_get_value, 1);
-
-	cSku_Hash = rb_define_class("SkuHash", cDumb_Hash );
-	rb_define_method(cDumb_Hash, "get_value", Sku_Hash_get_value, 1);
-
-
-static VALUE
-Dumb_Hash_get_value( VALUE self, VALUE value ) {
-	return Qfalse;
-}
-
-struct sku_vals {
-	
-
-};
-
-static VALUE
-Sku_Hash_get_value( VALUE self, VALUE value ) {
-	char* val = STR2CSTR(value);
-	struct sku_vals *vals;
-	Data_Get_Struct(self, sku_vals , vals );
-
-	if ( ! strncmp( val, "webonly" ) )
-		return vals->webonly;
-	
-
-, :code, :descrip, :um, :price1, :level1, :price2, :level2, :price3, :level3, :price4, :level4, :price5, :level5, :price6, :level6
-	
-
-}
- 
-#endif

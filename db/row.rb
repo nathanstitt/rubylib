@@ -9,6 +9,7 @@ class DB
 
 	def Row.append_features( obj )
 	    for field in obj::DB_FIELDS.slice(1..obj::DB_FIELDS.length)
+	
 		module_eval <<-"end_eval"
 		
 		def #{field}
@@ -17,7 +18,7 @@ class DB
 
 		def #{field}=(val)
 		    @#{field}=val
-		    DB.instance.exec( "update #{obj::DB_TABLE} set #{field} " << ' = ' << DB.quote( val ) << ' where ' << db_pk_name << ' = ' <<  DB.quote( db_pk )  )
+		    DB.instance.exec( 'update ' << table << ' set #{field}  = ' << DB.quote( val ) << ' where ' << db_pk_name << ' = ' <<  DB.quote( db_pk )  )
 		end
 
 
@@ -50,6 +51,10 @@ class DB
 	    end_eval
 
 	    super
+	end
+
+	def table
+	     self.type::DB_TABLE
 	end
 
 	def fields
