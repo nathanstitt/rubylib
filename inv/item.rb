@@ -6,11 +6,32 @@ require 'nas/inv/sku'
 require 'nas/inv/item_base/ItemBase'
 require 'nas/db'
 require 'nas/util'
-
+require 'nas/www/default-elements'
 
 module NAS
 
 module INV
+
+class LightWeightItem
+    attr_reader :db_pk, :title, :short_descrip, :thumbnail
+    def initialize( id, title,short,thumbnail )
+	( @db_pk,@title,@short_descrip ) = [ id,title,short ]
+	if thumbnail
+	    @thumbnail=thumbnail
+	else
+	    @thumbnail=NAS::WWW::IMG_BLANK_THUMB
+	end
+    end
+    
+    def has_thumbnail?
+	@thumbnail==NAS::WWW::IMG_BLANK_THUMB
+    end
+    
+
+    def light_weight?
+	true
+    end
+end
 
 class Item < ItemBase
 
@@ -23,6 +44,10 @@ class Item < ItemBase
     def initialize( var )
 	initialize_vars( var )
 	super( db_pk.to_i )
+    end
+
+    def light_weight?
+	false
     end
 
     def add_sku( sku )
@@ -45,7 +70,6 @@ class Item < ItemBase
 
     def present_order=( new_order )
 	if @cur_cat
-	    $stderr.puts "update item_category set present_order=#{new_order.to_i} where category=#{@cur_cat.db_pk} and item=#{self.db_pk}"
 	    DB.instance.exec("update item_category set present_order=#{new_order.to_i} where category=#{@cur_cat.db_pk} and item=#{self.db_pk}")
 	end
 	@present_order = new_order

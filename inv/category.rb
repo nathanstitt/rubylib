@@ -6,6 +6,23 @@ module NAS
 
 module INV
 
+class LightWeightCategory
+
+    attr_reader :db_pk, :name, :short_descrip, :long_descrip
+    def initialize( id, name,short,long )
+	( @db_pk,@name,@short_descrip, @long_descrip ) = [ id,name,short,long ]
+    end
+    def light_weight?
+	true
+    end
+    def breadcrumb
+	if !@obj
+	    @obj=Category.new(@db_pk)
+	end
+	@obj.breadcrumb
+    end
+end
+
 class Category
 
     DB_TABLE = 'category'
@@ -15,6 +32,10 @@ class Category
 
     def initialize( var )
 	initialize_vars( var )
+    end
+
+    def light_weight?
+	false
     end
 
     def Category.top_level

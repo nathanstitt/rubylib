@@ -386,8 +386,6 @@ item_storage::read_skus()
 	VALUE 	value	     = rb_str_new2("value");
 	VALUE   present_order= rb_str_new2("present_order");
 
-	this->skus = rb_ary_new();
-
 	VALUE db = rb_eval_string("NAS::DB.instance.conn");
 	Data_Get_Struct(db, PGconn, this->conn);
 

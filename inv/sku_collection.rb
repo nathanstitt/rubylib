@@ -1,4 +1,6 @@
+require 'nas/dbtables/dbtables'
 require 'nas/db'
+require 'nas/file'
 require 'nas/inv/item'
 require 'nas/inv/attribute'
 require 'nas/www'
@@ -7,18 +9,22 @@ module NAS
 
 module INV
 
-    class IndivSKU
-
-	DB_TABLE = 'sku_collection'
-	DB_SEQ = 'sku_collection_seq'
-	DB_FIELDS=Array['id','qty','present_order','sku_id','item_id','category_id','extra_info']
-	include DB::Row
-
+    class SkuRef < DBTables::SkuCollection
+	
 	attr_accessor :extra
-
+	
 	def initialize( var )
-	    initialize_vars( var )
-	    self.present_order=1 if ! self.present_order
+	    super( var )
+	end
+
+	def SkuRef.load( var, sku, item, category )
+	    sr=SkuRef.new( var )
+	    sr.set_objs( sku,item,category)
+	    return sr
+	end
+
+	def set_objs( sku,item,category )
+	    ( @sku, @item, @category ) = [ sku, item, category ]
 	end
 
 	def sku
@@ -49,61 +55,67 @@ module INV
 	end
 
 	def destroy
-	    DB.instance.exec( 'delete from ' << DB_TABLE << ' where id = ' << db_pk.to_s )
+	    DB.instance.exec( "delete from #{table} where id = #{db_pk}" )
 	end
 
 
-    end # class IndivSKU
+    end # class SkuRef
 
 
 
     class SKU_Collection
-	attr_reader :skus, :ticket
+
+
+
+	attr_reader :ticket
 
 	attr_accessor :discount, :per_sku_savings
 
 	def initialize( ticket )
 	    @ticket = ticket
-	    read_skus
+	    read_refs
 	end
 
 	def order_by_code( reverse )
 	    if reverse
-		@skus.sort!{ | a, b | b.sku.code <=> a.sku.code }
+		@refs.sort!{ | a, b | b.sku.code <=> a.sku.code }
 	    else
-		@skus.sort!{ | a, b | a.sku.code <=> b.sku.code }
+		@refs.sort!{ | a, b | a.sku.code <=> b.sku.code }
 	    end
 	end
 
+	def skus
+	    @refs
+	end
 
 	def order_by_desc( reverse )
 	    if reverse
-		@skus.sort!{ | a, b | b.sku.descrip.upcase <=> a.sku.descrip.upcase }
+		@refs.sort!{ | a, b | b.sku.descrip.upcase <=> a.sku.descrip.upcase }
 	    else
-		@skus.sort!{ | a, b | a.sku.descrip.upcase <=> b.sku.descrip.upcase }
+		@refs.sort!{ | a, b | a.sku.descrip.upcase <=> b.sku.descrip.upcase }
 	    end
 	end
 
 	def order_by_um( reverse )
 	    if reverse
-		@skus.sort!{ | a, b | b.sku.um.upcase <=> a.sku.um.upcase }
+		@refs.sort!{ | a, b | b.sku.um.upcase <=> a.sku.um.upcase }
 	    else
-		@skus.sort!{ | a, b | a.sku.um.upcase <=> b.sku.um.upcase }
+		@refs.sort!{ | a, b | a.sku.um.upcase <=> b.sku.um.upcase }
 	    end
 	end
 
 	def order_by_price( reverse,customer )
 	    if reverse
-		@skus.sort!{ | a, b | b.sku.price( customer ) <=> a.sku.price( customer ) }
+		@refs.sort!{ | a, b | b.sku.price( customer ) <=> a.sku.price( customer ) }
 	    else
-		@skus.sort!{ | a, b | a.sku.price( customer ) <=> b.sku.price( customer ) }
+		@refs.sort!{ | a, b | a.sku.price( customer ) <=> b.sku.price( customer ) }
 	    end
 	end
 
 
 	def save_order
 	    cnt = 5
-	    @skus.reverse.each{ | s |
+	    @refs.reverse.each{ | s |
 		s.present_order = cnt
 		cnt+=5
 	    }
@@ -111,7 +123,7 @@ module INV
 
         def subtotal( user )
             sub = Money.new
-            @skus.each{ | s | sub+=s.sku.price( user ) }
+            @refs.each{ | s | sub+=s.sku.price( user ) }
 	    sub
         end
 
@@ -129,7 +141,7 @@ module INV
 	    @discount || @per_sku_savings
 	end
 
-        def handling( user )
+        def handling( newuser )
 	    if user.has_payment_terms?
 		return Money.new(5) if amount > 75
 	    end
@@ -187,62 +199,64 @@ module INV
         end
 
 	def each
-	    for s in @skus
+	    for s in @refs
 		yield(s)
 	    end
 	end
 
 	def size
-	    @skus.size
+	    @refs.size
 	end
 
 	def sqlstmt
-	    'select ' << IndivSKU::fields << ' from ' << IndivSKU::DB_TABLE << ' where exists( ' << \
-	    'select sku_collection.id from ' << table << ' where ' << table << '.collection_id = sku_collection.id and ' << table << '.' << field_name << ' = ' << \
-	    DB.quote( @ticket.to_s ) + ') order by sku_collection.present_order asc'
-	end
+	   
+        end
 
-	def read_skus
-	    @skus = Array.new
-	    res = DB.instance.exec( sqlstmt )
-	    res.each do | tuple |
-		@skus.push( IndivSKU.new( Util.DB2Hash( res, tuple ) ) )
-	    end
-	end
-
-
-	def add( sku, qty, item, category )
-	    raise Error::CorpListDenied.new( sku,$u ) if ! $u.can_order?(sku,qty)
-	    ret = nil
-	    @skus.each_index { |x| 
-		s=@skus[x]
-		if s.sku.db_pk == sku.db_pk && s.extra_info.nil?
-		    raise Error::CorpListDenied.new( sku ) if ! $u.can_order?( sku, s.qty+qty )
-		    s.qty += qty
-		    @skus.delete_at( x )
-		    ret = s
-		    break
+	def read_refs
+	    @refs = Array.new
+	    sql=<<-EOS
+	  select
+	     sku_collection.id,sku_collection.item_id,sku_collection.qty,sku_collection.extra_info,sku_collection.present_order,sku_collection.category_id,sku_collection.sku_id,
+	     sku.code, sku.descrip, sku.um, sku.price1, sku.level1, sku.price2, sku.level2, sku.price3, sku.level3,
+	     sku.price4, sku.level4, sku.price5, sku.level5, sku.price6, sku.level6,
+	     item.title, item.short_descrip,
+	     web_file.location, web_file.height, web_file.width, web_file.descrip
+           from
+	     #{self.table}
+	      left outer join sku_collection on #{self.table}.collection_id = sku_collection.id 
+              left outer join sku on ( sku.id = sku_collection.sku_id )
+	      left outer join item on ( item.id = sku_collection.item_id )
+	      left outer join item_file inner join web_file on ( web_file.file_type = 2 and web_file.id=item_file.web_file ) on ( item_file.item = sku_collection.item_id )
+           where
+              #{table}.collection_id = sku_collection.id and #{table}.#{field_name}=#{DB.quote( @ticket.to_s )} order by sku_collection.present_order desc
+           EOS
+						 
+						 
+	    
+	    res = DB.instance.exec( sql )
+	    res.each do | row |
+		file=nil
+		if row[24]
+		    file=LightWeightWebFile.new( row[24], row[25].to_i,row[26].to_i,row[27])
 		end
-	    }
-	    if ! ret
-		ret = IndivSKU.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item.db_pk, 'category_id' => category.db_pk ] )
-		DB.instance.exec( "insert into #{table} ( collection_id, #{field_name} ) values ( #{ret.db_pk.to_s},#{DB.quote( @ticket.to_s )} )" )
-	    end
-	    if @skus.empty?
-		ret.present_order = 1
-	    else
-		ret.present_order = @skus.first.present_order + 1
-	    end
-	    @skus.unshift( ret )
-	    ret
+		sku=LightWeightSKU.new( row[6].to_i, row[7], row[8],row[9],row[ 10...21 ] )
+		item = LightWeightItem.new( row[1].to_i, row[22],row[23],file )
+		category = LightWeightCategory.new( row[5].to_i,nil,nil,nil )
+		h=Util.DB2Hash( res, row[0...10] )
+		h['id']=row[0].to_i
+
+		sr=SkuRef.load( h, sku,item,category )
+		@refs.push( sr )
+            end
 	end
+	
 
 	def empty?
-	    @skus.empty?
+	    @refs.empty?
 	end
 
 	def find( sku )
-	    @skus.each { |ms| 
+	    @refs.each { |ms| 
 		return ms if ms.sku_id == sku.db_pk
 	    }
 	    return nil
@@ -255,23 +269,47 @@ module INV
 	    nil
 	end
 
+	def allow_add?( *vars )
+	end
+
+	def add( sku, qty, item, category )
+	    allow_add? sku, qty
+	    ret = nil
+	    @refs.each_index { |x| 
+		s=@refs[x]
+		if s.sku.db_pk == sku.db_pk && s.extra_info.nil?
+		    allow_add?(sku, s.qty+qty )
+		    s.qty += qty
+		    @refs.delete_at( x )
+		    ret = s
+		    break
+		end
+	    }
+	    if ! ret
+		ret = SkuRef.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item.db_pk, 'category_id' => category.db_pk,'present_order'=> @refs.size+1 ] )
+		DB.instance.exec( "insert into #{table} ( collection_id, #{field_name} ) values ( #{ret.db_pk.to_s},#{DB.quote( @ticket.to_s )} )" )
+	    end
+	    @refs.unshift( ret )
+	    ret
+	end
+
 	def rm( is )
-	    @skus.each_index { |x| 
-		s=@skus[x]
+	    @refs.each_index { |x| 
+		s=@refs[x]
 		if s.db_pk == is.db_pk
 		    s.destroy
-		    @skus.delete_at( x )
+		    @refs.delete_at( x )
 		end
 	    }
 	end
 
 
 	def move_up( obj )
-	     Util.MoveCollection( @skus, obj, true )
+	     Util.MoveCollection( @refs, obj, true )
 	end
 
 	def move_down( obj )
-	     Util.MoveCollection( @skus, obj, false )
+	     Util.MoveCollection( @refs, obj, false )
 	end
 
     end # class SKU_Collection
@@ -299,6 +337,10 @@ module INV
 	    FIELD_NAME
 	end
 
+	def allow_add?( sku, qty )
+	    raise Error::CorpListDenied.new( sku,$u ) if ! $u.can_order?(sku,qty)
+	end
+
 	def merge( cart )
 	    for is in cart.skus
 		self.add( is.sku, is.qty, is.item, is.category )
@@ -312,25 +354,6 @@ module INV
 	TABLE = 'my_list_collection'
 	def table
 	    TABLE
-	end
-
-	def add( sku, qty, item, category )
-	    @skus.each { |ms| 
-		return ms if ms.sku_id == sku.db_pk
-	    }
-	    
-	    ret = IndivSKU.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item.db_pk, 'category_id' => category.db_pk ] )
-	    DB.instance.exec( "insert into #{table} ( collection_id, #{field_name} ) values ( #{ret.db_pk.to_s},#{DB.quote( @ticket.to_s )} )" )
-
-	    if @skus.empty?
-		ret.present_order = 1
-	    else
-		ret.present_order = @skus.first.present_order + 1
-	    end
-
-	    @skus.unshift( ret )
-
-	    ret
 	end
 
     end # class UserCart
@@ -350,21 +373,53 @@ module INV
 	def table
 	    TABLE
 	end
-	def field_name
-	    FIELD_NAME
-	end
 
-	def read_skus
-	    @skus = Array.new
-	    res = DB.instance.exec( "select #{IndivSKU::fields},cl.only_state,cl.max_qty,cl.interval from #{IndivSKU::DB_TABLE},corp_list_collection cl where cl.collection_id =  sku_collection.id and cl.corp_id = #{DB.quote( @ticket.to_s )} order by sku_collection.present_order asc" )
-	    sz=IndivSKU::DB_FIELDS.size
-	    res.each do | tuple |
-		is=IndivSKU.new( Util.DB2Hash( res, tuple ) )
-		is.extra=Info.new( tuple[sz], tuple[sz+1].to_i, tuple[sz+2].to_i )
-		@skus.push( is )
+	def sqlstmt
+           EOS
+        end
+
+	def read_refs
+	    @refs = Array.new
+	    sql=<<-EOS
+	    select
+	     sku_collection.id,sku_collection.item_id,sku_collection.qty,sku_collection.extra_info,sku_collection.present_order,sku_collection.category_id,sku_collection.sku_id,
+	     sku.code, sku.descrip, sku.um, sku.price1, sku.level1, sku.price2, sku.level2, sku.price3, sku.level3,
+	     sku.price4, sku.level4, sku.price5, sku.level5, sku.price6, sku.level6,
+	     item.title, item.short_descrip,
+	     web_file.location, web_file.height, web_file.width, web_file.descrip,
+	     #{TABLE}.only_state,#{TABLE}.max_qty,#{TABLE}.interval
+             from
+	      #{TABLE}
+	      left outer join sku_collection on ( #{TABLE}.collection_id = sku_collection.id )
+              left outer join sku on ( sku.id = sku_collection.sku_id )
+	      left outer join item on ( item.id = sku_collection.item_id )
+	      left outer join item_file inner join web_file on ( web_file.file_type = 2 and web_file.id=item_file.web_file ) on ( item_file.item = sku_collection.item_id )
+             where
+              corp_list_collection.corp_id = #{DB.quote( @ticket.to_s )} order by sku_collection.present_order asc
+             EOS
+
+	    res = DB.instance.exec( sql )
+	    res.each do | row |
+#cnt=0
+#row.each{ |el| $stderr.puts cnt.to_s + ' ' + res.fieldname(cnt)+ '      ' +el.to_s
+#cnt+=1
+#}
+		file=nil
+		if row[24]
+		    file=LightWeightWebFile.new( row[24], row[25].to_i,row[26].to_i,row[27])
+		end
+		sku=LightWeightSKU.new( row[6].to_i, row[7], row[8],row[9],row[ 10...21 ] )
+		item = LightWeightItem.new( row[1].to_i, row[22],row[23],file )
+		category = LightWeightCategory.new( row[5].to_i,nil,nil,nil )
+		h=Util.DB2Hash( res, row[0...10] )
+		h['id']=row[0].to_i
+
+		sr=SkuRef.load( h, sku,item,category )
+		sr.extra=Info.new( row[28], row[29].to_i, row[30].to_i )
+		@refs.push( sr )
+
 	    end
 	end
-
 
     end
 

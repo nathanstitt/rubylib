@@ -2,11 +2,43 @@ require 'nas/file_type'
 
 module NAS
 
+
+    def File.urlify( obj, style=nil )
+	ret = "<img src=\"#{LocalConfig::MANAGED_FILES_URL}#{obj.location}\" border=\"0\" height=\"#{obj.height}\" width=\"#{obj.width}\""
+	ret += ' class="'  + style + '" ' if style
+	if ! obj.descrip.empty?
+	    ret += ' alt="' + obj.descrip + '" ' 
+	    ret += ' title="' + obj.descrip + '" ' 
+	end
+	ret += '>'
+    end
+
+
+class LightWeightWebFile
+    attr_reader :height, :width, :location, :descrip
+    def initialize( loc,height,width,descrip )
+	( @height,@width, @location,@descrip ) = [ height,width,loc,descrip ]
+    end
+
+    def light_weight?
+	true
+    end
+    
+    def urlify(style=nil)
+	File.urlify(self,style)
+    end
+end
+
+
 class WebFile 
     DB_TABLE = 'web_file'
     DB_SEQ = 'web_file_seq'
     DB_FIELDS = Array['id','file_type','descrip','location','bytes','height','width','present_order']
     include DB::Row
+
+    def light_weight?
+	false
+    end
 
     def initialize( var,type = nil, descrip = nil, orig_name = nil )
 	if var.kind_of?( StringIO ) || var.kind_of?( File )  || var.kind_of?( Tempfile )
@@ -61,13 +93,7 @@ class WebFile
 
 
     def urlify( style=nil )
-	ret = '<img src="' + LocalConfig::MANAGED_FILES_URL + location + '" border="0" height="' + height.to_s + '"width="' + width.to_s + '"'
-	ret += 'class="'  + style + '" ' if style
-	if ! descrip.empty?
-	    ret += 'alt="' + descrip + '" ' 
-	    ret += 'title="' + descrip + '" ' 
-	end
-	ret += '>'
+	File.urlify(self,style)
     end
 
     def get_type

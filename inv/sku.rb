@@ -7,6 +7,59 @@ module NAS
 
 module INV
 
+def INV::Price( sku, customer=nil )
+    if sku.discounted?
+	ret=sku.discount_price
+    elsif ( customer )  # DONT EVEN ASK HOW THIS CONVOLUTION OF ASTOUNDING LOGIC CAME TO BE
+	if customer.skulevel > 0
+		levelMethod = sku.method( 'level' + customer.skulevel.to_s )
+		level = levelMethod.call
+		level = level.to_i if level
+		if level && level > 0
+		    priceLevel = level.to_s
+		else
+		    priceLevel = customer.pricelevel.to_s
+		end
+	    else
+		priceLevel = customer.pricelevel.to_s
+	    end
+	ret=sku.method( 'price' + priceLevel ).call
+    else
+	ret=sku.price1
+    end
+    return ret
+end
+
+class LightWeightSKU
+    attr_reader :db_pk, :code, :descrip, :um, :price1, :level1, :price2, :level2, :price3, :level3, :price4, :level4, :price5, :level5, :price6, :level6
+
+    def initialize( id, code, descrip,um, prices )
+	( @db_pk, @code, @descrip, @um ) = [ id,code,descrip, um ]
+	els=Array.new
+	cnt=0
+	prices.each{ | el | 
+	   if cnt%2 == 0
+	       els.push( Money.new(el) )
+	   else
+	       els.push( el )
+	   end
+	    cnt+=1
+	}
+	( @price1, @level1, @price2, @level2, @price3, @level3, @price4, @level4, @price5, @level5, @price6, @level6 ) = els
+    end
+
+    def light_weight?
+	true
+    end
+    def discounted?
+	false
+    end
+    def price( customer=nil )
+	return INV::Price( self, customer )
+    end
+end
+
+
 class SKU
     DB_TABLE = 'sku'
     DB_SEQ = 'sku_seq'
@@ -55,26 +108,7 @@ class SKU
     end
 
     def price( customer=nil )
-	if discounted?
-	    ret=@discount_price
-	elsif ( customer )  # DONT EVEN ASK HOW THIS CONVOLUTION OF ASTOUNDING LOGIC CAME TO BE
-	    if customer.skulevel > 0
-		levelMethod = self.method( 'level' + customer.skulevel.to_s )
-		level = levelMethod.call
-		level = level.to_i if level
-		if level && level > 0
-		    priceLevel = level.to_s
-		else
-		    priceLevel = customer.pricelevel.to_s
-		end
-	    else
-		priceLevel = customer.pricelevel.to_s
-	    end
-	    ret=self.method( 'price' + priceLevel ).call
-	else
-	    ret=price1
-	end
-	return ret
+	return INV::Price( self, customer )
     end
 
     def push_attribute_value( av )

@@ -8,10 +8,17 @@
   (save-buffer 0)
   (compile "cd /usr/local/lib/site_ruby/nas/t && ./test_address.rb"))
 
+(setq compilation-window-height 15)
+
 (defun my-save-and-compile ()
   (interactive "")
   (save-buffer 0)
   (compile "/usr/local/lib/site_ruby/nas/t/notice.rb"))
+
+(defun my-save-and-compile ()
+  (interactive "")
+  (save-buffer 0)
+  (compile "/usr/local/lib/site_ruby/nas/t/sku_collection_test.rb"))
 
 ;(defun my-full-save-and-compile ()
 ;  (interactive "")
