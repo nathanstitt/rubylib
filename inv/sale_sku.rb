@@ -94,7 +94,7 @@ class SaleSKU
 					@qty.to_s + ',' +
 					@discount.to_s + ',' +
 					'\'f\',' +
-					tax.ccto_s + ')',
+					tax.to_s + ')',
 					'sale_skus_seq'
 					)
 	else

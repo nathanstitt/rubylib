@@ -72,7 +72,7 @@ class Sale
     end
 
     def customer
-	@customer = NAS::Customer.new( customer_id ) if ! @customer
+	@customer = Customer.new( customer_id ) if ! @customer
 	@customer
     end
 
