@@ -27,6 +27,9 @@ class AnonUser
     def corp_user?
 	false
     end
+    def tax_rate
+	0
+    end
     def corp_list
 	nil
     end

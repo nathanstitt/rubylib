@@ -3,6 +3,7 @@
 
 
 rbmake () {
+	echo -----------------------
 	echo Now Building $1
 	echo -----------------------
 	cd $1
@@ -19,3 +20,7 @@ rbmake payment/credit_card/charge/
 rbmake inv/item_base
 rbmake display_pole 
 rbmake xbase
+
+cd util
+gcc -o scale-prog scale.c
+cd ..

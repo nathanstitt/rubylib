@@ -1,3 +1,4 @@
+require 'nas/sales_tax'
 require 'nas/customer'
 require 'nas/anon_user'
 require 'nas/db/row'
@@ -37,7 +38,10 @@ class User <  Customer
     end
     private :initialize
 
-
+    def tax_rate
+	@tax_rate if @tax_rate
+	@tax_rate=NAS::SalesTax.get_rate( self.zip )
+    end
     def corp_member_acct
 	corp_member_accts.first
     end
@@ -143,7 +147,7 @@ class User <  Customer
 	end
     end
 
-
+    
     def cart
 	return @cart if @cart
 	return @cart = INV::UserCart.new( self )

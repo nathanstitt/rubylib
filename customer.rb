@@ -28,7 +28,7 @@ class Customer < DBTables::Users
     end
     
     def open_billing?
-	false # FIXME pent != '0'
+	has_payment_terms?
     end
 
     def Customer.find( code )

@@ -185,7 +185,11 @@ module INV
         end
 
         def tax
-	    subtotal * 0.0654
+	    if @zip
+		subtotal * NAS::SalesTax.get_rate( @zip )
+	    else
+		subtotal * @user.tax_rate
+	    end
         end
 
 	def discount_amount
@@ -197,7 +201,7 @@ module INV
 	end
 
         def total
-	    subtotal + handling + shipping +  tax - discount_amount
+	    ( subtotal + handling + shipping +  tax ) - discount_amount
         end
 
 	def each
