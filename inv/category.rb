@@ -56,7 +56,7 @@ class Category
     end
 
     def parent
-	if ( @parent == nil ) && ( @parent_id != 0 )
+	if ( @parent == nil ) &&  @parent_id != nil
 	    @parent = Category.new( @parent_id )
 	end
 	@parent

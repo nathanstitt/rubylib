@@ -130,7 +130,7 @@ module Row
 		sqlstmt += comma +  DB_TABLE+'.'+field
 	    end
 	    sqlstmt += ' from ' + DB_TABLE + ' where ' + db_pk_name + ' = ' + DB.quote( id )
-#	    puts sqlstmt
+#	    $stderr.puts sqlstmt
 	    res = DB.instance.exec( sqlstmt )
 	    if res.result.size == 0
 		raise Error.new('Database Query Failed',sqlstmt )
