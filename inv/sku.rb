@@ -61,8 +61,11 @@ class SKU
 	    if customer.skulevel > 0
 		levelMethod = self.method( 'level' + customer.skulevel.to_s )
 		level = levelMethod.call
+		level = level.to_i if level
 		if level && level > 0
 		    priceLevel = level.to_s
+		else
+		    priceLevel = customer.pricelevel.to_s
 		end
 	    else
 		priceLevel = customer.pricelevel.to_s
