@@ -722,7 +722,7 @@ create table cc_pending_charges (
 		ON DELETE CASCADE
 		ON UPDATE CASCADE
 );
-create unique index cc_pending_charges_indx1 on cc_pending_charges( authorization_id );
+create index cc_pending_charges_indx1 on cc_pending_charges( authorization_id );
 
 
 create sequence cc_batch_seq;

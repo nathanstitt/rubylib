@@ -151,6 +151,7 @@ class DB
 		sqlstmt += comma + DB.quote( self.send( field ) ) if h.has_key?( field ) && self.send( field )
 	    end
 	    sqlstmt += ' )'
+$stderr.puts 'ROW ' + sqlstmt
 	    DB.instance.insert( sqlstmt,self.class::DB_SEQ ).to_i
 	end
 	protected :create_row
