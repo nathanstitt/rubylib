@@ -240,7 +240,9 @@ end
 
 class WHHandPrintPackSlip < WHPackSlip
     SKUWIDTHS=[ 15,3,15,50,110 ]
-
+    def initialize( so )
+	super( so, so.skus )
+    end
     def add_type
 	super( 'COMPLETE order packing slip', '( lists all the items shipped in this shipment )' )
     end
@@ -261,9 +263,9 @@ class WHHandPrintPackSlip < WHPackSlip
        self.SetFixedFont
        Cell( SKUWIDTHS[0], 8, '', 'B', 0, 'C' )
        Cell( SKUWIDTHS[1], 8, '', 0, 0, 'C' )
-       Cell( SKUWIDTHS[0], 8, '', 'B', 0, 'C' )
-       Cell( SKUWIDTHS[2], 8, sku.code, 0, 0, 'C' )
-       Cell( SKUWIDTHS[3], 8, sku.descrip, 0, 1, 'L' )
+       Cell( SKUWIDTHS[2], 8, '', 'B', 0, 'C' )
+       Cell( SKUWIDTHS[3], 8, sku.code, 0, 0, 'C' )
+       Cell( SKUWIDTHS[4], 8, sku.descrip, 0, 1, 'L' )
    end
 
 end
