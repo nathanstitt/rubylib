@@ -29,7 +29,10 @@ class AnonUser
 	INV::AnonCart.new( $r.ticket )
     end
     def corp_user?
-	return false
+	false
+    end
+    def corp_but_not_admin?
+	false
     end
     def has_payment_terms?
 	false

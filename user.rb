@@ -45,6 +45,10 @@ class User <  Customer
 	self.web_only
     end
 
+    def corp_but_not_admin?
+	! @corp_member_accts.empty? && @corp_admin_accts.empty?
+    end
+
     def corp_user?
 	! @corp_admin_accts.empty? || ! @corp_member_accts.empty?
     end
