@@ -204,7 +204,7 @@ exec_query( VALUE klass, Table *table, string sql ){
 		rb_ary_push( array, to_rb_value(table->pk_type, PQgetvalue(res, row, 0) ) );
 		int fcount=1;
 		for ( fields_t::const_iterator f=table->fields.begin(); f != table->fields.end(); ++f ){
-			if ( PQgetisnull( res, 0, fcount ) ){
+			if ( PQgetisnull( res, row, fcount ) ){
 				rb_ary_push( array, Qnil );
 			} else {
 				rb_ary_push( array, to_rb_value( f->second.type, PQgetvalue(res, row, fcount) ) );

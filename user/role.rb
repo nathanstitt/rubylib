@@ -17,6 +17,10 @@ class Role
 	initialize_vars( var )
     end
 
+    def <=>( a )
+	db_pk <=> a.db_pk
+    end
+
     def users_having
 	ret = Array.new
 	res =  DB.instance.exec( 'select users_roles.user_id from users_roles where users_roles.role_id  = ' << db_pk.to_s )
@@ -59,6 +63,8 @@ class Role
     USER_ROLES      = Role.new( 8 )
     SKU_CREATE      = Role.new( 9 )
     CORP_MASTER     = Role.new( 10 )
+    MANAGE_DISCOUNT_CODES  = Role.new( 11 )
+    MARK_DISCOUNT_CODES    = Role.new( 12 )
 end # class roles
 
 end # class User

@@ -484,6 +484,8 @@ copy roles (id,name,description ) from stdin;
 8	USER_ROLES	assign user different roles
 9	SKU_CREATE	create skus
 10	CORP_MASTER	Administer Corporate Accounts
+11	MAKE_DISCOUNT_CODES	Create Discount Codes
+12	MARK_DISCOUNT_CODES	Mark Discount Codes as Used
 \.
 
 SELECT pg_catalog.setval ('roles_seq', 10, true);
@@ -686,6 +688,37 @@ create table web_order_sku(
   um text not null,
   price numeric not null
 );
+
+create sequence discount_code_seq;
+create table discount_code (
+  id int default nextval('discount_code_seq')  primary key,
+  code text not null,
+  percent_of boolean not null,
+  amount text not null,
+  one_time boolean not null,
+  begin_date date null,
+  end_date date null
+);
+
+create unique index discount_code_indx1 on discount_code(code);
+
+create sequence discount_code_use_seq;
+create table  discount_code_use (
+  id int default nextval('discount_code_useage_seq') primary key,
+  time_used timestamp not null default now(),
+  code_id int not null
+  	REFERENCES discount_code(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  user_id int not null
+  	REFERENCES web_order(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+
+
 
 create sequence sales_order_seq;
 create table sales_order (

@@ -189,7 +189,9 @@ make_date( char *value ){
 
 bool
 ensure_compatible_types( const std::string &field, const std::string &type, VALUE val ){
-	if ( ( type == "text" || type=="bpchar" ) && TYPE(val) == T_STRING ){
+	if ( NIL_P( val ) ){
+		return true;
+	} else if ( ( type == "text" || type=="bpchar" ) && TYPE(val) == T_STRING ){
 		return true;
 	} else if ( ( type == "numeric" || type == "int4" || type == "int8" || type == "int2" || type == "float4" )
 		    && 
