@@ -72,6 +72,10 @@ class MultiChoiceAttribute < Attribute
 	super( var )
     end
 
+    def pretty_name
+	'Multi Choice Attribute'
+    end
+
     def options
 	if ! @options
 	    @options = Array.new
@@ -117,6 +121,9 @@ end
 
 
 class NumberPromptAttribute < Attribute
+    def pretty_name
+	'Number Prompt Attribute'
+    end
     def initialize( var )
 	super( var )
     end
@@ -124,6 +131,9 @@ class NumberPromptAttribute < Attribute
 end
 
 class TextPromptAttribute < Attribute
+    def pretty_name
+	'Text Prompt Attribute'
+    end
     def initialize( var )
 	super( var )
     end

@@ -525,6 +525,7 @@ CREATE TABLE sku_collection (
   id int default nextval('sku_collection_seq') primary key,
   qty int NOT NULL DEFAULT 1,
   present_order int not null default 1,
+  extra_info text null,
   sku_id int NOT NULL DEFAULT 1
 	REFERENCES sku(id)
 	MATCH FULL
