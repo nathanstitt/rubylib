@@ -16,7 +16,7 @@ class PendingCharge
     DB_FIELDS = Array[ 'id','authorization_id','amount' ]
 
     include DB::Row
-    
+
     attr_accessor :authorization
     
     def initialize( var )
