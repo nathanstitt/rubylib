@@ -46,12 +46,12 @@ class BackgroundAuthorization < DBTables::BackgroundAuthorizations
     end
 
     def BackgroundAuthorization.pending_on_order( order )
-$stderr.puts order
-$stderr.puts order.db_pk
-	pk = DB.instance.singleval( "select id from background_authorizations where web_order_id = #{order.db_pk} order by started_on desc limit 1" )
-$stderr.puts pk
-	return BackgroundAuthorization.new( pk )
-#	return nil
+	row=DB.instance.singleval( "select #{BackgroundAuthorization.fields} from background_authorizations where web_order_id = #{order.db_pk} order by started_on desc limit 1" )
+	if row
+	    return BackgroundAuthorization.new( row )
+	else
+	    return nil
+	end
     end
 
     def destory
