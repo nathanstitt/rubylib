@@ -22,6 +22,34 @@ class Authorization
 	@charge_amount=should_charge
     end
 
+    def avs_explanation
+	avs=@avs_code[ 0..2 ]
+puts avs
+
+	case avs
+	when 'YY'
+	    'Name/Address matches, zip code matches'
+	when 'YN'
+	    'Name/Address matches, zip code does not match'
+	when 'YX'
+	    'Name/Address matches, zip code comparison not available'
+	when 'NY'
+	    'Name/Address does not match, zip code matches'
+	when 'XY'
+	    'Name/Address comparison not available, zip code matches'
+	when 'NN'
+	    'Name/Address comparison does not match, zip code does not match'
+	when 'NX'
+	    'Name/Address does not match, zip code comparison not available'
+	when 'XN'
+	    'Name/Address comparison not available, zip code does not match'
+	when 'XX'
+	    'Name/Address comparisons not available, zip code comparison not available'
+	default
+	    'Unkown AVS Code'
+	end
+    end
+
     def Authorization.with_sono( sono )
 	res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE + ' where sono = ' + DB.quote( sono )  )
 	res.each do| row |
