@@ -10,10 +10,23 @@ class Category
     DB_TABLE = 'category'
     DB_SEQ = 'category_seq'
     db_pk :id
-    db_rows :parent_id, :name, :present_order
+    db_rows :parent_id, :name, :present_order, :short_descrip
 
     def initialize( var )
 	initialize_vars( var )
+    end
+
+    def Category.top_level
+	cats = Array.new
+	res = DB.instance.exec('select id, parent_id, name, present_order,short_descrip from category where parent_id = 0 order by present_order' )
+	res.each do | tuple |
+	    cats.push( INV::Category.new( Util.DB2Hash( res, tuple ) ) )
+	end
+	cats
+    end
+
+    def is_root
+	@parent_id == 0
     end
 
     def items
@@ -43,7 +56,7 @@ class Category
     end
 
     def parent
-	if @parent == nil && @parent_id != nil
+	if ( @parent == nil ) && ( @parent_id != 0 )
 	    @parent = Category.new( @parent_id )
 	end
 	@parent
@@ -61,7 +74,7 @@ class Category
     def children
 	if @children == nil
 	    @children = Array.new
-	    res = DB.instance.exec('select id, parent_id, name, present_order from category where parent_id = ' + db_pk.to_s )
+	    res = DB.instance.exec('select id, parent_id, name, present_order, short_descrip from category where parent_id = ' + db_pk.to_s + ' order by present_order' )
 	    res.each do | tuple |
 		@children.push( INV::Category.new( Util.DB2Hash( res, tuple ) ) )
 	    end

@@ -21,9 +21,12 @@ CREATE TABLE category (
    id int default nextval('category_seq') primary key,
    parent_id int NULL,
    name text NOT NULL,
-   present_order numeric NULL
+   short_descrip text NULL,
+   present_order numeric default 0
 );
 CREATE INDEX category_index ON category(parent_id);
+
+insert into category ( id,parent_id,name,short_descrip,present_order ) values ( 0,null,'Top','Top Level Category',0 );
 
 CREATE TABLE item_category (
    item int NOT NULL

@@ -2,33 +2,23 @@
 
 require 'db'
 
-require 'test/unit'
-require 'test/db'
-require 'test/db_row'
-require 'test/inv_item'
-require 'test/inv_attribute'
-require 'test/inv_attribute_value'
-require 'test/inv_sku'
-require 'test/inv_category'
+#require 'test/unit'
+#require 'test/db'
+#require 'test/db_row'
+#require 'test/inv_item'
+#require 'test/inv_attribute'
+#require 'test/inv_attribute_value'
+#require 'test/inv_sku'
+#require 'test/inv_category'
 
 
+uri = '/catalog.hms'
 
+hdl = 'error'
 
-class Foo
-    def test
-#	puts 'Foo::test'
-    end
+f = uri[/\d+$/].to_i
 
-    def destroy
-#	self = nil
-    end
-end
-
-f = Foo.new
-f.test
-f.destroy
-f.test
-
+puts f
 
 __END__
 

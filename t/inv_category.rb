@@ -43,6 +43,13 @@ class INV_Category_test < Test::Unit::TestCase
 	assert_equal( cc1.parent.db_pk, cc2.db_pk )
     end
 
+    def test_top_level_cats
+	c = INV::Category.new( cat_hash )
+	roots = INV::Category.top_level
+	assert_equal( roots.length , 1 )
+	assert_equal( roots[0].db_pk, c.db_pk )
+    end
+
     def test_add_item
 	i = INV::Item.new( item_hash );
 	c = INV::Category.new( cat_hash )
