@@ -263,8 +263,8 @@ module INV
 	end
 
 	def get( id )
-	    skus.each do | sku |
-		return sku if sku.db_pk == id
+	    @refs.each do | ref |
+		return ref if ref.db_pk == id
 	    end
 	    nil
 	end
