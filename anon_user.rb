@@ -1,0 +1,73 @@
+require 'nas/db/row'
+require 'nas/user/role'
+require 'nas/user/option'
+require 'nas/customer'
+require 'nas/user/corp_account'
+
+
+module NAS
+
+class AnonUser
+
+   attr_reader :db_pk, :name, :login, :password, :timeout, :company, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon, :email
+
+    def initialize
+	@db_pk = LocalConfig::ANON_USER_DB_ID
+	@login = "Anonymous User"
+	@name = @email = @password = @timeout = @company = @address1 = @address2 = @city = @state = @zip = @phone = @country = "" 
+    end
+
+    def web_only?
+	true
+    end
+    def cart
+	INV::AnonCart.new( $r.ticket )
+    end
+    def corp_user?
+	return false
+    end
+    def corp_admin?
+	return false
+    end
+    def can_order?( sku,qty )
+	return true
+    end
+    def address
+	return ''
+    end
+    def ticket
+ 	return $r.ticket
+    end
+    def has_role?( role )
+	return false;
+    end
+    def logged_in?
+	return false
+    end
+    def logout
+	return true
+    end
+    def set_option?( option_id,value )
+	return false
+    end
+    def get_option( option_id )
+	return nil
+    end
+    def has_option?( option_id )
+	return false
+    end
+    def has_any_roles?
+	return false
+    end
+    def add_role( role )
+	return nil
+    end
+    def rm_role( role )
+	return nil
+    end
+    def price_sku( sku )
+	return sku.price1
+    end
+end
+
+end # module NAS
