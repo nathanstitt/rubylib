@@ -36,7 +36,6 @@ class AttributeValue
 	if ! @items_having
 	    @items_having=Array.new
 	    sql = "select #{INV::Item.fields} from item where item.id in ( select d.item from sku_items d where d.sku in ( select a.sku from sku_attribute_value a where a.attribute_value = #{db_pk} ) )"
-	    $stderr.puts sql
 	    res = DB.instance.exec( sql )
 	    res.each do | tuple |
 		@items_having.push( INV::Item.new( Util.DB2Hash( res, tuple ) ) )

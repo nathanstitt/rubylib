@@ -14,6 +14,7 @@ module INV
 
 class LightWeightItem
     attr_reader :db_pk, :title, :short_descrip, :thumbnail
+    attr_accessor :present_order
     def initialize( id, title,short,thumbnail )
 	( @db_pk,@title,@short_descrip ) = [ id,title,short ]
 	if thumbnail
@@ -22,7 +23,7 @@ class LightWeightItem
 	    @thumbnail=NAS::WWW::IMG_BLANK_THUMB
 	end
     end
-    
+
     def has_thumbnail?
 	@thumbnail==NAS::WWW::IMG_BLANK_THUMB
     end

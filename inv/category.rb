@@ -117,6 +117,35 @@ class Category
 	@parent_id == 0
     end
 
+    def items_lite
+	return @items_lite if @items_lite
+	@items_lite=Array.new
+	sql=<<-EOS
+	  select
+	     item.id,item.title, item.short_descrip,
+	     web_file.location, web_file.height, web_file.width, web_file.descrip,
+	     item_category.present_order
+             from
+	      item_category 
+	      left outer join item on ( item.id = item_category.item )
+	      left outer join item_file inner join web_file on ( web_file.file_type = 2 and web_file.id=item_file.web_file ) on ( item_file.item = item_category.item )
+             where
+	      item_category.category=#{db_pk} order by item_category.present_order asc
+        EOS
+
+	res = DB.instance.exec( sql )
+	res.each do | row |
+	    file=nil
+	    if row[3]
+		file=LightWeightWebFile.new( row[3], row[4].to_i,row[5].to_i,row[6])
+	    end
+	    item = LightWeightItem.new( row[0].to_i, row[1],row[2],file )
+	    item.present_order=row[7].to_i
+	    @items_lite.push(item)
+	end
+	@items_lite
+    end
+
     def items( show_all=false )
 	if  ! @items
 	    @items = Array.new
