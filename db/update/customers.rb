@@ -44,6 +44,7 @@ module Update
  	        code = arcust.custno,
 		company = arcust.company,
 		name = arcust.contact,
+		title = arcust.title,
 		address1 = arcust.address1,
 		address2 = arcust.address2,
 		city = arcust.city, 
@@ -94,7 +95,8 @@ module Update
 		tax,
 		salesmn,
 		to_date(arcust.texpdate,'MM/DD/YY'),
-	        'f'
+	        'f',
+	        title
 	    from 
 	        arcust 
 	    where 

@@ -58,13 +58,14 @@ class SKU
 	if discounted?
 	    ret=@discount_price
 	elsif ( customer )  # DONT EVEN ASK HOW THIS CONVOLUTION OF ASTOUNDING LOGIC CAME TO BE
-	    priceLevel = customer.pricelevel.to_s
-	    if customer.skulevel != 0
+	    if customer.skulevel > 0
 		levelMethod = self.method( 'level' + customer.skulevel.to_s )
 		level = levelMethod.call
 		if level && level > 0
 		    priceLevel = level.to_s
 		end
+	    else
+		priceLevel = customer.pricelevel.to_s
 	    end
 	    ret=self.method( 'price' + priceLevel ).call
 	else

@@ -12,6 +12,7 @@ class Customer < DBTables::Users
     def address
 	ret=address1
 	ret += "\n" + address2 if address2 && ! address2.empty?
+	return ret
     end
 
     def has_payment_terms?

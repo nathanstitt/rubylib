@@ -37,18 +37,18 @@ module Update
 	    update sku set
 	        descrip = arinvt.descrip2,
 		um = arinvt.unitmeasre, 
-		price1 = arinvt.price, 
-		level1 = 0, 
+		price1 = arinvt.price,
+		level1 = arinvt.glevel1, 
 		price2 = arinvt.price2, 
-		level2 = arinvt.level2, 
+		level2 = arinvt.glevel2, 
 		price3 = arinvt.price3, 
-		level3 = arinvt.level3, 
+		level3 = arinvt.glevel3, 
 		price4 = arinvt.price4, 
-		level4 = arinvt.level4, 
-		price5 = arinvt.price5, 
+		level4 = arinvt.glevel4, 
+		price5 = arinvt.glevel5, 
 		level5 = arinvt.level5, 
 		price6 = arinvt.price6, 
-		level6 = arinvt.level6,
+		level6 = arinvt.glevel6,
 		isbn   = arinvt.isbn
 	    where
 	        sku.code = arinvt.item

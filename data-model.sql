@@ -4,15 +4,12 @@
 --	alter table <table> alter column <column> set default <val>
 
 
+SET SESSION AUTHORIZATION 'allmed';
 
-
-\c template1
-
-drop database allmed;
-
-create database allmed;
-
-\c allmed;
+-- \c template1
+-- drop database allmed;
+-- create database allmed;
+-- \c allmed;
 
 
 create table table_update (
@@ -42,11 +39,11 @@ create table payment_types (
   name text NOT NULL
 );
 
-insert into payment_types( name ) values ( 'Credit Card' );
-insert into payment_types( name ) values ( 'Cash' );
-insert into payment_types( name ) values ( 'Check' );
-insert into payment_types( name ) values ( 'Billing Account' );
-insert into payment_types( name ) values ( 'Gift Certificate' );
+-- insert into payment_types( name ) values ( 'Credit Card' );
+-- insert into payment_types( name ) values ( 'Cash' );
+-- insert into payment_types( name ) values ( 'Check' );
+-- insert into payment_types( name ) values ( 'Billing Account' );
+-- insert into payment_types( name ) values ( 'Gift Certificate' );
 
 
 CREATE SEQUENCE item_seq;
@@ -67,10 +64,10 @@ CREATE TABLE file_type (
 );
 CREATE UNIQUE INDEX file_type_index1 ON file_type(name);
 
-insert into file_type(name) values ( 'Navigation Element' );
-insert into file_type(name) values ( 'RGB Thumbnail' );
-insert into file_type(name) values ( 'RGB Medium' );
-insert into file_type(name) values ( 'Emblem' );
+-- insert into file_type(name) values ( 'Navigation Element' );
+-- insert into file_type(name) values ( 'RGB Thumbnail' );
+-- insert into file_type(name) values ( 'RGB Medium' );
+-- insert into file_type(name) values ( 'Emblem' );
 
 CREATE SEQUENCE web_file_seq;
 CREATE TABLE web_file (
@@ -85,19 +82,19 @@ CREATE TABLE web_file (
 	bytes int not null,
 	height int null,
 	width int null,
-	present_order  real default 0
+	present_order  numeric(5,1) default 0
 );
 CREATE INDEX web_file_index1 ON web_file(file_type);
 CREATE INDEX web_file_index2 ON web_file(descrip);
 
-insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Delete','del.gif',596,16,16 );
-insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 2,'No Thumbnail Available','blank.gif',131,70,70 );
-insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 3,'Add','plus.gif',574,16,16 );
-insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Move Up','up.gif',564,16,16 );
-insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Move Down','down.gif',569,16,16 );
-insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Waving Money','waving-money.gif',58432,150,88 );
-insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Star','star_lg.gif',1226,32,32 );
-insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Small Star','star_sm.gif',932,16,16 );
+-- insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Delete','del.gif',596,16,16 );
+-- insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 2,'No Thumbnail Available','blank.gif',131,70,70 );
+-- insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 3,'Add','plus.gif',574,16,16 );
+-- insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Move Up','up.gif',564,16,16 );
+-- insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Move Down','down.gif',569,16,16 );
+-- insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Waving Money','waving-money.gif',58432,150,88 );
+-- insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Star','star_lg.gif',1226,32,32 );
+-- insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Small Star','star_sm.gif',932,16,16 );
 
 CREATE TABLE item_file (
   web_file int not null
@@ -130,12 +127,12 @@ CREATE TABLE category (
 	ON UPDATE CASCADE,
    short_descrip text NULL,
    long_descrip text NULL,
-   present_order real default 0
+   present_order numeric(5,1) default 0
 );
 CREATE INDEX category_index ON category(parent_id);
 
-insert into category ( id,parent_id,name,short_descrip,present_order ) values ( 0,null,'Catalog','Catalog Home',0 );
-insert into category ( id,parent_id,name,short_descrip,present_order ) values ( 1,null,'Surplus','Surplus Inventory',0 );
+-- insert into category ( id,parent_id,name,short_descrip,present_order ) values ( 0,null,'Catalog','Catalog Home',0 );
+-- insert into category ( id,parent_id,name,short_descrip,present_order ) values ( 1,null,'Surplus','Surplus Inventory',0 );
 
 CREATE TABLE item_category (
    id int default nextval('category_seq') primary key,
@@ -149,7 +146,7 @@ CREATE TABLE item_category (
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-   present_order int null
+   present_order numeric(5,1) null
 );
 CREATE INDEX item_category_index1 ON item_category(item);
 CREATE INDEX item_category_index2 ON item_category(category);
@@ -161,27 +158,27 @@ CREATE TABLE sku (
    code text NOT NULL,
    descrip text NOT NULL,
    um text NOT NULL,
-   price1 numeric NOT NULL,
+   price1 numeric(7,2) NOT NULL,
    level1 text NULL,
-   price2 numeric NOT NULL,
+   price2 numeric(7,2) NOT NULL,
    level2 text NULL,
-   price3 numeric NOT NULL,
+   price3 numeric(7,2) NOT NULL,
    level3 text NULL,
-   price4 numeric NOT NULL,
+   price4 numeric(7,2) NOT NULL,
    level4 text NULL,
-   price5 numeric NOT NULL,
+   price5 numeric(7,2) NOT NULL,
    level5 text NULL,
-   price6 numeric NOT NULL,
+   price6 numeric(7,2) NOT NULL,
    level6 text NULL,
    isbn text null
 );
 CREATE UNIQUE INDEX sku_index1 ON sku(code);
 
-insert into sku (webonly,code,descrip,um,price1,level1,price2,level2,price3,level3,price4,level4,price5,level5,price6,level6 ) values 
-('t','NOT EXISTENT','Sorry, we no longer sell this item.','none',0,0,0,0,0,0,0,0,0,0,0,0);
+-- insert into sku (webonly,code,descrip,um,price1,level1,price2,level2,price3,level3,price4,level4,price5,level5,price6,level6 ) values 
+-- ('t','NOT EXISTENT','Sorry, we no longer sell this item.','none',0.0,0,0,0,0,0,0,0,0,0,0,0);
 
-insert into sku (webonly,code,descrip,um,price1,level1,price2,level2,price3,level3,price4,level4,price5,level5,price6,level6 ) values 
-('t','RETURN','Returned Item.','none',0,0,0,0,0,0,0,0,0,0,0,0);
+-- insert into sku (webonly,code,descrip,um,price1,level1,price2,level2,price3,level3,price4,level4,price5,level5,price6,level6 ) values 
+-- ('t','RETURN','Returned Item.','none',0,0,0,0,0,0,0,0,0,0,0,0);
 
 CREATE TABLE barcode (
   sku_id int NOT NULL
@@ -234,9 +231,9 @@ CREATE TABLE attribute_type (
 );
 CREATE UNIQUE INDEX attribute_type_indx1 ON attribute_type(name);
 
-insert into attribute_type ( id,name ) values ( 1,'Multiple Choice' );
-insert into attribute_type ( id,name ) values ( 2,'Numberic Entry' );
-insert into attribute_type ( id,name ) values ( 3,'Textual Entry' );
+-- insert into attribute_type ( id,name ) values ( 1,'Multiple Choice' );
+-- insert into attribute_type ( id,name ) values ( 2,'Numberic Entry' );
+-- insert into attribute_type ( id,name ) values ( 3,'Textual Entry' );
 
 CREATE SEQUENCE attribute_seq;
 CREATE TABLE attribute (
@@ -247,7 +244,7 @@ CREATE TABLE attribute (
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
    name text NOT NULL,
-   present_order int
+   present_order numeric(5,1)
 );
 CREATE INDEX attribute_indx1 ON attribute(name);
 CREATE UNIQUE INDEX attribute_indx2 ON attribute(name,type_id);
@@ -262,7 +259,7 @@ CREATE TABLE attribute_value (
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
    value text NOT NULL,
-   present_order int
+   present_order numeric(5,1)
 );
 CREATE INDEX attribute_value_index1 ON attribute_value( attribute_id );
 CREATE UNIQUE INDEX attribute_value_index2 ON attribute_value( attribute_id,value );
@@ -282,7 +279,7 @@ CREATE TABLE item_attributes (
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-   present_order real default 0
+   present_order numeric(5,1) default 0
 );
 CREATE INDEX item_attributes_index1 ON item_attributes( item_id );
 
@@ -326,6 +323,7 @@ CREATE TABLE users (
   code text not null,
   password text NULL,
   ticket text NULL,
+  title text NULL,
   timeout int null,
   created_on timestamp not null default now(),
   company text NULL,
@@ -339,9 +337,9 @@ CREATE TABLE users (
   country text null,
   pricelevel int not null default 1,
   skulevel int not null default 0,
-  taxrate numeric not null,
-  credit_limit numeric not null default 0,
-  acct_balance numeric not null default 0,
+  taxrate numeric(7,2) not null,
+  credit_limit numeric(7,2) not null default '0',
+  acct_balance numeric(7,2) not null default '0',
   payment_terms text not null default 'Immediate',
   comments text null,
   tax_rate real not null,
@@ -353,7 +351,10 @@ CREATE TABLE users (
 CREATE UNIQUE INDEX users_index1 ON users( upper(code) );
 CREATE UNIQUE INDEX users_index2 ON users( ticket );
 
+create sequence drawing_seq;
 create table drawing (
+  id int default nextval('drawing_seq') primary key,
+  winner boolean null,
   name text not null,
   email text not null,
   address text not null,
@@ -365,7 +366,24 @@ create table drawing (
   promo_email_ok text not null,
   found_via text null,
   suggestions text null,
-  ip_address text not null
+  ip_address text not null,
+  entered_on timestamp not null default now()
+);
+
+
+create sequence lit_request_seq;
+create table lit_request (
+  id int default nextval('lit_request_seq') primary key,
+  name text not null,
+  title text not null,
+  email text not null,
+  address text not null,
+  city text not null,
+  state text not null,
+  zip text not null,
+  country text null,
+  entered_on timestamp not null default now(),
+  sent_on timestamp null
 );
 
 create sequence sales_seq;
@@ -376,8 +394,8 @@ create table sales (
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-  subtotal numeric not null,
-  tax numeric not null,
+  subtotal numeric(7,2) not null,
+  tax numeric(7,2) not null,
   occured timestamp not null default now()
 );
 create index sales_index1 on sales( 	date_trunc('day', occured ) );
@@ -385,8 +403,8 @@ create index sales_index1 on sales( 	date_trunc('day', occured ) );
 create sequence payments_seq;
 create table payments (
   id int default nextval('payments_seq')  primary key,
-  amount numeric not null,
-  change numeric null,
+  amount numeric(7,2) not null,
+  change numeric(7,2) null,
   transaction_id text null,
   sale_id int null
 	REFERENCES sales(id)
@@ -417,9 +435,9 @@ create table sale_skus (
   descrip text NOT NULL,
   um text NOT NULL,
   returned boolean NOT NULL default 'f',
-  price numeric NOT NULL,
+  price numeric(7,2) NOT NULL,
   qty int NOT NULL default 1,
-  tax numeric not null,
+  tax numeric(7,2) not null,
   discount int NOT NULL default 0
 );
 
@@ -473,23 +491,23 @@ CREATE TABLE roles (
 );
 CREATE UNIQUE INDEX roles_index1 ON roles( name );
 
-copy roles (id,name,description ) from stdin;
-1	MASTER_MODIFY	perform all privleged functions to site
-2	ITEM_MODIFY	modify items
-3	SKU_MODIFY	modify skus and set up new skus
-4	CATEGORY_MODIFY	modify item categories and set up new ones
-5	ATTR_MODIFY	modify item and sku attributes
-6	USER_MODIFY	modify user accounts
-7	USER_CREATE	create user accounts
-8	USER_ROLES	assign user different roles
-9	SKU_CREATE	create skus
-10	CORP_MASTER	Administer Corporate Accounts
-11	MAKE_DISCOUNT_CODES	Create Discount Codes
-12	MARK_DISCOUNT_CODES	Mark Discount Codes as Used
-13	CUSTOM_DISCOUNT_CODES	Create Discount Codes with customized rules
-\.
+-- copy roles (id,name,description ) from stdin;
+-- 1	MASTER_MODIFY	perform all privleged functions to site
+-- 2	ITEM_MODIFY	modify items
+-- 3	SKU_MODIFY	modify skus and set up new skus
+-- 4	CATEGORY_MODIFY	modify item categories and set up new ones
+-- 5	ATTR_MODIFY	modify item and sku attributes
+-- 6	USER_MODIFY	modify user accounts
+-- 7	USER_CREATE	create user accounts
+-- 8	USER_ROLES	assign user different roles
+-- 9	SKU_CREATE	create skus
+-- 10	CORP_MASTER	Administer Corporate Accounts
+-- 11	MAKE_DISCOUNT_CODES	Create Discount Codes
+-- 12	MARK_DISCOUNT_CODES	Mark Discount Codes as Used
+-- 13	CUSTOM_DISCOUNT_CODES	Create Discount Codes with customized rules
+-- \.
 
-SELECT pg_catalog.setval ('roles_seq', 13, true);
+-- SELECT pg_catalog.setval ('roles_seq', 13, true);
 
 
 
@@ -525,7 +543,7 @@ CREATE SEQUENCE sku_collection_seq;
 CREATE TABLE sku_collection (
   id int default nextval('sku_collection_seq') primary key,
   qty int NOT NULL DEFAULT 1,
-  present_order int not null default 1,
+  present_order numeric(5,1) not null default 1,
   extra_info text null,
   sku_id int NOT NULL DEFAULT 1
 	REFERENCES sku(id)
@@ -640,13 +658,13 @@ create sequence discount_code_seq;
 create table discount_code (
   id int default nextval('discount_code_seq')  primary key,
   code text not null,
-  amount_gt  numeric null,
+  amount_gt  numeric(7,2) null,
   percent_of boolean not null,
   amount text not null,
   one_time boolean not null,
   begin_date date null,
   end_date date null,
-  custom_logic text null,
+  custom_logic text null
 );
 create unique index discount_code_indx1 on discount_code(code);
 
@@ -687,10 +705,10 @@ create table web_order (
   contact text not null,
   email text not null,
   phone text not null,
-  shipping_charged numeric not null,
-  tax_charged numeric not null,
-  discount_amount numeric not null default 0,
-  handling_charged numeric not null
+  shipping_charged numeric(7,2) not null,
+  tax_charged numeric(7,2) not null,
+  discount_amount numeric(7,2) not null default '0',
+  handling_charged numeric(7,2) not null
 );
 
 
@@ -706,7 +724,7 @@ create table web_order_sku(
   code text not null,
   descrip text not null,
   um text not null,
-  price numeric not null
+  price numeric(7,2) not null
 );
 
 
@@ -906,10 +924,10 @@ create table credit_cards(
 CREATE SEQUENCE cc_authorizations_seq;
 create table cc_authorizations (
 	id int default nextval('cc_authorizations_seq') primary key,
-	should_charge numeric not null,
+	should_charge numeric(7,2) not null,
 	transaction text not null,
 	sono text not null,
-	amount numeric not null,
+	amount numeric(7,2) not null,
 	name text not null,
 	avs text not null,
 	descrip text not null,
@@ -936,7 +954,7 @@ create index cc_authorizations_indx4 on cc_authorizations( sono,amount,used );
 CREATE SEQUENCE cc_pending_charges_seq;
 create table cc_pending_charges (
 	id int default nextval('cc_pending_charges_seq') primary key,
-	amount numeric not null,
+	amount numeric(7,2) not null,
 	authorization_id int not null
 		REFERENCES cc_authorizations(id)
 		MATCH FULL
@@ -950,7 +968,7 @@ create sequence cc_batch_seq;
 create table cc_batch (
   id int default nextval('cc_batch_seq') primary key,
   status text null,
-  amount numeric not null,
+  amount numeric(7,2) not null,
   batch_number text not null,
   time_queued timestamp not null,
   charging_authorization_id int not null

@@ -115,6 +115,23 @@ class Req < CGI
 	end
     end
 
+    def to_h
+	ret=Hash.new
+	@params.keys.each do | key |
+	    ret[key] = self.value( key )
+	end
+	ret
+    end
+
+    def three_prong( obj, key )
+	v = self.value( key )
+	if ! v
+	    v = obj.method( key ).call
+	end
+	v='' if ! v
+	return v
+    end
+
     def std_header
 	if @header_sent 
 	    raise 'Header already sent'

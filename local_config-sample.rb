@@ -47,7 +47,12 @@ module LocalConfig
     LOCATION_EMAIL='stittn@allmed.net'
     ADMIN_EMAIL='nathan@allmed.net'
     DISPLAY_POLE_PORT = '/dev/null'
-    CASH_DRAWER_PORT = '/dev/null'
+
+
+    CASH_DRAWER_COMMAND = 'lp -d quene '
+    RECEIPT_PRINTER_COMMAND ='lp -d quene '
+
+    PRIMARY_PRINT_SERVER = 'mushroom.office.allmed.net'
 
     SITE_ADDRESS         = 'http://nas:8080/'
     SITE_ROOT            = '/home/nas/code/allmedweb'

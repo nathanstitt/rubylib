@@ -10,7 +10,13 @@ class HTML
 	str
     end
 
-
+    def HTML.delete_link( url )
+	"<a href=\"#{url}\">#{NAS::WWW::IMG_DEL.urlify}</a>"
+    end
+    
+    def HTML.delete_obj( obj )
+	delete_link( $h.base_url + obj.db_pk.to_s + '/del' )
+    end
 end
 
 

@@ -9,12 +9,12 @@ module NAS
 
 class AnonUser
 
-   attr_reader :db_pk, :name, :login, :password, :timeout, :company, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon, :email
+   attr_reader :db_pk, :name, :login, :password, :timeout, :company, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon, :email, :title
 
     def initialize
 	@db_pk = LocalConfig::ANON_USER_DB_ID
 	@login = "Anonymous User"
-	@name = @email = @password = @timeout = @company = @address1 = @address2 = @city = @state = @zip = @phone = @country = "" 
+	@name = @email = @password = @timeout = @company = @address1 = @address2 = @city = @state = @zip = @phone = @country = @title = "" 
     end
 
     def web_only?
@@ -25,6 +25,18 @@ class AnonUser
     end
     def corp_user?
 	return false
+    end
+    def has_payment_terms?
+	false
+    end
+    def reseller?
+	false
+    end
+    def pricelevel
+	1
+    end
+    def skulevel
+	0
     end
     def corp_admin?
 	return false
