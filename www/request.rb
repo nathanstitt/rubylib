@@ -36,7 +36,7 @@ class Req < CGI
     end
 
     def ticket
-	env_table['BBCOOKIE']
+	env_table['BB_COOKIE']
     end
 
     def last_req
