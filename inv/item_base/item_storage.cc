@@ -79,14 +79,14 @@ enum sql_order {
 	sql_attr_order_display_order
 };
 
-item_storage::item_storage(){
-	attr_order = new attr_order_t;
-	sku_attribute_values = new sku_attribute_values_t;
-	
-	attribute_values_sku = new attribute_values_sku_t;
-	values_attribute = new values_attribute_t;
-	attribute_values = new attribute_values_t;
-}
+item_storage::item_storage() :
+	skus( rb_ary_new() ),
+	attr_order( new attr_order_t ),
+	attribute_values ( new attribute_values_t ),
+	sku_attribute_values ( new sku_attribute_values_t ),
+	values_attribute ( new values_attribute_t ),
+	attribute_values_sku ( new attribute_values_sku_t )
+{ }
 
 
 
