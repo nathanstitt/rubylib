@@ -64,6 +64,7 @@ class Template
 	    m.gsub!("in `output': ",'');
 	    raise "#{str}:#{m}\n"
 	end
+	NAS::LocalConfig::HTTP_OK
     end
 
     def initialize( file, rooted = true )
