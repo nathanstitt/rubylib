@@ -31,7 +31,6 @@ class Authorization
     end
 
     def batch
-$stderr.puts "select #{Batch.fields} from cc_batch where charging_authorization_id = #{self.db_pk.to_s} and status='#{Batch::APPROVED}'"
 	res=DB.instance.exec( "select #{Batch.fields} from cc_batch where charging_authorization_id = #{self.db_pk.to_s} and status='#{Batch::APPROVED}'" )
 	if res.num_tuples > 0
 	    return Batch.new( Util.DB2Hash( res, res.result.first ) )

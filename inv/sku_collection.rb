@@ -17,6 +17,11 @@ module INV
 	    initialize_vars( var )
 	end
 
+	def present_order=( num )
+	    $stderr.puts "#{db_pk.to_s} : #{present_order} => #{num}"
+	    super(num)
+	end
+
 	def sku
 	    @sku = INV::SKU.new( sku_id ) if ! @sku
 	    @sku
@@ -119,11 +124,11 @@ module INV
 		item_id = item ? item.db_pk : nil
 		category_id = category ? category.db_pk : nil
 		ret = IndivSKU.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item_id, 'category_id' => category_id ] )
-		DB.instance.exec( 'insert into ' << table << ' ( collection_id, ' <<  field_name << ' ) values ( ' << ret.db_pk.to_s << ',' <<  DB.quote( @ticket.to_s ) << ')' )
+		DB.instance.exec( "insert into #{table} ( collection_id, #{field_name} ) values ( #{ret.db_pk.to_s},#{DB.quote( @ticket.to_s )} )" )
 	    end
-	    if ! @skus.empty?
-		ret.present_order = @skus.first.present_order - 0.01
-	    end
+#	    if ! @skus.empty?
+#		ret.present_order = @skus.first.present_order - 0.01
+#	    end
 	    @skus.unshift( ret )
 	    ret
 	end
@@ -150,49 +155,12 @@ module INV
 	end
 
 
-	def move( obj,up )
-	    next_last = last = nil
-	    if up
-		coll = @skus
-	    else
-		coll = @skus.reverse
-	    end
-            count = 0;
-	    for is in coll
-                count += 1
-		$stderr.puts 'Testing: ' + obj.db_pk.to_s + ' == ' + is.db_pk.to_s + ' : ' + is.present_order.to_s + ' : ' + count.to_s
-		
-		if obj.db_pk == is.db_pk
-		    if last
-			if next_last
-			    val = (next_last-last).to_f
-			    val = (val/2)
-			    val += last
-			else
-$stderr.puts last.to_s + ' : ' + val.to_s
-			    val = last - 0.10
-$stderr.puts val.to_s
-			end
-		    end
-		    obj.present_order = val;
-		    read_skus
-                    break
-                else
-                    is.present_order = count
-		end
-		next_last = last if last
-		last = is.present_order
-	    end
-	end
-	private :move
-
-
 	def move_up( obj )
-	    move( obj,true )
+	     Util.MoveCollection( @skus, obj, true )
 	end
 
 	def move_down( obj )
-	    move( obj,false )
+	     Util.MoveCollection( @skus, obj, false )
 	end
 
     end # class SKU_Collection

@@ -36,7 +36,8 @@ class Req < CGI
     end
 
     def ticket
-	env_table['BB_COOKIE']
+	env_table.each{ |k,v| $stderr.puts "#{k} => #{v}" }
+	env_table['BBCOOKIE']
     end
 
     def last_req

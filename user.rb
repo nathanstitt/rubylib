@@ -152,10 +152,6 @@ class User
     end
 
     def has_role?( role )
-        $stderr.puts role.name + " : " + role.db_pk.to_s
-        for r in roles
-            $stderr.puts r.name + " : " + r.db_pk.to_s
-        end
         @roles.include?( role ) || @roles.include?( DEF::ROLE_MASTER_MODIFY )
     end
 
@@ -179,10 +175,12 @@ class User
 
     def User.reset( last_req, ticket )
 	ret = ANON_USER 
-        res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and ticket = ' <<  DB.quote( ticket ) )
+        res =  DB.instance.exec( "select #{fields} from users where ( disabled is null or disabled = 'f' ) and ticket = #{DB.quote( ticket )}" )
         if res.num_tuples > 0
             user_timeout = res.result.at( 4 ).to_i
-            return ANON_USER if ( ( user_timeout != 0 ) && ( last_req > user_timeout ) ) || ( last_req > DEFAULT_TIMEOUT )
+	    if ( ( user_timeout != 0 ) && ( last_req > user_timeout ) ) || ( last_req > DEFAULT_TIMEOUT )
+		return ANON_USER
+	    end
             hash = Util.DB2Hash( res, res.result.first )
             ret = User.new( hash )
         end
@@ -191,7 +189,7 @@ class User
 
     def User.login( user, passwd, ticket )
 	ret = ANON_USER
-	res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and lower(login) = ' <<  DB.quote( user ) )
+	res =  DB.instance.exec( "select #{User.fields} from users where ( disabled is null or disabled = 'f' ) and lower(login) = #{ DB.quote( user.downcase ) }" )
 	if ! res.result.empty?
 	    fields = res.result.first
 	    passwd = passwd.crypt( fields[3] )

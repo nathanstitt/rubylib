@@ -64,7 +64,9 @@ class SKU
 		end
 	    end
 	    h['code'] = new_code
-	    SKU.new( h )
+	    s=SKU.new( h )
+	    s.clone_attributes( self )
+	    s
 	else
 	    false
 	end
@@ -77,7 +79,7 @@ class SKU
 
     def clone_attributes( sku )
 	clear_attributes
-	DB.instance.exec('insert into sku_attribute_value select ' + sku.db_pk.to_s + ',attribute_value from sku_attribute_value where sku=' + db_pk.to_s );
+	DB.instance.exec("insert into sku_attribute_value select '#{db_pk.to_s}',attribute_value from sku_attribute_value where sku=#{sku.db_pk.to_s}");
 	@attribute_values = nil
     end
     

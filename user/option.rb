@@ -80,9 +80,6 @@ class User
 	    else
 		id = opt
 	    end
-$stderr.puts value
-$stderr.puts id
-$stderr.puts user.db_pk
 	    Option.new( Hash[ 'value' => value, 'option_id' => id,'user_id'=>user.db_pk ] )
 	end
 	

@@ -61,11 +61,11 @@ class Item < ItemBase
 	for s in skus
 	    if s.webonly?
 		new_sku=nil
-		matches = SKU.find( s.code.gsub( prefix, '' ), false )
+		matches = SKU.find( s.code.gsub( /#{prefix}X+/, '' ), false )
 		new_sku=matches.first if ! matches.empty?
 		if new_sku
 		    db_unlink_sku( s )
-		    s.destroy if 1 == s.items.size
+		    s.destroy if s.items.empty?
 		    db_add_sku( new_sku ) if ! skus.include?( new_sku )
 		end
 	    end
@@ -80,11 +80,11 @@ class Item < ItemBase
 	    else
 		new_sku = s.create_clone( prefix + s.code )
 		if ! new_sku
-		    count=0
-		    new_sku=SKU.find( prefix+s.code ).first
-		    while ! new_sku.items.empty?
+		    count=1
+		    new_sku=SKU.find( prefix+('X'*count)+s.code ).first
+		    while ! new_sku || ! new_sku.items.empty?
 			count+=1
-			new_sku=s.create_clone( prefix + count.to_s + s.code )
+			new_sku=s.create_clone( prefix + ('X'*count) + s.code )
 		    end
 		end
 		new_sku.webonly = true
@@ -176,6 +176,7 @@ class Item < ItemBase
 	end
 	false
     end
+
 
 
     def move_attr_up( attr )

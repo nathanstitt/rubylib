@@ -1,35 +1,24 @@
+
+
 module NAS
 
-class Util
+module Util
 
 
     def Util.MoveCollection( collection,obj,up )
-	next_last = last = nil
-	if up
-	    coll = collection
-	else
-	    coll = collection.reverse
-	end
-	count = 0;
-	for is in coll
-	    count += 1
+	count=0
+	for is in collection
+	    $stderr.puts "#{is.db_pk} #{obj.db_pk} #{(is == obj).to_s}"
 	    if obj == is
-		if last
-		    if next_last
-			val = (next_last-last).to_f
-			val = (val/2)
-			val += last
-		    else
-			val = last - 0.10
-		    end
+		if up 
+		    obj.present_order = count-2
+		else
+		    obj.present_order = count+2
 		end
-		obj.present_order = val;
-		break
 	    else
-		is.present_order = count
+		count+=5
+		is.present_order = count;
 	    end
-	    next_last = last if last
-	    last = is.present_order
 	end
     end
 
@@ -80,10 +69,32 @@ class Util
 	s
     end
 
-
+	
+    def Util.englishify(collection)
+	size=collection.size-1
+	cur=0
+	ret=''
+	collection.each do | el |
+	    if cur==0
+		ret+=el.to_s
+	    elsif cur==size
+		if cur == 1
+		    ret += ' and ' + el.to_s
+		else
+		    ret += ', and ' + el.to_s
+		end
+	    else
+		ret += ', ' + el.to_s
+	    end
+	    cur+=1
+	end	
+	ret
+    end
+    
     def Util.price( sku,user )
 	return sprintf( "%.2f", sku.price1.to_f )
     end
+
 end
 
 

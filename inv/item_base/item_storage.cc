@@ -12,6 +12,8 @@
 #include <sstream>
 #include <assert.h>
 
+using namespace std;
+
 static char sql[] = "select " \
 "sku.id as sid, " \
 "attribute.id as aid, " \
@@ -166,7 +168,7 @@ item_storage::set_attribute_order( size_t aid, size_t order ){
 
 	std::stringstream sql;
 	if ( order > 1 ){
-		sql << "insert into attribute_order (item,attribute_id,display_order) values ( " << aid << "," << id << "," << order << ")";
+		sql << "insert into attribute_order (item,attribute_id,display_order) values ( " << id << "," << aid << "," << order << ")";
 		PGresult *res = PQexec(conn, sql.str().c_str() );
 		if ( PQresultStatus(res) != PGRES_COMMAND_OK ) {
 			sql.str("");
@@ -404,7 +406,7 @@ item_storage::read_skus()
  	char *sid="";
 
 	for ( row=0; row<PQntuples(res); ++row ){
- 	       	
+
    		if ( PQgetvalue(res,row,3)[0] == 'f' ) {
 			rb_hash_aset( hash,webonly,Qfalse );
  		} else {
@@ -473,15 +475,22 @@ item_storage::read_skus()
 
 			int avid =  atoi( PQgetvalue(res,row,2) );
 			VALUE av;
+
 			// we now find or create the attribute value that the id refers to.
 			gnu::hash_map<int,VALUE>::iterator attr_v_it =  attribute_values.find( avid );
+
 			if ( attribute_values.end() == attr_v_it ){
-				rb_hash_aset( hash,id, INT2FIX( avid ) );
+
+				rb_hash_aset( hash,db_pk, INT2FIX( avid ) );
+
 				av = rb_funcall( attr_val, new_method,1,hash );	
+
 				attribute_values.insert( gnu::hash_map<int,VALUE>::value_type( avid,av ) );
 			} else {
+
 				av = attr_v_it->second;
 			}
+
 			// convert attribute id to int
 			int i_aid = atoi( PQgetvalue(res,row,1) );
 
@@ -491,7 +500,7 @@ item_storage::read_skus()
 			if ( attributes.end() == attr_it ){
 				
 				// set our hash id for the use of the new attribute
-				rb_hash_aset( hash,id, INT2FIX( i_aid ) );
+				rb_hash_aset( hash,db_pk, INT2FIX( i_aid ) );
 
 				// and create it
 				cur_attr=rb_funcall( attr, find_method,1,hash );
@@ -521,7 +530,6 @@ item_storage::read_skus()
 				cur_attr_set =  &(this->attribute_values->find( cur_attr )->second);
 				
 			}
-
 			// insert the mapping between the attribute value and the attribute
 			this->values_attribute->insert( values_attribute_t::value_type( av,cur_attr ) );
 
@@ -530,18 +538,14 @@ item_storage::read_skus()
 			sku_attr_vals->insert( av );
 
 			rb_funcall( av, set_attribute,1,cur_attr );
-
 			rb_funcall( cur_sku, push_attribute_val,1,av );
    		}
 
 	}
-
 	PQclear(res);
-
 	if ( ! sku_values.empty() ){
 		std::vector<size_t> elements( sku_values.begin(), sku_values.end() );
 		std::vector<size_t> results( sku_values.size() + 1, 0);
-		
 		for ( unsigned int num = 1; num < sku_values.size()+1; ++num ){
 			combo_gen<size_t> CG(elements, num);
 			while (CG.NextCombination(results)) {
@@ -554,6 +558,5 @@ item_storage::read_skus()
 			results.clear();
 		}
 	}
-
 
 }

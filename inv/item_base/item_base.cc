@@ -22,6 +22,8 @@ static const ID rb_method_attribute = rb_intern("attribute");
 
 static VALUE cItemBase;
 
+using namespace std;
+
 static void
 delete_item(item_storage *ptr){
 	delete ptr;
@@ -85,6 +87,13 @@ ItemBase_sku_attributes( VALUE obj )
 	return ret;
 }
 
+static VALUE
+ItemBase_num_passes( VALUE obj )
+{
+	item_storage *item;
+	Data_Get_Struct(obj, item_storage, item );
+	return INT2FIX( item->attr_order->size()-1 );
+}
 
 
 
@@ -302,35 +311,29 @@ ItemBase_set_attribute_order( VALUE obj, VALUE attr, VALUE order )
 {
 	item_storage *item;
 	Data_Get_Struct(obj, item_storage, item );
-	size_t aid=0;
+
+	size_t aid = FIX2INT( rb_funcall( attr, rb_method_db_pk,0 ) );
 	size_t ord=FIX2INT( order );
-	VALUE a = attr;
-	if ( ord < item->attr_order->size() ) {
-
-		for ( attr_order_t::iterator it = item->attr_order->begin(); item->attr_order->end() != it; ++it ){
-			for ( set_value_t::iterator oattr = it->begin(); it->end() != oattr; ++oattr ){
-			
-				if ( rb_funcall( attr, rb_method_eq,1,*oattr ) ){
-					aid = FIX2INT( rb_funcall( attr, rb_method_db_pk,0 ) );
-					a = *oattr;
-					it->erase( oattr );
-					break;
-
-				}
-				if ( aid ){
-					break;
-				}
+	bool found=false;
+	for ( attr_order_t::iterator it = item->attr_order->begin(); item->attr_order->end() != it; ++it ){
+		for ( set_value_t::iterator oattr = it->begin(); it->end() != oattr; ++oattr ){
+			if ( rb_funcall( attr, rb_method_eq,1,*oattr ) ){
+				it->erase( oattr );
+				found = true;
 			}
 		}
-	} else {
-		item->attr_order->resize( order+1 );
 	}
- 	set_value_t *attributes = &(*(item->attr_order))[ord];
- 	attributes->insert( a );
-	if ( aid ){
+	if ( found ){
+		if ( ord >= item->attr_order->size() ) {
+			item->attr_order->resize( ord+1 );
+		}
+		set_value_t *attributes = &(*(item->attr_order))[ord];
+		attributes->insert( attr );
 		item->set_attribute_order( aid,ord );
+		return Qtrue;
+	} else {
+		return Qnil;
 	}
-	return Qnil;
 }
 
 extern "C"
@@ -341,6 +344,7 @@ Init_ItemBase(){
 	rb_define_method(cItemBase, "initialize", RB_METHOD(ItemBase_init), 1 );
 	rb_define_method(cItemBase, "has_attributes?", RB_METHOD(ItemBase_has_attributes), 0 );
 	rb_define_method(cItemBase, "sku_attributes", RB_METHOD(ItemBase_sku_attributes), 0 );
+	rb_define_method(cItemBase, "num_passes", RB_METHOD(ItemBase_num_passes), 0 );
 	rb_define_method(cItemBase, "refresh_skus", RB_METHOD(ItemBase_refresh_skus), 0 );
 	rb_define_method(cItemBase, "skus_with_values", RB_METHOD(ItemBase_skus_with_values ), 1 );
 	rb_define_method(cItemBase, "attributes_for_pass", RB_METHOD(ItemBase_attributes_for_pass), 2 );
@@ -355,7 +359,7 @@ Init_ItemBase(){
 
 VALUE
 compute_hash(VALUE attr_val,hash_value_t *hash ){
-	(*hash) += static_cast<hash_value_t>( pow ( FIX2INT( rb_funcall( attr_val, rb_method_db_pk,0 ) ), HASH_M ) );
+	(*hash) += static_cast<hash_value_t>( pow ( (double)FIX2INT( rb_funcall( attr_val, rb_method_db_pk,0 ) ), (int)HASH_M ) );
 	return Qnil;
 }
 
