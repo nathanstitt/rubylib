@@ -28,15 +28,15 @@ class WebOrderCategory <  DBTables::WebOrderCategory
 	NEW_ORDER_CATEGORY_ID == db_pk
     end
 
-    def WebOrderCategory::default
+    def WebOrderCategory.default
 	WebOrderCategory.new( Array[ 1, 'New Orders' ] )
     end
 
-    def WebOrderCategory::Completed
+    def WebOrderCategory.completed
 	WebOrderCategory.new( Array[ 2, 'Completed' ] )
     end
 
-    def WebOrderCategory::CreditHold
+    def WebOrderCategory.creditHold
 	WebOrderCategory.new( Array[ 3, 'Credit Hold' ] )
     end
 
