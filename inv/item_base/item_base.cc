@@ -84,8 +84,7 @@ ItemBase_sku_attributes( VALUE obj )
 			rb_ary_push(ret, *attr );
 		}
 	}
-	
-	return ret;
+	return rb_funcall( ret, rb_method_sort,0 );
 }
 
 static VALUE
