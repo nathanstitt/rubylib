@@ -1,8 +1,6 @@
 require 'nas/pdf/writer'
 require 'nas/pdf/ohash'
 
-module NAS
-
 module PDF
     # This class will take the basic interaction facilities of the PDF::Writer
     # class and make more useful functions so that the user does not have to
@@ -1267,4 +1265,4 @@ module PDF
   end
 end
 
-end # module NAS
+

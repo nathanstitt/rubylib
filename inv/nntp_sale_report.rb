@@ -61,5 +61,5 @@ msg += '--' + boundary + '---'
 #f.write( report.pdf )
 #f.close
 
-s.post( msg )
+#s.post( msg )
 

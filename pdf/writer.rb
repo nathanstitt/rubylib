@@ -1,4 +1,4 @@
-require 'transaction/simple'
+require 'nas/transaction/simple'
 require 'nas/pdf'
 require 'thread'
 require 'image_size'
@@ -23,8 +23,6 @@ require 'nas/pdf/writer/page'
 require 'nas/pdf/writer/pages'
 require 'nas/pdf/writer/procset'
 require 'nas/pdf/writer/viewerpreferences'
-
-module NAS
 
 module PDF
   class Writer
@@ -1268,4 +1266,4 @@ module PDF
   end
 end
 
-end # module NAS
+
