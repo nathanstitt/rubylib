@@ -58,7 +58,7 @@ class WebOrder <  DBTables::WebOrder
 	msg=RMail::Message.new
 	msg.header.from=from
 	msg.header.subject=subj
-	msg.header.to='nathan@allmed.net'
+	msg.header.to=to
 	a=RMail::Message.new
 	a.header.add('Content-Type', 'text/html')
 	a.body=message
