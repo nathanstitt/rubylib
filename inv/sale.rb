@@ -1,5 +1,5 @@
 require 'nas/inv/sale_sku'
-require 'nas/ls payment'
+require 'nas/payment'
 require 'nas/customer'
 
 module NAS

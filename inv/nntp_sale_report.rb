@@ -1,11 +1,11 @@
-#!/usr/bin/ruby -I/usr/local/lib/rubylib
+#!/usr/bin/ruby
 
 require 'net/smtp'
 require 'base64'
 require 'inv/sales_report'
-require 'nntp'
+require 'nas/nntp'
 
-s = Net::NNTP.new('news.allmed.net')
+s = NAS::Net::NNTP.new('news.allmed.net')
 
 host = `hostname --long`
 
@@ -23,10 +23,10 @@ report_name = 'JC_Store_' + date.strftime("%m-%d-%Y") + '.pdf'
 
 
 msg=<<EOS
-From: #{LocalConfig::LOCATION_NAME} <#{LocalConfig::LOCATION_EMAIL}>
+From: #{NAS::LocalConfig::LOCATION_NAME} <#{NAS::LocalConfig::LOCATION_EMAIL}>
 Newsgroups: allmed.stores.reports
 Organization: Alliance Medical
-Subject: #{date.strftime("%Y-%m-%d")} #{LocalConfig::LOCATION_NAME} #{ report.total_sales }
+Subject: #{date.strftime("%Y-%m-%d")} #{NAS::LocalConfig::LOCATION_NAME} #{ report.total_sales }
 User-Agent: Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.4) Gecko/20030624
 X-Accept-Language: en-us, en
 MIME-Version: 1.0
