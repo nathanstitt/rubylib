@@ -24,6 +24,7 @@ module WWW
     IMG_FNCY_RIGHT   = WebFile.new( 10 )
     IMG_FNCY_DOWN    = WebFile.new( 11 )
     IMG_FNCY_LEFT    = WebFile.new( 12 )
+
     IMG_PROCESS      = WebFile.new( 13 )
 
     HTML_HEADER = WWW::Template.new( 'default-header.html' )
