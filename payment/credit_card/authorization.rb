@@ -35,7 +35,6 @@ class Authorization
     end
 
 
-
     DB_TABLE = 'cc_authorizations'
     DB_SEQ = 'cc_authorizations_seq'
     DB_FIELDS = Array[ 'id','should_charge','transaction','sono','amount','name','avs','descrip','allmed_approved','charged_from','charged_by','TIMEdate_recorded','used','status','processor_approved','code','comments','card_id' ]
@@ -73,11 +72,7 @@ class Authorization
     end
 
     def Authorization.CreateFromWeb( results, order,card )
-	if DB.instance.singleval("select count(*) from cc_authorizations where sono = 'WEB#{order.db_pk}'") > 0
-	    amount='1.00'
-	else
-	    amount=order.amount_pending_charge.to_s
-	end
+
 	if ! results.has_key? 'error'
 	    desc=AVS_Explain( results['avs'][0..2] )
 	else
@@ -99,9 +94,9 @@ class Authorization
 	end
 
 	return Authorization.new( Hash[ 
-				     'should_charge' => order.amount_pending_charge,
+				     'should_charge' => order.total,
 				     'sono' => "WEB#{order.db_pk}",
-				     'amount' => amount,
+				     'amount' => order.authorize_amount( card ),
 				     'name' => card.name,
 				     'avs' => results['avs'],
 				     'transaction' => trans,

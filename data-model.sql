@@ -960,7 +960,7 @@ create table so_sku_shipment (
 create index so_sku_shipment_indx1 on so_sku_shipment(sales_order_id,so_sku_id);
 
 create sequence credit_cards_seq;
-create table credit_cards(
+create table credit_cards (
   id int default nextval('credit_cards_seq') primary key,
   name text not null,
   address1 text null,

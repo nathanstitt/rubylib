@@ -22,7 +22,7 @@ static const ID rb_method_to_s = rb_intern("to_s");
 
 static const ID rb_method_credit_card = rb_intern("credit_card");
 
-static const ID rb_method_pending_amount = rb_intern("amount_pending_charge");
+static const ID rb_method_authorize_amount = rb_intern("authorize_amount");
 static const ID rb_method_card_number = rb_intern("number");
 static const ID rb_method_card_year = rb_intern("year");
 static const ID rb_method_card_month = rb_intern("mon");
@@ -173,7 +173,7 @@ authorize_from_internet( VALUE self, VALUE rb_order, VALUE rb_card ){
 	LPOrderPart& op = LPOrderFactory::createOrderPart();
 
 	set_up_order( order, op,
-		      rb_funcall( rb_order, rb_method_pending_amount,0 ),
+		      rb_funcall( rb_order, rb_method_authorize_amount,1,rb_card ),
 		      rb_funcall( rb_card, rb_method_card_number,0 ),
 		      rb_funcall( rb_card, rb_method_card_year,0 ),
 		      rb_funcall( rb_card, rb_method_card_month,0 )

@@ -102,13 +102,12 @@ class WebOrder <  DBTables::WebOrder
     end
 
     def all_authorizations
-	return @authorizations if @authorizations
-	@authorizations=Array.new
+	authorizations=Array.new
 	res=DB.instance.exec("select authorization_id from web_order_authorizations where web_order_id = #{db_pk} order by started_on desc")
 	res.each do | row |
-	    @authorizations.push( NAS::Payment::CreditCard::Authorization.new( row.first.to_i ) )
+	    authorizations.push( NAS::Payment::CreditCard::Authorization.new( row.first.to_i ) )
 	end
-	@authorizations
+	authorizations
    end
 
     def latest_authorization
@@ -116,7 +115,7 @@ class WebOrder <  DBTables::WebOrder
     end
 
     def pending_authorization
-	NAS::Payment::CreditCard::BackgroundAuthorization.on_order( self )
+	NAS::Payment::CreditCard::BackgroundAuthorization.pending_on_order( self )
     end
 
     def retry_authorization( card )
@@ -145,9 +144,7 @@ class WebOrder <  DBTables::WebOrder
 	    data['discount_code_id']=cart.discount_obj.db_pk
 	    data['discount_amount']=cart.discount
 	end
-	if cred_card
-	    data['card_id']=cred_card.db_pk
-	end
+
 	if ship_address
 	    data['ship_addr_id']=ship_address.pk
 	end
@@ -188,8 +185,12 @@ class WebOrder <  DBTables::WebOrder
 	subtotal
     end
 
-    def amount_pending_charge
-	total
+    def authorize_amount( card )
+	res = DB.instance.exec( "select card_num from credit_cards where credit_cards.id in ( select card_id from cc_authorizations where cc_authorizations.id in ( select authorization_id from web_order_authorizations where web_order_authorizations.web_order_id = #{db_pk} ) )" )
+	res.each do | row |
+	    return '1.00' if card.card_num == row.first
+	end
+	return total.to_s
     end
 
     def total
