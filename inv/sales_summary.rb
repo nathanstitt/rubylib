@@ -33,7 +33,7 @@ class SalesSummary
     end
 
     def total
-	 formated_subtotal.to_f + formated_tax_collected.to_f
+	subtotal + tax_collected
     end
 
     def tax_collected

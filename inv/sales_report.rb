@@ -16,11 +16,11 @@ class SalesReport
 			     sku.code,
 			     WWW::CGI.unescape( sku.descrip ),
 			     sku.um,
-			     sku.formated_undiscounted_price, 
+			     sku.undiscounted_price.to_s,
 			     sku.discount,
-			     sku.formated_price,
+			     sku.price.to_s,
 			     sku.qty.to_s,
-			     sku.formated_total
+			     sku.total.to_s
 			     ),9 )
     end
 
@@ -51,15 +51,15 @@ class SalesReport
 				   sale.db_pk,
 				   sale.occured.strftime('%I:%M%p'),
 				   sale.customer.code,
-				   sale.formated_subtotal,
-				   sale.formated_tax,
-				   sale.formated_total ) )
+				   sale.subtotal.to_s,
+				   sale.tax.to_s,
+				   sale.total.to_s ) )
 	payments = sale.payments
 #	if payments.size > 1
 	    for payment in payments
-		line =  '<b>Payment: ' + payment.name_of + '         ' + payment.formated_amount
+		line =  '<b>Payment: ' + payment.name_of + '         ' + payment.amount.to_s
 		if payment.change != 0
-		    line += '    Change: ' + payment.change + '   Total ' + payment.formated_change
+		    line += '    Change: ' + payment.change + '   Total ' + payment.change.to_s
 		end
 		line += '  REF# ' + payment.transaction_id if ( payment.transaction_id ) && ( ! payment.transaction_id.empty? )
 		line += '</b>'
@@ -107,10 +107,10 @@ if @receipt
 ret+=<<EOT
 	      <table border="1">
 		  <tr><th>Type</th><th>Amount</th></tr>
-		  <tr><td>Check</td><td align="right">#{@receipt.formated_checks}</td></tr>
-		  <tr><td>Cash</td><td align="right">#{@receipt.formated_cash}</td></tr>
-		  <tr><td>Credit Cards</td><td align="right">#{@receipt.formated_credit_cards}</td></tr>
-		  <tr><td>Total</td><td align="right">#{@receipt.formated_total}</td></tr>
+		  <tr><td>Check</td><td align="right">#{@receipt.checks.to_s}</td></tr>
+		  <tr><td>Cash</td><td align="right">#{@receipt.cash.to_s}</td></tr>
+		  <tr><td>Credit Cards</td><td align="right">#{@receipt.credit_cards.to_s}</td></tr>
+		  <tr><td>Total</td><td align="right">#{@receipt.total.to_s}</td></tr>
 	      </table>
 EOT
 else
@@ -122,16 +122,16 @@ ret+=<<EOT
 	      <strong>Point of Sale record</strong>
 	      <table border="1">
 		  <tr><th>Type</th><th>Amount</th></tr>
-		  <tr><td>Check</td><td align="right">#{@sales_summary.formated_amount_of_type( Payment::Method::Check)}</td></tr>
-		  <tr><td>Cash</td><td align="right">#{@sales_summary.formated_amount_of_type( Payment::Method::Cash)}</td></tr>
-		  <tr><td>Credit Cards</td><td align="right">#{@sales_summary.formated_amount_of_type( Payment::Method::CreditCard)}</td></tr>
-		  <tr><td>Billing</td><td align="right">#{@sales_summary.formated_amount_of_type( Payment::Method::BillingAcct)}</td></tr>
-		  <tr><td>Gift Certificate</td><td align="right">#{@sales_summary.formated_amount_of_type( Payment::Method::GiftCertificate)}</td></tr>
-		  <tr><td>SubTotal</td><td align="right">#{@sales_summary.formated_subtotal}</td></tr>
-		  <tr><td>Tax</td><td align="right">#{@sales_summary.formated_tax_collected}</td></tr>
-		  <tr><td>Total</td><td align="right">#{@sales_summary.formated_total}</td></tr>
-		  <tr><td>Returned</td><td align="right">-#{@returns_summary.formated_subtotal}</td></tr>
-		  <tr><td>Returned Tax</td><td align="right">-#{@returns_summary.formated_tax}</td></tr>
+		  <tr><td>Check</td><td align="right">#{@sales_summary.amount_of_type( Payment::Method::Check).to_s}</td></tr>
+		  <tr><td>Cash</td><td align="right">#{@sales_summary.amount_of_type( Payment::Method::Cash).to_s}</td></tr>
+		  <tr><td>Credit Cards</td><td align="right">#{@sales_summary.amount_of_type( Payment::Method::CreditCard).to_s}</td></tr>
+		  <tr><td>Billing</td><td align="right">#{@sales_summary.amount_of_type( Payment::Method::BillingAcct).to_s}</td></tr>
+		  <tr><td>Gift Certificate</td><td align="right">#{@sales_summary.amount_of_type( Payment::Method::GiftCertificate).to_s}</td></tr>
+		  <tr><td>SubTotal</td><td align="right">#{@sales_summary.subtotal.to_s}</td></tr>
+		  <tr><td>Tax</td><td align="right">#{@sales_summary.tax_collected.to_s}</td></tr>
+		  <tr><td>Total</td><td align="right">#{@sales_summary.total.to_s}</td></tr>
+		  <tr><td>Returned</td><td align="right">-#{@returns_summary.subtotal.to_s}</td></tr>
+		  <tr><td>Returned Tax</td><td align="right">-#{@returns_summary.tax.to_s}</td></tr>
 		  <tr><td>Total</td><td align="right">#{total_sales}</td></tr>
 	      </table>
 	    </td>
@@ -149,7 +149,7 @@ EOT
     end
 
     def total_sales
-	sprintf( '%.2f',( @sales_summary.total-@returns_summary.total ) )
+	(@sales_summary.total-@returns_summary.total).to_s
     end
 
     def make_pdf
@@ -158,10 +158,10 @@ EOT
 		    18, { :justification => :centre })
 	if @receipt
 	    deposits=Array[ Array[ 'Type','Amount' ] ]
-	    deposits.push( Hash['Type'=>'Check','Amount'=>@receipt.formated_checks ] )
-	    deposits.push( Hash['Type'=>'Cash','Amount'=>@receipt.formated_cash ] )
-	    deposits.push( Hash['Type'=>'Credit Cards','Amount'=>@receipt.formated_credit_cards ] )
-	    deposits.push( Hash['Type'=>'Total','Amount'=>@receipt.formated_total ] )
+	    deposits.push( Hash['Type'=>'Check','Amount'=>@receipt.checks.to_s ] )
+	    deposits.push( Hash['Type'=>'Cash','Amount'=>@receipt.cash.to_s ] )
+	    deposits.push( Hash['Type'=>'Credit Cards','Amount'=>@receipt.credit_cards.to_s ] )
+	    deposits.push( Hash['Type'=>'Total','Amount'=>@receipt.total.to_s ] )
 	    @pdf.ez_table(deposits,{'Type'=>'Type','Amount'=>'Amount'},"Days Receipts",Hash[:fontSize=>14,:shaded=>0, :cols => Hash['Amount' => Hash[:justification => :right] ] ] )
 	else
 	    @pdf.ez_text( "Day Was not closed out properly!\nNo End-of-Day totals were entered!\n",
@@ -169,16 +169,16 @@ EOT
 	end
 	@pdf.ez_set_dy( -30 )
 	totals=Array[ Array[ 'Type','Amount' ] ]
-	totals.push( Hash['Type'=>'Check','Amount'=>@sales_summary.formated_amount_of_type( Payment::Method::Check) ] )
-	totals.push( Hash['Type'=>'Cash','Amount'=>@sales_summary.formated_amount_of_type( Payment::Method::Cash) ] )
-	totals.push( Hash['Type'=>'Credit Cards','Amount'=>@sales_summary.formated_amount_of_type( Payment::Method::CreditCard ) ] )
-	totals.push( Hash['Type'=>'Billing','Amount'=>@sales_summary.formated_amount_of_type( Payment::Method::BillingAcct ) ] )
-	totals.push( Hash['Type'=>'Gift Certificate','Amount'=>@sales_summary.formated_amount_of_type( Payment::Method::GiftCertificatet ) ] )
-	totals.push( Hash['Type'=>'SubTotal','Amount'=>@sales_summary.formated_subtotal ] )
-	totals.push( Hash['Type'=>'Tax','Amount'=> @sales_summary.formated_tax_collected ] )
-	totals.push( Hash['Type'=>'Total','Amount'=>@sales_summary.formated_total ] )
-	totals.push( Hash['Type'=>'Returned','Amount'=>'-' + @returns_summary.formated_subtotal ] )
-	totals.push( Hash['Type'=>'Returned Tax','Amount'=>'-' + @returns_summary.formated_tax ] )
+	totals.push( Hash['Type'=>'Check','Amount'=>@sales_summary.amount_of_type( Payment::Method::Check).to_s ] )
+	totals.push( Hash['Type'=>'Cash','Amount'=>@sales_summary.amount_of_type( Payment::Method::Cash).to_s ] )
+	totals.push( Hash['Type'=>'Credit Cards','Amount'=>@sales_summary.amount_of_type( Payment::Method::CreditCard ).to_s ] )
+	totals.push( Hash['Type'=>'Billing','Amount'=>@sales_summary.amount_of_type( Payment::Method::BillingAcct ).to_s ] )
+	totals.push( Hash['Type'=>'Gift Certificate','Amount'=>@sales_summary.amount_of_type( Payment::Method::GiftCertificatet ).to_s ] )
+	totals.push( Hash['Type'=>'SubTotal','Amount'=>@sales_summary.subtotal.to_s ] )
+	totals.push( Hash['Type'=>'Tax','Amount'=> @sales_summary.tax_collected.to_s ] )
+	totals.push( Hash['Type'=>'Total','Amount'=>@sales_summary.total.to_s ] )
+	totals.push( Hash['Type'=>'Returned','Amount'=>'-' + @returns_summary.subtotal.to_s ] )
+	totals.push( Hash['Type'=>'Returned Tax','Amount'=>'-' + @returns_summary.tax.to_s ] )
 	totals.push( Hash['Type'=>'Total','Amount'=> total_sales ] )
 	@pdf.ez_table(totals,{'Type'=>'Type','Amount'=>'Amount'},"Program Recorded",Hash[:fontSize=>14,:shaded=>0, :cols => Hash['Amount' => Hash[:justification => :right] ] ])
 	@pdf.ez_new_page

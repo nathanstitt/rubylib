@@ -26,9 +26,6 @@ class Payment
 	@change = Money.new if ! @change
 	@change
     end
-    def formated_change
-	sprintf('%.2f',change)
-    end
 
     def total
 	amount-change

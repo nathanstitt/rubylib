@@ -21,16 +21,8 @@ class SKUSummary
 	total
     end
 
-    def formated_total
-	sprintf('%0.2f',total)
-    end
-
     def subtotal
 	total - tax
-    end
-
-    def formated_subtotal
-	sprintf('%0.2f',subtotal)
     end
 
     def tax
@@ -39,10 +31,6 @@ class SKUSummary
 	    total += sku.tax
 	end
 	total
-    end
-
-    def formated_tax
-	sprintf('%0.2f',tax)
     end
 
 end
