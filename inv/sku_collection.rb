@@ -208,7 +208,10 @@ module INV
 
 	def charges
 	    h=Hash.new
-	    h['Fuel Surcharge']=NAS::LocalConfig::FUEL_SURCHARGE if NAS::LocalConfig::FUEL_SURCHARGE > 0
+
+	    if @user && ( @user.reseller? || @user.open_billing? )
+		h['Fuel Surcharge']=NAS::LocalConfig::FUEL_SURCHARGE if NAS::LocalConfig::FUEL_SURCHARGE > 0
+	    end
 
 	    h['Shipping']=self.shipping if self.shipping > 0
 
