@@ -24,7 +24,6 @@ class PendingSale
 	tot
     end
 
-
     def tax
 	tot = Money.new
 	for s in @skus
@@ -38,11 +37,8 @@ class PendingSale
     end
 
     def record( customer, payments )
-
 	return nil if @skus.empty?
-
 	throw 'Order already stored' if @stored
-
 	@stored = true
 	sale = ::NAS::INV::Sale.new( Hash[
 				   'customer_id' => customer.db_pk,
@@ -50,15 +46,12 @@ class PendingSale
 				   'tax' => tax,
 				   'occured' => Time.new,
 			       ] )
-
 	for payment in payments
 	    payment.sale_id = sale.db_pk
 	end
-
 	for sku in @skus
 	    sku.record( sale )
 	end
-
 	sale
     end
 
@@ -66,11 +59,9 @@ class PendingSale
 	subtotal+tax
     end
 
- 
     def skus
 	@skus
     end
-
 
     def clear
 	@skus.clear

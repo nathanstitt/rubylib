@@ -55,7 +55,7 @@ class Attribute
 	    nil
 	end
     end
-    
+
     def Attribute.all
 	a = Array.new
 	res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE )

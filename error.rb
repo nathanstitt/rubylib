@@ -1,26 +1,27 @@
 
 module NAS
 
-class Error < RuntimeError
-    attr_reader :user_msg, :system_msg
+module Error
+    class Std < RuntimeError
+	attr_reader :user_msg, :system_msg
 
-    alias :to_s :message
-    def initialize( user, system )
-	@user_msg = user
-	@system_msg = system
+	alias :to_s :message
+	def initialize( user, system )
+	    @user_msg = user
+	    @system_msg = system
+	end
+	
+	def to_s
+	    'User Msg: ' << @user_msg.to_s << '  System Msg: ' << @system_msg.to_s
+	end
+	
+	def message
+	    to_s
+	end
     end
 
-    def to_s
-	'User Msg: ' << @user_msg.to_s << '  System Msg: ' << @system_msg.to_s
-    end
 
-    def message
-	to_s
-    end
-end
-
-
-class AccessDeniedError < RuntimeError
+class AccessDenied < RuntimeError
     attr_reader :user, :role, :stack
     def initialize( role, user=nil )
 	@stack = caller
@@ -38,7 +39,7 @@ class AccessDeniedError < RuntimeError
 end
 
 
-class TemplateOutputError < RuntimeError
+class TemplateOutput < RuntimeError
     attr_reader :file, :exception
     def initialize( file, exception )
 	@file = file
@@ -50,5 +51,6 @@ class TemplateOutputError < RuntimeError
     end
 end
 
+end # module Error
 
 end # module nas

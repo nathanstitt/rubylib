@@ -7,11 +7,15 @@ require 'nas/customer'
 module NAS
 
 class AnonUser
-    attr_reader :db_pk, :login, :password, :timeout, :company, :name, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon
+    attr_reader :db_pk, :login, :password, :timeout, :company, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon
     def initialize
 	@login = "Anonymous User"
 	@db_pk = 0
-	@password = @timeout = @company = @name = @address1 = @address2 = @city = @state = @zip = @phone = @country = @disabled = @createdon = ""
+	@password = @timeout = @company = @address1 = @address2 = @city = @state = @zip = @phone = @country = @disabled = @createdon = ""
+    end
+
+    def name
+	'Anon O Mouse'
     end
 
     def cart
