@@ -14,6 +14,10 @@ class Card
 
     include DB::Row
 
+    def polite_number
+	card_num[0..4] + '............' + card_num[ (card_num.size-4)..(card_num.size) ]
+    end
+
     def initialize( var )
 	initialize_vars( var )
     end
