@@ -62,12 +62,12 @@ class CGI
 	    string.gsub("'",'&#39;').gsub("\n",'').gsub("\r",' ' )
 	end
 
-	def RTF::edit_box( name, default,x=500,y=200 )
+	def RTF::edit_box( title, name, default,x=500,y=200 )
 	    <<-EOS
 	    <noscript><p><b>Javascript must be enabled to use rich text editing.</b></p></noscript>
             <script language="JavaScript" type="text/javascript">
             <!--
-               writeRichText('#{name}', '#{RTF::escape(default.to_s)}', #{x},#{y}, true, false);
+               writeRichText('#{title}', '#{name}', '#{RTF::escape(default.to_s)}', #{x},#{y}, true, false);
             //-->
             </script>
             EOS
