@@ -143,7 +143,7 @@ class WHShipmentForm < NAS::PDF
        Cell( 100, 6, 'Billing', 0, 2 )
        self.SetStdFont
        add_address( addr )
-       @addr_end_y_position=self.GetY-5
+       @addr_end_y_position=self.GetY
 
    end
 
@@ -153,7 +153,7 @@ class WHShipmentForm < NAS::PDF
        Cell( 100, 6, 'Shipping', 0, 2 )
        self.SetStdFont
        add_address( addr )
-       @addr_end_y_position=self.GetY-5 if self.GetY-5 > @addr_end_y_position
+       @addr_end_y_position=self.GetY if self.GetY > @addr_end_y_position
    end
 
    def add_footer

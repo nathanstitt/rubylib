@@ -69,11 +69,11 @@ class WHPickList < WHShipmentForm
        super
        self.SetY(268)
        self.SetLargeFont
-       if @so.shipped?
+       if @so.picked?
 	   self.SetX(10)
 	   Cell( 0, 6, sprintf("Picked by: %s - %s %s",@so.picked_by, @so.picked_on.strftime("%m/%d/%Y") , @so.picked_on.strftime("%I:%M%p") ), 0, TO_RIGHT,ALIGN_LEFT )
        end
-       if @so.picked?
+       if @so.shipped?
 	   self.SetX(100)
 	   Cell( 0, 6, sprintf("Shipped by: %s - %s %s",@so.shipped_by, @so.shipped_on.strftime("%m/%d/%Y") , @so.shipped_on.strftime("%I:%M%p") ), 0, TO_RIGHT, ALIGN_RIGHT )
        end
