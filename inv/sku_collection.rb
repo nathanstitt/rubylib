@@ -187,8 +187,10 @@ module INV
         def tax
 	    if @zip
 		subtotal * NAS::SalesTax.get_rate( @zip )
-	    else
+	    elsif @user && @user.logged_in?
 		subtotal * @user.tax_rate
+	    else
+		Money.new
 	    end
         end
 
@@ -358,7 +360,7 @@ module INV
 	end
 
 	def allow_add?( sku, qty )
-	    raise Error::CorpListDenied.new( sku,user ) if ! user.can_order?(sku,qty)
+	    raise Error::CorpListDenied.new( sku,user ) if @user && ! @user.can_order?(sku,qty)
 	end
 
 	def merge( cart )
