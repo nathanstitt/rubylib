@@ -111,7 +111,7 @@ XBase_each_row( VALUE self ) {
 			      break;
 		      case 'N':
 			      if ( dbf->GetFieldDecimal ( i ) ){
-				      rb_ary_push( row,  rb_float_new(  dbf->GetFloatField( i ) ) );
+				      rb_ary_push( row,  rb_float_new(  round ( dbf->GetFloatField( i ) * 100 ) / 100 ) );
 			      } else {
 				      rb_ary_push( row,   INT2NUM( dbf->GetLongField( i ) ) );
 			      }

@@ -17,6 +17,7 @@ class UpdateSlave
 	for meth in methods
 	    method( meth ).call{ | ret | yield ret }
 	end
+	DB.instance.exec('VACUUM ANALYZE')
     end
 
     def table_updates
@@ -140,8 +141,10 @@ class UpdateSlave
 		msg += "Failed #{$!.to_s} - sql: #{DB.instance.last_sql}"
 		yield [ false, msg ]
 	    end
-	    yield [ true, msg + 'OK' ] if success
-	    table_updates{ | res | yield res } if name == 'table_updates'
+	    yield [ true, msg + 'OK' ] if succes
+	    if name == 'table_updates'
+		table_updates{ | res | yield res }
+	    end
 	end
 
     end
