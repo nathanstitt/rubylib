@@ -22,23 +22,16 @@ class Payment
 	Payment::Type.find( method_id ).name
     end
 
-    def formated_amount
-	sprintf('%.2f',amount)
-    end
-
     def change
-	@change = 0.0 if ! @change
+	@change = Money.new if ! @change
 	@change
     end
     def formated_change
 	sprintf('%.2f',change)
     end
+
     def total
 	amount-change
-    end
-
-    def formated_total
-	sprintf('%.2f',total)
     end
 
     def sale
@@ -56,16 +49,15 @@ class Payment
 
 
     def Payment.total( payments )
-	total = 0.0
+	total = Money.new
 	for p in payments
 	    total += p.amount
 	end
 	total
     end
 
-
-    def Payment.formated_total( payments )
-	sprintf('%.2f',Payment.total( payments ))
+    def remove
+	destroy
     end
 
 

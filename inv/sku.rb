@@ -212,33 +212,12 @@ class SKU
     	0
     end
 
-    def formated_price( customer=nil )
-	sprintf( "%0.2f",price( customer ) )
-    end
-
-    def formated_total( customer=nil )
-	formated_price( customer )
-    end
-
-    def formated_undiscounted_price( customer=nil )
-	formated_price( customer )
-    end
-
-
     def undiscounted_price( customer=nil )
 	price( customer )
     end
 
     def undiscounted_total( customer=nil )
 	price( customer )
-    end
-
-    def formated_undiscounted_total( customer=nil )
-	formated_price( customer )
-    end
-
-    def formated_discount
-	'0%'
     end
 
     def SKU.find( code, fuzzy = true )

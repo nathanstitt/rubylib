@@ -29,7 +29,7 @@ class SaleSKU
 	    @price    = val.undiscounted_price
 	    @qty      = val.qty
 	    @returned = val.returned?
-	    @discount = val.discount.to_i
+	    @discount = val.discount
 	elsif val
 	    res = DB.instance.exec( 'select ' + SaleSKU.fields + ' from sale_skus where id = ' + val.to_s )
 	    if res.status == PGresult::TUPLES_OK && res.num_tuples == 1
@@ -42,13 +42,10 @@ class SaleSKU
 	if @tax
 	    @tax
 	else
-	    total * LocalConfig.tax_rate
+	    Money.new( total * LocalConfig.tax_rate )
 	end
     end
     
-    def formated_tax
-	sprintf( '%.2f',tax )
-    end
 
     def array_set( val )
 	@db_pk   = val[ 0 ].to_i
@@ -56,11 +53,11 @@ class SaleSKU
 	@code    = val[ 2 ]
 	@descrip = val[ 3 ]
 	@um      = val[ 4 ]
-	@price   = val[ 5 ].to_f
+	@price   = Money.new( val[ 5 ] )
 	@qty     = val[ 6 ].to_i
 	@discount= val[ 7 ].to_i
 	@returned= DB::Conv.to_b( val[ 8 ] )
-	@tax     = val[9].to_f if val.size > 8
+	@tax     = Money.new( val[9] ) if val.size > 8
     end
 
     def returned?
@@ -114,11 +111,7 @@ class SaleSKU
     end
 
     def price
-	sprintf('%.2f', ( @price * ( ( 100 - @discount ).to_f / 100 ) ) ).to_f
-    end
-
-    def formated_price
-	sprintf( "%0.2f",price)
+	@price.discount( @discount )
     end
 
     def total
@@ -129,33 +122,19 @@ class SaleSKU
 	total + tax
     end
 
-    def formated_total_with_tax
-	sprintf( '%.2f',total_with_tax)
-    end
-
-    def formated_total
-	sprintf( '%0.2f',total)
-    end
 
     def undiscounted_price
 	@price
     end
 
-    def formated_undiscounted_price
-	sprintf( '%.2f', undiscounted_price )
+    def formated_discount
+	discount.to_s + '%'
     end
 
     def undiscounted_total
 	undiscounted_price * qty
     end
 
-    def formated_undiscounted_total
-	sprintf( '%0.2f', undiscounted_total )
-    end
-
-    def formated_discount
-	sprintf( '%i%%', discount )
-    end
 
 end
 

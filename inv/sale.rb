@@ -34,29 +34,19 @@ class Sale
 	total
     end
 
-    def formated_subtotal
-	sprintf( "%0.2f",subtotal )
-    end
 
     def tax
-	tot = 0.0
+	tot = Money.new
 	for s in skus
-	    tot = sprintf('%.2f', tot).to_f + s.formated_tax.to_f
+	    tot += s.tax
 	end
 	tot
     end
 
-    def formated_tax
-	sprintf( "%0.2f",tax )
-    end
-
     def total
-	 formated_tax.to_f + formated_subtotal.to_f
+	 tax + subtotal
     end
 
-    def formated_total
-	sprintf( "%0.2f",total )
-    end
 
     def payments
 	Payment.belonging_to( self )
@@ -64,19 +54,14 @@ class Sale
 
 
     def change_given
-	rec = Payment.formated_total( payments ) 
-	tot = formated_total
-	rec.to_f - tot.to_f
+	Payment.total( payments ) - total
     end
 
-    def formated_change_given
-	sprintf( '%.2f', change_given )
-    end
 
     def skus
 	if ! @skus
 	    @skus = Array.new
-	    res = DB.instance.exec( 'select ' + SaleSKU.fields + ' from ' + SaleSKU::DB_TABLE + ' where sale_id = ' + db_pk.to_s );
+	    res = DB.instance.exec( 'select ' + SaleSKU.fields + ' from ' + SaleSKU::DB_TABLE + ' where sale_id = ' + db_pk.to_s + ' order by id' );
 	    res.each do | tuple |
 		@skus.push( INV::SaleSKU.new( self,  tuple ) )
 	    end

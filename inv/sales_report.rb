@@ -126,6 +126,7 @@ ret+=<<EOT
 		  <tr><td>Cash</td><td align="right">#{@sales_summary.formated_amount_of_type( Payment::Method::Cash)}</td></tr>
 		  <tr><td>Credit Cards</td><td align="right">#{@sales_summary.formated_amount_of_type( Payment::Method::CreditCard)}</td></tr>
 		  <tr><td>Billing</td><td align="right">#{@sales_summary.formated_amount_of_type( Payment::Method::BillingAcct)}</td></tr>
+		  <tr><td>Gift Certificate</td><td align="right">#{@sales_summary.formated_amount_of_type( Payment::Method::GiftCertificate)}</td></tr>
 		  <tr><td>SubTotal</td><td align="right">#{@sales_summary.formated_subtotal}</td></tr>
 		  <tr><td>Tax</td><td align="right">#{@sales_summary.formated_tax_collected}</td></tr>
 		  <tr><td>Total</td><td align="right">#{@sales_summary.formated_total}</td></tr>
@@ -172,6 +173,7 @@ EOT
 	totals.push( Hash['Type'=>'Cash','Amount'=>@sales_summary.formated_amount_of_type( Payment::Method::Cash) ] )
 	totals.push( Hash['Type'=>'Credit Cards','Amount'=>@sales_summary.formated_amount_of_type( Payment::Method::CreditCard ) ] )
 	totals.push( Hash['Type'=>'Billing','Amount'=>@sales_summary.formated_amount_of_type( Payment::Method::BillingAcct ) ] )
+	totals.push( Hash['Type'=>'Gift Certificate','Amount'=>@sales_summary.formated_amount_of_type( Payment::Method::GiftCertificatet ) ] )
 	totals.push( Hash['Type'=>'SubTotal','Amount'=>@sales_summary.formated_subtotal ] )
 	totals.push( Hash['Type'=>'Tax','Amount'=> @sales_summary.formated_tax_collected ] )
 	totals.push( Hash['Type'=>'Total','Amount'=>@sales_summary.formated_total ] )

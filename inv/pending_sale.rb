@@ -14,24 +14,17 @@ class PendingSale
 	@skus.push(  INV::SaleSKU.new( self, sku )  )
     end
 
-    def formated_subtotal
-	sprintf( "%0.2f",subtotal)
-    end
-
     def subtotal
-	tot = 0.0
+	tot = Money.new
 	for s in @skus
 	    tot += s.total
 	end
 	tot
     end
 
-    def formated_tax
-	sprintf( "%0.2f",tax )
-    end
 
     def tax
-	tot = 0.0
+	tot = Money.new
 	for s in @skus
 	    tot += s.tax
 	end
@@ -71,10 +64,7 @@ class PendingSale
 	subtotal+tax
     end
 
-    def formated_total
-	sprintf( "%0.2f",total )
-    end
-    
+ 
     def skus
 	@skus
     end

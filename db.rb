@@ -1,7 +1,7 @@
 require 'postgres'
 require 'local_config'
 require 'singleton'
-
+require 'Money'
 
 
 class DB 
@@ -120,7 +120,7 @@ class DB
 	when INT4_OID
 	    value.to_i
 	when NUMB_OID
-	    value.to_f
+	    Money.new(value)
 	when BOOL_OID
 	    if value[0] == 102
 		false
