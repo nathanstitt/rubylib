@@ -191,15 +191,15 @@ module INV
         end
 
         def tax
-	    if @zip
+	    if @user && @user.tax_rate > 0
+		subtotal * @user.tax_rate
+	    elsif @zip
 		rate = NAS::SalesTax.get_rate( @zip )
 		if rate
 		    subtotal * rate
 		else
 		    Money.new
 		end
-	    elsif @user && @user.logged_in?
-		subtotal * @user.tax_rate
 	    else
 		Money.new
 	    end
