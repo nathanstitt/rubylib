@@ -88,14 +88,14 @@ class Authorization
 	else
 	    desc=results['error']
 	end
-
+results.each{ |k,v| $stderr.puts "#{k}\t#{v}" }
 	appr='f'
 	if results['status']=='APPROVED'
-	    proc_appr=true
-	    avs=results['avs'][0..1]
+	    proc_appr='t'
+	    avs=results['avs'][0..2]
 	    appr='t' if avs == "YY" || avs == "YN"
 	else
-	    proc_appr=false
+	    proc_appr='f'
 	end
 	trans=results['ordernum']
 	if ! trans || trans.empty?
