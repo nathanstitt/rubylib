@@ -714,7 +714,7 @@ create index cc_authorizations_indx3 on cc_authorizations( sono );
 
 CREATE SEQUENCE cc_pending_charges_seq;
 create table cc_pending_charges (
-	id int default nextval('cc_authorizations_seq') primary key,
+	id int default nextval('cc_pending_charges_seq') primary key,
 	amount numeric not null,
 	authorization_id int not null
 		REFERENCES cc_authorizations(id)

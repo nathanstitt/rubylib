@@ -79,7 +79,6 @@ class DB
     end
 
     def seq_value( seq )
-$stderr.puts "SEQ: select currval( #{DB.quote( seq )} )"
 	res = @conn.exec("select currval( #{DB.quote( seq )} )" )
 	res.getvalue(0,0).to_i;
     end
@@ -97,7 +96,6 @@ $stderr.puts "SEQ: select currval( #{DB.quote( seq )} )"
 	@conn.exec( sql )
     rescue PGError
 	@conn.exec( 'abort transaction' ) if @in_trans
-	$stderr.puts 'Got DB.EXEC error' + sql
 	raise $!
     end
 
