@@ -252,7 +252,7 @@ module INV
 	      left outer join item on ( item.id = sku_collection.item_id )
 	      left outer join item_file inner join web_file on ( web_file.file_type = 2 and web_file.id=item_file.web_file ) on ( item_file.item = sku_collection.item_id )
            where
-              #{table}.collection_id = sku_collection.id and #{table}.#{field_name}=#{DB.quote( @ticket.to_s )} order by sku_collection.present_order desc
+              #{table}.collection_id = sku_collection.id and #{table}.#{field_name}=#{DB.quote( @ticket.to_s )} order by sku_collection.present_order asc
            EOS
 						 
 						 
