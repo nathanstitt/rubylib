@@ -71,21 +71,30 @@ class Req < CGI
     end
 
     def std_header
+	if @header_sent 
+	    raise 'Header already sent'
+        end
 	print "Content-Type: text/html\r\n\r\n" if  ! @header_sent 
 	@header_sent = true
+        DEF::HTTP_OK
     end
 
     def txt_header
+	if @header_sent 
+	    raise 'Header already sent'
+        end
 	print "Content-Type: text/plain\r\n\r\n" if  ! @header_sent 
 	@header_sent = true
+        DEF::HTTP_OK
     end
 
     def redirect( loc )
 	if @header_sent 
 	    raise 'Header already sent'
-	else
-	    print "Status: 302 Temporarily Moved \nLocation: " + loc + "\r\n\r\n";
-	end
+        end
+        print "Status: 302 Temporarily Moved \nLocation: " + loc + "\r\n\r\n";
+#        print "Status: 200 OK\nLocation: " + loc + "\r\n\r\n";
+        DEF::HTTP_OK
     end
 
     def send_header( line )

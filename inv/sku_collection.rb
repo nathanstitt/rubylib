@@ -45,6 +45,36 @@ module INV
 	    read_skus
 	end
 
+        def subtotal( user )
+            sub = 0.0
+            @skus.each{ | s | sub+=Util.price( s.sku,user ).to_f }
+            sprintf( "%.2f", sub )
+        end
+
+        def handling( user )
+            if subtotal(user).to_f < 100
+                '9.50'
+            else
+                '0.00'
+            end
+        end
+
+        def shipping( user )
+            if subtotal(user).to_f < 100
+                '9.50'
+            else
+                '0.00'
+            end
+        end
+
+        def tax( user )
+            sprintf( "%.2f", ( subtotal(user).to_f * 0.0654 ) )
+        end
+
+        def total(user)
+            sprintf( "%.2f", subtotal(user).to_f + handling( user ).to_f + shipping( user ).to_f + tax( user ).to_f )
+        end
+
 	def each
 	    for s in @skus
 		yield(s)
@@ -69,34 +99,7 @@ module INV
 	    end
 	end
 
-	def move( obj, up )
-	    p_last_po = last_po = nil
-	    if up
-		skus = @skus
-	    else
-		skus = skus.reverse
-	    end
-	    skus.each do | sku |
-		if obj.db_pk == db_pk
-		    if last_po
-			if p_last_po
-			    val = (p_last_po-last_po).to_f
-			    val = (val/2)
-			    val += last_po;
-			else
-			    val = last_po-0.01
-			end
-		    end
-		    obj.present_order=val
-		end
-		if last_po != nil
-		    p_last_po = last_po
-		end
-		last_po = sku.present_order
-	    end
-	    
-	end
-	private :move
+
 
 	def add( sku, qty, item=nil, category=nil )
 	    ret = nil
@@ -152,9 +155,10 @@ module INV
 	    else
 		coll = @skus.reverse
 	    end
-
+            count = 0;
 	    for is in coll
-		$stderr.puts 'Testing: ' + obj.db_pk.to_s + ' == ' + is.db_pk.to_s + ' : ' + is.present_order.to_s
+                count += 1
+		$stderr.puts 'Testing: ' + obj.db_pk.to_s + ' == ' + is.db_pk.to_s + ' : ' + is.present_order.to_s + ' : ' + count.to_s
 		
 		if obj.db_pk == is.db_pk
 		    if last
@@ -163,12 +167,16 @@ module INV
 			    val = (val/2)
 			    val += last
 			else
-			    val = last - 0.01
+$stderr.puts last.to_s + ' : ' + val.to_s
+			    val = last - 0.10
+$stderr.puts val.to_s
 			end
 		    end
 		    obj.present_order = val;
 		    read_skus
-		    break
+                    break
+                else
+                    is.present_order = count
 		end
 		next_last = last if last
 		last = is.present_order

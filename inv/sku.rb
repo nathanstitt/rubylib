@@ -8,7 +8,7 @@ class SKU
     DB_TABLE = 'sku'
     DB_SEQ = 'sku_seq'
     DB_FIELDS=Array['id','webonly', 'code', 'descrip', 'um', 'price1', 'level1', 'price2', 'level2', \
-	'price3', 'level3', 'price4', 'level4', 'price5', 'level5', 'price6', 'level6']
+	'price3', 'level3', 'price4', 'level4', 'price5', 'level5', 'price6', 'level6','qty']
     include DB::Row
 
     def initialize( var )

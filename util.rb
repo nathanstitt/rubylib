@@ -18,10 +18,11 @@ class Util
     def Util.CGI_Hash_Creator( type, cgi )
 	ret=Hash.new
 	for method in type::DB_FIELDS
-	    if cgi.has_key? method
+	    if ( cgi.has_key? method ) && ( ! cgi[ method ].first.empty? )
 		ret[ method ] = cgi[ method ].first
 	    end
 	end
+        ret
     end
 
     def Util.CGI_Saver( obj, cgi )
@@ -49,7 +50,7 @@ class Util
     end
 
 
-    def Util.price( sku )
+    def Util.price( sku,user )
 	return sprintf( "%.2f", sku.price1.to_f )
     end
 end

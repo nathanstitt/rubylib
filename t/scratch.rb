@@ -13,6 +13,21 @@
 # require 'www/request'
 # require 'bdb'
 
+
+
+
+s = "submit" #id.54.3445"
+
+r = Regexp.new( /^id\.(\d+)\.(\d+)/ )
+puts r.match( s ).to_a
+
+
+
+
+__END__
+
+
+
 	salt = ''
 	2.times do
 	    char = ''

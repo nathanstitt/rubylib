@@ -87,6 +87,7 @@ CREATE TABLE category (
 CREATE INDEX category_index ON category(parent_id);
 
 insert into category ( id,parent_id,name,short_descrip,present_order ) values ( 0,null,'Catalog','Catalog Home',0 );
+insert into category ( id,parent_id,name,short_descrip,present_order ) values ( 1,null,'Surplus','Surplus Inventory',0 );
 
 CREATE TABLE item_category (
    id int default nextval('category_seq') primary key,
@@ -276,6 +277,7 @@ CREATE TABLE users (
   state text not null,
   zip text not null,
   phone text not null,
+  email text not null,
   country text not null,
   disabled boolean null,
   createdon timestamp not null default now()
@@ -283,7 +285,8 @@ CREATE TABLE users (
 
 CREATE UNIQUE INDEX users_index1 ON users( login );
 CREATE UNIQUE INDEX users_index2 ON users( ticket,disabled );
-CREATE UNIQUE INDEX users_index3 ON users( login,password );
+CREATE UNIQUE INDEX users_index3 ON users( lower(login),disabled );
+CREATE UNIQUE INDEX users_index4 ON users( lower(login) );
 
 copy users (id,login,password,ticket,company,name,address1,address2,city,state,zip,phone,country,disabled ) from stdin;
 1	nas	FMkkIT6WPZq0Y	\N	Alliance Medical	Nathan Stitt	35227 Blank Rd	\N	Russellville	MO	65074	(573) 782-3466	US	\N

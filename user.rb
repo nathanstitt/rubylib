@@ -11,6 +11,10 @@ class AnonUser
 	@password = @timeout = @company = @name = @address1 = @address2 = @city = @state = @zip = @phone = @country = @disabled = @createdon = ""
     end
 
+    def cart
+        INV::AnonCart.new( $r.ticket )
+    end
+
     def ticket
 	$r.ticket
     end
@@ -51,6 +55,17 @@ class AnonUser
 	false
     end
 
+    def has_any_roles?
+        false
+    end
+
+    def add_role( role )
+        nil
+    end
+
+    def rm_role( role )
+        nil
+    end
 end
 
 
@@ -58,7 +73,7 @@ class User
     DB_TABLE = 'users'
     DB_SEQ = 'users_seq'
     DB_FIELDS = Array[ 'id','login','password','ticket', 'timeout', 'company', 'name', 'address1',
-	'address2', 'city', 'state', 'zip', 'phone', 'country', 'disabled', 'createdon' ]
+	'address2', 'city', 'state', 'zip', 'phone', 'email','country', 'disabled', 'createdon' ]
     DEFAULT_TIMEOUT = 1800
     include DB::Row
     ANON_USER =  AnonUser.new
@@ -67,6 +82,14 @@ class User
 	initialize_vars( var )
 	@roles = Role.get( self )
 	@options = Option.get( self )
+    end
+
+
+    def cart
+        if ! @cart
+	    @cart = INV::UserCart.new( db_pk )
+        end
+        @cart
     end
 
     def set_option( new_option, value=true )
@@ -101,11 +124,33 @@ class User
     end
 
     def roles
-	@roles.values
+	@roles
     end
 
-    def has_role?( role_id )
-	@roles.has_key? role_id
+    def has_any_roles?
+        ! @roles.empty?
+    end
+
+    def add_role( role )
+        if ! has_role?( role )
+            DB.instance.exec( 'insert into users_roles (user_id, role_id ) values ( ' << db_pk.to_s << ',' << role.db_pk.to_s << ')' )
+            @roles.push( role )
+        end
+    end
+
+    def rm_role( role )
+        if  has_role?( role )
+            DB.instance.exec( 'delete from users_roles where user_id = ' << db_pk.to_s << ' and role_id = ' << role.db_pk.to_s )
+            @roles.delete( role )
+        end
+    end
+
+    def has_role?( role )
+        $stderr.puts role.name + " : " + role.db_pk.to_s
+        for r in roles
+            $stderr.puts r.name + " : " + r.db_pk.to_s
+        end
+        @roles.include?( role ) || @roles.include?( DEF::ROLE_MASTER_MODIFY )
     end
 
     def password=( pass )
@@ -128,21 +173,19 @@ class User
 
     def User.reset( last_req, ticket )
 	ret = ANON_USER 
-	if last_req > 0
-	    res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and ticket = ' <<  DB.quote( ticket ) )
-	    if res.num_tuples > 0
-		user_timeout = res.result.at( 4 ).to_i
-		return ANON_USER if ( ( user_timeout != 0 ) && ( last_req > user_timeout ) ) || ( last_req > DEFAULT_TIMEOUT )
-		hash = Util.DB2Hash( res, res.result.first )
-		ret = User.new( hash )
-	    end
-	end
+        res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and ticket = ' <<  DB.quote( ticket ) )
+        if res.num_tuples > 0
+            user_timeout = res.result.at( 4 ).to_i
+            return ANON_USER if ( ( user_timeout != 0 ) && ( last_req > user_timeout ) ) || ( last_req > DEFAULT_TIMEOUT )
+            hash = Util.DB2Hash( res, res.result.first )
+            ret = User.new( hash )
+        end
 	ret
     end
 
     def User.login( user, passwd, ticket )
 	ret = ANON_USER
-	res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and login = ' <<  DB.quote( user ) )
+	res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and lower(login) = ' <<  DB.quote( user ) )
 	if ! res.result.empty?
 	    fields = res.result.first
 	    passwd = passwd.crypt( fields[2] )
@@ -157,7 +200,7 @@ class User
 
     def User.find( login )
 	ret = Array.new
-	res =  DB.instance.exec( 'select ' << fields << ' from users where login like \'' + DB.quote( login ) + '%\' order by login' )
+	res =  DB.instance.exec( 'select ' << fields << ' from users where lower(login) like \'' + DB.quote( login.downcase,false ) + '%\' order by lower(login)' )
 	res.each do | tuple |
 	    ret.push( User.new( Util.DB2Hash( res, tuple ) ) )
 	end

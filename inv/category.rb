@@ -106,8 +106,8 @@ class Category
 	if  ! @items
 	    @items = Array.new
 
-	    sql = 'select ' << Item.fields << ' from ' << Item::DB_TABLE << ' where exists( ' 
-	        << 'select item.id from item_category where item_category.item = item.id and ' 
+	    sql = 'select ' << Item.fields << ' from ' << Item::DB_TABLE << ' where exists( ' <<
+                  'select item.id from item_category where item_category.item = item.id and ' 
 
 	    sql << '( item.qty is null or item.qty > 0 ) ' if ! show_all
 

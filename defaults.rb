@@ -1,5 +1,6 @@
 
 require 'webfile'
+require 'user'
 
 class DEF
     
@@ -36,13 +37,13 @@ class DEF
     ATTR_TEXT_PROMPT  = 3
 
     # various administration roles
-    ROLE_GENERAL_MODIFY  = 1
-    ROLE_ITEM_MODIFY     = 2
-    ROLE_SKU_MODIFY      = 3
-    ROLE_CATEGORY_MODIFY = 4
-    ROLE_ATTR_MODIFY     = 5
-    ROLE_USER_MODIFY     = 6
-    ROLE_SKU_CREATE      = 7
+    ROLE_MASTER_MODIFY  = User::Role.new( 1 )
+    ROLE_ITEM_MODIFY     = User::Role.new( 2 )
+    ROLE_SKU_MODIFY      = User::Role.new( 3 )
+    ROLE_CATEGORY_MODIFY = User::Role.new( 4 )
+    ROLE_ATTR_MODIFY     = User::Role.new( 5 )
+    ROLE_USER_MODIFY     = User::Role.new( 6 )
+    ROLE_SKU_CREATE      = User::Role.new( 7 )
 
     OP_HIDE_IMG          = 1
 
