@@ -167,7 +167,6 @@ class SalesOrderPDF
        @template = pdf.begin_template( PDF::LETTER_WIDTH, PDF::LETTER_HEIGHT )
        pdf.place_image(logo_image, 20, pos-50, 0.1)
        pdf.place_image(barcode_image, 480, pos-60, 0.1)
-puts so.partial
        if so.partial
 	   pdf.setfont(@times_bold, 16)
  	   pdf.show('THIS ORDER HAS PARTIAL SHIPMENT',140,pos-20 )
