@@ -108,8 +108,8 @@ class WebOrder <  DBTables::WebOrder
 	NAS::Payment::CreditCard::BackgroundAuthorization.latest_on_order( self )
     end
 
-    def retry_authorization( card )
-	`#{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{self.db_pk} #{card.db_pk}`
+    def retry_authorization( card, user )
+	`#{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{self.db_pk} #{card.db_pk} #{user.db_pk}`
     end
 
     def WebOrder.pending_with_dupkilla( killa )
