@@ -191,7 +191,7 @@ module INV
         end
 
         def tax
-	    if @user && @user.tax_rate > 0
+	    if @user && ( @user.open_billing? || @user.reseller? )
 		subtotal * @user.tax_rate
 	    elsif @zip
 		rate = NAS::SalesTax.get_rate( @zip )
