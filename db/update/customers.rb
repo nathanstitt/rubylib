@@ -39,6 +39,7 @@ module Update
 	    yield [ 'fix non-numeric pricelevels','update arcust set level=\'0\' where ascii(level) > 54 or ascii(level) < 48 or level is null']
 	    yield [ 'fix null salesmn','update arcust set salesmn=\'\' where salesmn is null']
 	    yield [ 'fix tax_cert', 'UPDATE users set tax_cert_expiration = \'1980-01-01\' where tax_cert_expiration < \'1970-01-01\'']
+	    yield [ 'fix dups', 'delete from arcust where custno in ( seleCT custno FROM arcust GROUP BY custno HAVING count(*) > 1 )' ]
 
 	    sql=<<-EOS
 	    update users set
