@@ -20,6 +20,7 @@ class AnonUser
     def web_only?
 	true
     end
+
     def cart
 	INV::AnonCart.new( $r.ticket )
     end

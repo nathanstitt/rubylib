@@ -37,6 +37,21 @@ class Address <  DBTables::Address
 
     end
 
+    def Address.Find_or_Create( name,line1,line2,city,state,zip,country,unparsable )
+	h=Hash[
+	    'name'=>name, 
+	    'line1'=>line1,
+	    'line2'=>line2,
+	    'city'=>city,
+	    'state'=>state,
+	    'zip'=>zip,
+	    'country'=>country,
+	]
+	addr=Address.matching( h ).first
+	addr=Address.new( h ) if addr.nil?
+	return addr 
+    end
+
     class ParseResult
 	attr_accessor :city, :state, :zip
 

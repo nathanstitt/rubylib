@@ -5,7 +5,6 @@ module NAS
 
 module Util
 
-
     def Util.MoveCollection( collection,obj,up )
 	previous = nil
 	if up
@@ -102,8 +101,19 @@ module Util
 	end	
 	ret
     end
+
+
     
 end
 
+    module Bool
+	def Bool.to_s( var )
+	    if var
+		'Yes'
+	    else
+		'No'
+	    end
+	end
+    end
 
 end # module NAS

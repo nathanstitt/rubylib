@@ -61,6 +61,16 @@ class Authorization
 	@card=NAS::Payment::CreditCard.new( @card_id )
     end
 
+    def processor_message
+	if self.processor_approved && ! self.allmed_approved
+	    AVS_Explain( self.avs )
+	elsif ! self.processor_approved
+	    self.descrip
+	else
+	    'Approved'
+	end
+    end
+
     def user_message
 	if self.processor_approved && ! self.allmed_approved
 	    'Your Bank told us that ' + AVS_Explain( self.avs )
@@ -131,6 +141,10 @@ class Authorization
 	    end
 	end
 	@ch_tran
+    end
+
+    def approved?
+	self.allmed_approved && self.processor_approved
     end
 
     def avs_explanation

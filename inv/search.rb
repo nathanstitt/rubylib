@@ -7,7 +7,7 @@ class Search
 
 
     class Result
-	attr_accessor :db_pk, :title, :short_descrip, :long_descrip
+	attr_accessor :db_pk, :title, :short_descrip, :long_descrip, :drawer
 
 	def thumbnail
 	    INV::Item.get_thumb( db_pk )
@@ -20,7 +20,7 @@ class Search
 
     SEARCH   = LocalConfig::SEARCH::SEARCH_BIN
 #ITE_ROOT     + '/search/htsearch -c ' + NAS::LocalConfig::SITE_CONF + 'htdig.conf '
-    REGEX    = Regexp.new( /[0-9]+$/ )
+    REGEX    = Regexp.new( /(\d+)\/(\d+)$/ )
     NO_FIND_REGEX  = Regexp.new( /NOFINDUM/ )
     IS_SKU_REGEX = Regexp.new( /^[0-9]{4,}/ )
     
@@ -33,11 +33,13 @@ class Search
     def initialize( words )
 	@results = Array.new
 	if is_sku_code( words )
-	    do_item_search( words )
+	 #   do_item_search( words )
+	    do_htsearch( words )
 	else
 	    do_htsearch( words )
 	end
     end
+
 
 
     def do_item_search( word )
@@ -74,17 +76,21 @@ class Search
 	    current_line = 7
 	    for i in 0..( ( lines.size-7 ) / 3 ) - 1
 		sr = Result.new
-		url              = lines[ current_line ]
-		sr.db_pk         = url[ REGEX ]
-		if sr.db_pk
-		    sr.title         = lines[ current_line+1 ]
-		    sr.short_descrip = lines[ current_line+2 ]
-		    @results.push( sr )
-		else
-		    $stderr.puts 'No find item for search. command: ' + command + ' found: ' + lines[ current_line ]
+
+		match = REGEX.match( lines[ current_line ] )
+		if ! match || match.length < 3
+		    $stderr.puts "Unable to parse out url #{ lines[ current_line ] }"
 		    num_match = (num_match.to_i-1).to_s
 		    last = (last.to_i-1).to_s
+		    next;
 		end
+		sr.db_pk = match[2].to_i
+		sr.drawer= NAS::INV::ItemDrawer.get( match[1].to_i )
+
+		sr.title         = lines[ current_line+1 ]
+		sr.short_descrip = lines[ current_line+2 ]
+		@results.push( sr )
+
 		current_line += 3
 	    end
 	end

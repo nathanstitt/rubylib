@@ -71,7 +71,7 @@ module INV
 
 
 
-	attr_reader :ticket
+	attr_reader :ticket, :refs
 
 	attr_accessor :discount, :per_sku_savings
 
@@ -86,10 +86,6 @@ module INV
 	    else
 		@refs.sort!{ | a, b | a.sku.code <=> b.sku.code }
 	    end
-	end
-
-	def skus
-	    @refs
 	end
 
 	def order_by_desc( reverse )
@@ -224,7 +220,7 @@ module INV
 	     sku.code, sku.descrip, sku.um, sku.price1, sku.level1, sku.price2, sku.level2, sku.price3, sku.level3,
 	     sku.price4, sku.level4, sku.price5, sku.level5, sku.price6, sku.level6,
 	     item.title, item.short_descrip,
-	     web_file.location, web_file.height, web_file.width, web_file.descrip
+	     web_file.location, web_file.height, web_file.width, web_file.descrip,item.drawer_id
            from
 	     #{self.table}
 	      left outer join sku_collection on #{self.table}.collection_id = sku_collection.id 
@@ -244,7 +240,7 @@ module INV
 		    file=LightWeightWebFile.new( row[24], row[25].to_i,row[26].to_i,row[27])
 		end
 		sku=LightWeightSKU.new( row[6].to_i, row[7], row[8],row[9],row[ 10...21 ] )
-		item = LightWeightItem.new( row[1].to_i, row[22],row[23],file )
+		item = LightWeightItem.new( row[1].to_i, row[22],row[23],file,row[28].to_i )
 		category = LightWeightCategory.new( row[5].to_i,nil,nil,nil )
 		h=Util.DB2Hash( res, row[0...10] )
 		h['id']=row[0].to_i
@@ -277,12 +273,17 @@ module INV
 	end
 
 	def default_present_order
-	    @refs.size+1
+	    ret=0
+	    @refs.each{ | ref |
+		ret = ref.present_order+1 if ref.present_order > ret
+	    }
+	    ret
 	end
 
-	def add( sku, qty, item, category )
+	def add( sku, qty, item, category, user )
 	    allow_add? sku, qty
 	    ret = nil
+	    return ret if sku.price( user ).zero?
 	    @refs.each_index { |x| 
 		s=@refs[x]
 		if s.sku.db_pk == sku.db_pk && s.extra_info.nil?
@@ -350,8 +351,12 @@ module INV
 	end
 
 	def merge( cart )
-	    for is in cart.skus
-		self.add( is.sku, is.qty, is.item, is.category )
+	    for is in cart.refs
+		begin
+		    self.add( is.sku, is.qty, is.item, is.category )
+		rescue Error::CorpListDenied
+		
+		end
 	    end
 	end
 
@@ -402,7 +407,7 @@ module INV
 	     sku.price4, sku.level4, sku.price5, sku.level5, sku.price6, sku.level6,
 	     item.title, item.short_descrip,
 	     web_file.location, web_file.height, web_file.width, web_file.descrip,
-	     #{TABLE}.only_state,#{TABLE}.max_qty,#{TABLE}.interval
+	     #{TABLE}.only_state,#{TABLE}.max_qty,#{TABLE}.interval,item.drawer_id
              from
 	      #{TABLE}
 	      left outer join sku_collection on ( #{TABLE}.collection_id = sku_collection.id )
@@ -424,7 +429,7 @@ module INV
 		    file=LightWeightWebFile.new( row[24], row[25].to_i,row[26].to_i,row[27])
 		end
 		sku=LightWeightSKU.new( row[6].to_i, row[7], row[8],row[9],row[ 10...21 ] )
-		item = LightWeightItem.new( row[1].to_i, row[22],row[23],file )
+		item = LightWeightItem.new( row[1].to_i, row[22],row[23],file,row[31].to_i )
 		category = LightWeightCategory.new( row[5].to_i,nil,nil,nil )
 		h=Util.DB2Hash( res, row[0...10] )
 		h['id']=row[0].to_i

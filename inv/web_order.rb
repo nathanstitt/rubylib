@@ -13,7 +13,7 @@ module NAS
 module INV
 
 class WebOrder <  DBTables::WebOrder
-
+    attr_reader :skus
     def initialize( var )
 	super( var )
 	@skus=Array.new
@@ -42,14 +42,16 @@ class WebOrder <  DBTables::WebOrder
 	self.category_id = category.db_pk
     end
 
-
     def payment_type
-	auth=latest_authorization
-	if auth
-	    return auth.card.type
+	if on_credit_card?
+	    return 'Credit Card'
 	else
 	    return payment_method
 	end
+    end
+
+    def on_credit_card?
+	! self.latest_authorization.nil?
     end
 
     def send_message( to, from, subj,message,attach=nil )
@@ -92,14 +94,6 @@ class WebOrder <  DBTables::WebOrder
 	end
     end
 
-    def WebOrder.pending_with_dupkilla( killa )
-	orders = WebOrder.matching( 'dupskilla'=> killa,'category_id'=>WebOrderCategory::NEW_ORDER_CATEGORY_ID )
-	if orders.empty?
-	    return nil
-	else
-	    return orders.first
-	end
-    end
 
     def all_authorizations
 	authorizations=Array.new
@@ -122,7 +116,16 @@ class WebOrder <  DBTables::WebOrder
 	`#{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{self.db_pk} #{card.db_pk}`
     end
 
-    def WebOrder.place( user, ip, payment, cred_card, cart, dupskilla, name, email, phone, bill_address, discount, ship_address=nil )
+    def WebOrder.pending_with_dupkilla( killa )
+	orders = WebOrder.matching( 'dupskilla'=> killa,'category_id'=>WebOrderCategory::NEW_ORDER_CATEGORY_ID )
+	if orders.empty?
+	    return nil
+	else
+	    return orders.first
+	end
+    end
+
+    def WebOrder.place( user, ip, payment, cred_card, cart, dupskilla, name, email, phone, bill_address, discount, comments, ship_address=nil )
 	data=Hash[
 	    'user_id'=>user.db_pk,
 	    'ip_addr'=>ip,
@@ -138,6 +141,7 @@ class WebOrder <  DBTables::WebOrder
 	    'discount_amount'=>cart.total_discount_savings,
 	    'contact'=>name,
 	    'email'=>email,
+	    'comments'=>comments,
 	    'phone'=>phone 
 	]
 	if cart.discounted?
@@ -166,8 +170,12 @@ class WebOrder <  DBTables::WebOrder
 	NAS::INV::WebOrder.matching_sql('category_id is null')
     end
 
-    def WebOrder.in_category( category )
-	WebOrder.matching_sql("category_id = #{category.db_pk}")
+    def WebOrder.number_in_category( category )
+	NAS::DB.instance.singleval("select count(*) from web_order where category_id = #{category.db_pk}")
+    end
+
+    def WebOrder.category_index( category, index )
+	NAS::INV::WebOrder.matching_sql("category_id  = #{category.db_pk}  order by id asc limit 1 offset #{DB.quote(index)}").first
     end
 
     def user
@@ -186,9 +194,8 @@ class WebOrder <  DBTables::WebOrder
     end
 
     def authorize_amount( card )
-	res = DB.instance.exec( "select card_num from credit_cards where credit_cards.id in ( select card_id from cc_authorizations where cc_authorizations.id in ( select authorization_id from web_order_authorizations where web_order_authorizations.web_order_id = #{db_pk} ) )" )
-	res.each do | row |
-	    return '1.00' if card.card_num == row.first
+	all_authorizations.each do | auth |
+	    return '1.00' if auth.processor_approved && auth.card.card_num == card.card_num
 	end
 	return total.to_s
     end

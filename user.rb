@@ -38,6 +38,10 @@ class User <  Customer
     private :initialize
 
 
+    def corp_member_acct
+	corp_member_accts.first
+    end
+
     def login
 	self.code
     end

@@ -18,6 +18,12 @@ class Std < RuntimeError
     end
 end
 
+class Logic < Std
+    def initialize( msg )
+	super( 'Programming error encounted',msg )
+    end
+end
+
 class NotFound < Std
     attr_reader :page
     def initialize( shown, absolute )
@@ -48,7 +54,7 @@ end
 class CorpListDenied < Std
     attr_reader :sku
     def initialize( sku,user )
-	super("Cannot order #{sku.code} because it is not on your organization's approved list, or becouse you have ordered too many of the item.", "#{user.code} denied #{sku.code} becouse on list #{user.corp_list.name}" )
+	super("Cannot order #{sku.code} because it is not on your organization's approved list, or becouse you have ordered too many of the item.", "#{user.code} denied #{sku.code} becouse on list #{user.corp_member_acct.name}" )
 	@sku = sku
 	@user=user
     end

@@ -28,7 +28,7 @@ class WebOrderCategory <  DBTables::WebOrderCategory
 	NEW_ORDER_CATEGORY_ID == db_pk
     end
 
-    def WebOrderCategory::Default
+    def WebOrderCategory::default
 	WebOrderCategory.new( Array[ 1, 'New Orders' ] )
     end
 

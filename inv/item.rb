@@ -4,6 +4,7 @@ require 'nas/inv/attribute'
 require 'nas/inv/attribute_value'
 require 'nas/inv/sku'
 require 'nas/inv/item_base/ItemBase'
+require 'nas/inv/item_drawer'
 require 'nas/db'
 require 'nas/util'
 require 'nas/www/default-elements'
@@ -13,10 +14,11 @@ module NAS
 module INV
 
 class LightWeightItem
-    attr_reader :db_pk, :title, :short_descrip, :thumbnail
+    attr_reader :db_pk, :title, :short_descrip, :thumbnail, :drawer
     attr_accessor :present_order
-    def initialize( id, title,short,thumbnail )
+    def initialize( id, title,short,thumbnail,drawer_id )
 	( @db_pk,@title,@short_descrip ) = [ id,title,short ]
+	@drawer=ItemDrawer.get( drawer_id )
 	if thumbnail
 	    @thumbnail=thumbnail
 	else
@@ -27,7 +29,6 @@ class LightWeightItem
     def has_thumbnail?
 	@thumbnail==NAS::WWW::IMG_BLANK_THUMB
     end
-    
 
     def light_weight?
 	true
@@ -38,7 +39,7 @@ class Item < ItemBase
 
     DB_TABLE = 'item'
     DB_SEQ = 'item_seq'
-    DB_FIELDS = Array['id', 'title', 'short_descrip', 'long_descrip','qty']
+    DB_FIELDS = Array['id', 'title', 'short_descrip', 'long_descrip','qty','drawer_id']
     include DB::Row
 
     alias_method :name, :title
@@ -49,6 +50,10 @@ class Item < ItemBase
 
     def light_weight?
 	false
+    end
+
+    def drawer
+	ItemDrawer.get( self.drawer_id )
     end
 
     def add_sku( sku )
@@ -153,6 +158,9 @@ class Item < ItemBase
 
     end
 
+    def default_category
+	categories.first
+    end
     def categories
 	if ! @categories
 	    @categories = Array.new
@@ -254,16 +262,26 @@ class Item < ItemBase
 	ret
     end
 
+    
     def has_thumbnail?
-	self.thumbnail == NAS::WWW::IMG_BLANK_THUMB
+	self.thumbnail != NAS::WWW::IMG_BLANK_THUMB
     end
 
     def thumbnail
-	for f in self.files
-	    if f.get_type == NAS::WWW::IMG_RGB_THUMBNAIL_T
-		return f
-	    end
-	end
+	self.files.each{ | f | return f if f.is_thumbnail? }
+	NAS::WWW::IMG_BLANK_THUMB
+    end
+
+    def has_medium_pic?
+	self.medium_pic != NAS::WWW::IMG_BLANK_THUMB
+    end
+    def num_medium_pics
+	cnt=0
+	self.files.each{ | f | cnt+=1 if f.is_rgb_medium? }
+	return cnt
+    end
+    def medium_pic
+	self.files.each{ | f | return f if f.is_rgb_medium? }
 	NAS::WWW::IMG_BLANK_THUMB
     end
 

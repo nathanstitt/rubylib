@@ -128,7 +128,7 @@ class Category
 	  select
 	     item.id,item.title, item.short_descrip,
 	     web_file.location, web_file.height, web_file.width, web_file.descrip,
-	     item_category.present_order
+	     item_category.present_order,item.drawer_id
              from
 	      item_category 
 	      left outer join item on ( item.id = item_category.item )
@@ -143,7 +143,7 @@ class Category
 	    if row[3]
 		file=LightWeightWebFile.new( row[3], row[4].to_i,row[5].to_i,row[6])
 	    end
-	    item = LightWeightItem.new( row[0].to_i, row[1],row[2],file )
+	    item = LightWeightItem.new( row[0].to_i, row[1],row[2],file,row[8].to_i )
 	    item.present_order=row[7].to_i
 	    @items_lite.push(item)
 	end

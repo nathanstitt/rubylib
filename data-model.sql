@@ -45,6 +45,16 @@ create table payment_types (
 -- insert into payment_types( name ) values ( 'Billing Account' );
 -- insert into payment_types( name ) values ( 'Gift Certificate' );
 
+create sequence item_display_handlers_seq;
+create table item_display_handlers (
+   id int default nextval('item_display_handlers_seq') primary key,
+   url text not null,
+   descrip text not null
+);
+
+
+-- insert into item_display_handlers ( url, descrip ) values ( '/catalog/item','Default item display' );
+-- insert into item_display_handlers ( url, descrip ) values ( '/catalog/badges', 'Special Display for badges' );
 
 CREATE SEQUENCE item_seq;
 CREATE TABLE item (
@@ -53,6 +63,11 @@ CREATE TABLE item (
    short_descrip text NOT NULL,
    long_descrip text NOT NULL,
    webonly boolean NULL,
+   drawer_id int not null default 1
+	REFERENCES item_display_handlers(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
    qty int null
 );
 CREATE INDEX item_index1 ON item(qty);
@@ -68,6 +83,16 @@ CREATE UNIQUE INDEX file_type_index1 ON file_type(name);
 -- insert into file_type(name) values ( 'RGB Thumbnail' );
 -- insert into file_type(name) values ( 'RGB Medium' );
 -- insert into file_type(name) values ( 'Emblem' );
+
+create table badge_entries (
+  item_id int NOT NULL
+    REFERENCES item(id)
+    MATCH FULL
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  entry text not null
+);
+CREATE UNIQUE INDEX badge_entries_indx1 on badge_entries(item_id);
 
 CREATE SEQUENCE web_file_seq;
 CREATE TABLE web_file (
@@ -731,7 +756,8 @@ create table web_order (
   tax_charged numeric(7,2) not null,
   discount_amount numeric(7,2) not null default '0',
   handling_charged numeric(7,2) not null,
-  received_on timestamp not null default now()
+  received_on timestamp not null default now(),
+  comments text null,
 );
 
 create index web_order_indx1 on web_order( category_id );
@@ -769,7 +795,7 @@ create table web_order_authorizations (
 );
 
 create sequence web_order_sku_seq;
-create table web_order_sku(
+create table web_order_sku (
   id int default nextval('sales_order_seq')  primary key,
   web_order_id int not null
 	REFERENCES web_order(id)

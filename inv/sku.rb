@@ -32,7 +32,7 @@ end
 
 class LightWeightSKU
     attr_reader :db_pk, :code, :descrip, :um, :price1, :level1, :price2, :level2, :price3, :level3, :price4, :level4, :price5, :level5, :price6, :level6
-
+    attr_reader :discount_price
     def initialize( id, code, descrip,um, prices )
 	( @db_pk, @code, @descrip, @um ) = [ id,code,descrip, um ]
 	els=Array.new
@@ -51,12 +51,18 @@ class LightWeightSKU
     def light_weight?
 	true
     end
-    def discounted?
-	false
-    end
+
     def price( customer=nil )
 	return INV::Price( self, customer )
     end
+
+    def discount_price=(amt)
+	@discount_price=Money.new(amt)
+    end
+    def discounted?
+	! @discount_price.nil?
+    end
+
 end
 
 

@@ -68,19 +68,17 @@ class WebFile
 	    ext = ''
 	end
 
-	location = LocalConfig::MANAGED_FILES_PATH
+	temp_loc = ( rand(99999999) + 100 ).to_s
+	dir = temp_loc.slice!(0..1)
+	temp_loc = dir + '/' + temp_loc
+	location = LocalConfig::MANAGED_FILES_PATH + temp_loc + ext
 	while FileTest.exist?( location )
 	    temp_loc = ( rand(99999999) + 100 ).to_s
 	    dir = temp_loc.slice!(0..1)
 	    temp_loc = dir + '/' + temp_loc
 	    location = LocalConfig::MANAGED_FILES_PATH + temp_loc + ext
 	end
-	begin
-	    f = File.new( location, File::CREAT | File::WRONLY )
-	rescue
-	    Dir.mkdir( LocalConfig::MANAGED_FILES_PATH + dir )
-	    retry
-	end
+	f = File.new( location, File::CREAT | File::WRONLY )
 
 	f.write( contents )
 	f.close
@@ -94,6 +92,14 @@ class WebFile
 
     def urlify( style=nil )
 	File.urlify(self,style)
+    end
+
+    def is_thumbnail?
+	@file_type == NAS::WWW::IMG_RGB_THUMBNAIL_T.db_pk
+    end
+
+    def is_rgb_medium?
+	@file_type == NAS::WWW::IMG_RGB_MEDIUM_T.db_pk
     end
 
     def get_type
