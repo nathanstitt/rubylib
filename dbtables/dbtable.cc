@@ -380,7 +380,6 @@ field_str( const Table *t, bool with_id ){
 	}
 	for ( fields_t::const_iterator f=t->fields.begin(); f != t->fields.end(); ++f ){
 		str << comma << db_representation( t->db_name, f->first, f->second );
-			//t->db_name << '.' << f->first;
 	}
 	return str.str();
 }

@@ -22,6 +22,7 @@ class DB
     STRG_OID = 25
     REAL_OID = 700
     BINT_OID = 20
+    OID_OID  = 26
 
     module Conv
 	def Conv.to_b( str )
@@ -152,6 +153,8 @@ class DB
 	when REAL_OID
 	    value.to_f
 	when BINT_OID
+	    value.to_i
+	when OID_OID
 	    value.to_i
 	else
 	    raise 'Unkown DB type: ' + oid_type.to_s + ' : value is ' + value.to_s + ' : ' + desc.to_s

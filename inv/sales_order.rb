@@ -14,8 +14,8 @@ class SalesOrder < DBTables::SalesOrder
     def initialize( var )
 	@packages=Array.new
 	super( var )
-	if printed != nil
-	    res=DB.instance.exec( 'select processor, ' + DB.epoch('occured') + ' from so_proc_step where id = ' + printed.to_s )
+	if self.printed != nil
+	    res=DB.instance.exec( 'select processor, ' + DB.epoch('occured') + ' from so_proc_step where id = ' + self.printed.to_s )
 	    @printed_by = res[ 0,0 ]
 	    @printed_on = Time.at( res[ 0,1 ].to_i )
 	end
