@@ -16,7 +16,7 @@ insert into payment_types( name ) values ( 'Credit Card' );
 insert into payment_types( name ) values ( 'Cash' );
 insert into payment_types( name ) values ( 'Check' );
 insert into payment_types( name ) values ( 'Billing Account' );
-
+insert into payment_types( name ) values ( 'Gift Certificate' );
 
 
 CREATE SEQUENCE item_seq;
@@ -127,6 +127,7 @@ CREATE TABLE sku (
    code text NOT NULL,
    descrip text NOT NULL,
    um text NOT NULL,
+   discount int not null default 0,
    price1 numeric NOT NULL,
    level1 text NULL,
    price2 numeric NOT NULL,
@@ -291,7 +292,12 @@ create table customers(
   phone text null,
   country text null,
   pricelevel int not null default 1,
-  skulevel int not null default 0
+  skulevel int not null default 0,
+  taxrate numeric not null,
+  credit_limit numeric not null default 0,
+  acct_balance numeric not null default 0,
+  payment_terms text not null default 'Immediate',
+  comments text null
 );
 
 CREATE UNIQUE INDEX customers_index1 ON customers( lower(code) );
@@ -332,8 +338,14 @@ create table payments (
   id int default nextval('payments_seq')  primary key,
   subtotal numeric not null,
   received timestamp not null default now(),
-  amtreceived numeric not null,
-  tax numeric not null,
+  amount numeric not null,
+  change numeric null,
+  transaction_id text null,
+  sale_id int,
+	REFERENCES sales(id)
+	MATCH FULL
+	ON DELETE set null
+	ON UPDATE set null,
   customer_id int not null
 	REFERENCES customers(id)
 	MATCH FULL
@@ -363,6 +375,8 @@ create table sales (
   tax numeric not null,
   occured timestamp not null default now()
 );
+create index sales_index1 on sales( 	date_trunc('day', occured ) );
+
 
 CREATE SEQUENCE sale_skus_seq;
 create table sale_skus (
@@ -375,10 +389,26 @@ create table sale_skus (
   code text NOT NULL,
   descrip text NOT NULL,
   um text NOT NULL,
+  returned boolean NOT NULL default 'f',
   price numeric NOT NULL,
   qty int NOT NULL default 1,
-  discount numeric NOT NULL default 0.00
+  tax numeric not null,
+  discount int NOT NULL default 0
 );
+
+CREATE SEQUENCE sale_sku_returns_seq;
+create table sale_sku_returns (
+  id int default nextval('sale_sku_returns_seq') primary key,
+  sale_sku_id int not null
+	REFERENCES sale_skus(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  reason text not null,
+  occured timestamp not null default now()
+);
+create unique index sale_sku_returns_indx1 on sale_sku_returns( sale_sku_id );
+
 
 
 CREATE SEQUENCE options_seq;
