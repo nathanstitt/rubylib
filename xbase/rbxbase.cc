@@ -110,7 +110,11 @@ XBase_each_row( VALUE self ) {
 			      rb_ary_push( row, rb_str_new2( fld ) );
 			      break;
 		      case 'N':
-			      rb_ary_push( row,  rb_float_new(  dbf->GetFloatField( i ) ) );
+			      if ( dbf->GetFieldDecimal ( i ) ){
+				      rb_ary_push( row,  rb_float_new(  dbf->GetFloatField( i ) ) );
+			      } else {
+				      rb_ary_push( row,   INT2NUM( dbf->GetLongField( i ) ) );
+			      }
 			      break;
 		      case 'L':
 			      if ( fld[0] == 'T' ){
