@@ -155,11 +155,6 @@ class SalesOrder < DBTables::SalesOrder
 	nil
     end
 
-    def sku_packed_qty(code)
-	qty=0
-	@packages.each{ |p| p.each{ | sku | qty+=sku.qty_shipped if sku.code == code } }
-	qty
-    end
 
     def skus
 	if ! @skus
@@ -177,10 +172,6 @@ class SalesOrder < DBTables::SalesOrder
 		end
 	    end
 	end
-	@skus.each{ | sku |
-	    pending_qty = sku_packed_qty( sku.code )
-	    sku.qty_shipped=pending_qty if pending_qty > 0
-	}
 	@skus
     end
 end
