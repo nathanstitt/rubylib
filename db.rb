@@ -14,7 +14,7 @@ class DB  < PGconn
     pgoptions = nil
     pgtty = nil
     dbname = "nas"
-    PGconn.connect(pghost,pgport,pgoptions,pgtty,dbname)
+    PGconn.connect(pghost,pgport,pgoptions,pgtty,'nas','nas')
   end
 
   def seq_value( seq )
