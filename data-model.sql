@@ -27,7 +27,7 @@ CREATE TABLE category (
    name text NOT NULL,
    short_descrip text NULL,
    long_descrip text NULL,
-   present_order numeric default 0
+   present_order int default 0
 );
 CREATE INDEX category_index ON category(parent_id);
 

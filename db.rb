@@ -4,6 +4,7 @@ require 'postgres'
 class DB  < PGconn
   include Singleton
 
+    attr_reader :last_sql
     NUMERICOID = 1700
     INT4OID = 23
     TEXTOID = 25
@@ -27,6 +28,11 @@ class DB  < PGconn
       seq_value( seq )
   end
 
+  def exec( sql )
+      @last_sql = sql
+      super( sql )
+  end
+
   def DB.quote( val )
       if ( val.kind_of? Fixnum )
 	  val.to_s
@@ -46,6 +52,7 @@ class DB  < PGconn
   end
   
   def singleval( sqlstmt )
+      @last_sql = sqlstmt
       res = self.exec( sqlstmt )
       if res.num_tuples > 0
 	  res.getvalue( 0, 0 ).send( DB.type( 0 ) )
