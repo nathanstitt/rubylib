@@ -8,11 +8,11 @@
 
 \c template1
 
-drop database nas;
+drop database allmed;
 
-create database nas;
+create database allmed;
 
-\c nas;
+\c allmed;
 
 
 
@@ -314,16 +314,10 @@ create table customers(
 
 CREATE UNIQUE INDEX customers_index1 ON customers( lower(code) );
 
-copy customers (id,code,company,name,address1,address2,city,state,zip,phone,country ) from stdin;
-1	nas	Alliance Medical	Nathan Stitt	35227 Blank Rd	\N	Russellville	MO	65074	(573) 782-3466	USA
-2	holiday	Alliance Medical	Holly Stitt	35227 Blank Rd	\N	Russellville	MO	65074	(573) 782-3466	USA
-\.
-SELECT pg_catalog.setval ('customers_seq', 2, true);
-
 create sequence users_seq;
 CREATE TABLE users (
   id int default nextval('users_seq') primary key,
-  customer_id int not null
+  customer_id int null
 	REFERENCES customers(id)
 	MATCH FULL
 	ON DELETE CASCADE
@@ -341,9 +335,8 @@ CREATE TABLE users (
 CREATE UNIQUE INDEX users_index1 ON users( login,password,disabled );
 CREATE UNIQUE INDEX users_index2 ON users( ticket,last_access );
 
-insert into users ( login,customer_id,password,email ) values ( 'nas',1,'FMkkIT6WPZq0Y','nathan@allmed.net' );
-insert into users ( login,customer_id,password,email ) values ( 'holiday',2,'86xNec5TtlPZo','holiday@allmed.net' );
-
+insert into users ( login,customer_id,password,email ) values ( 'nas','FMkkIT6WPZq0Y','nathan@allmed.net' );
+insert into users ( login,customer_id,password,email ) values ( 'holiday','86xNec5TtlPZo','holiday@allmed.net' );
 
 create sequence payments_seq;
 create table payments (
