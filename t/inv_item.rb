@@ -142,6 +142,28 @@ class INV_Item_test < Test::Unit::TestCase
 	assert_equal( i.categories.length, 1 )
 	assert_equal( i.categories[0].db_pk, c.db_pk )
     end
+
+    def test_web_file
+	io = File.open("/home/nas/code/allmedweb/www/img/roses.jpg", "r")
+	ft = FileType.find( 'RGB Medium' )
+	assert_not_equal( ft, nil )
+	wf = WebFile.new( io,ft,'Roses','temp.jpg' )
+
+	i = INV::Item.new( item_hash )
+
+	i.add_file( wf )
+	assert_equal( i.files.length, 1 )
+
+	fot = i.find_files_of_type( ft )
+	assert_equal( fot.length, 1 )
+
+	i.rm_file( i.files[0] )
+	assert_equal( i.files.length, 0 )
+
+
+    end
+
+    
 end
 
 

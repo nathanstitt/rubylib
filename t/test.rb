@@ -13,8 +13,23 @@ srand
 #require 'test/inv_sku'
 #require 'test/inv_category'
 
-require 'test/webfile.rb'
+#require 'test/webfile.rb'
 
+
+
+class Foo
+    FFF = Hash[ \
+	'Home' => '/index.hms', \
+	'Catalog' => '/catalog.hms' ]
+	
+end
+
+class Tem < Foo
+    FFF = Foo::FFF
+
+end
+
+puts Tem::FFF.keys
 
 __END__
 

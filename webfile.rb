@@ -23,6 +23,17 @@ class FileType
 	    nil
 	end
     end
+
+    def FileType.all
+	if @all == nil
+	    @all = Array.new
+	    res = DB.instance.exec( 'select id,name from file_type order by name' )
+	    res.each do | tuple |
+		@all.push( FileType.new( Util.DB2Hash( res, tuple ) ) )
+	    end
+	end
+	@all
+    end
 end
 
 class WebFile 
@@ -42,7 +53,6 @@ class WebFile
 
 	initialize_vars( var )
     end
-
 
     def handle_new_file( var, type,  descrip, orig_name )
 
@@ -88,7 +98,6 @@ class WebFile
 	h
     end
 
-
     def get_type
 	if  @tp == nil
 	    @tp = FileType.new( @file_type )
@@ -101,6 +110,11 @@ class WebFile
 	DB.instance.exec( 'update web_file set file_type = ' + var.db_pk.to_s )
     end
 
+
+    def destroy
+	DB.instance.exec( 'delete from web_file where file_type = ' + var.db_pk.to_s )
+	File.unlink( @location )
+    end
 end
 
 

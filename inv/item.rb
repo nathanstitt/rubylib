@@ -1,6 +1,11 @@
+require 'inv/item_attribute'
+require 'inv/category'
+require 'inv/attribute'
+require 'inv/attribute_value'
 require 'db'
 require 'util'
-require 'inv/item_attribute'
+require 'webfile'
+
 
 module INV
 
@@ -57,7 +62,6 @@ class Item
 	@attributes
     end
 
-
     def forbid_attribute_combination( selected, illegal )
 	DB.instance.exec( 'insert into illegal_attributes ( item, selected_value, illegal_value ) values ( ' +  \
 			 db_pk.to_s + ',' + \
@@ -85,6 +89,46 @@ class Item
 	    end
 	end
 	@illegal_attributes
+    end
+
+    def find_files_of_type( type )
+	ret = Array.new
+	for f in self.files
+	    if f.get_type.db_pk == type.db_pk
+		ret.push( f )
+	    end
+	end
+	ret
+    end
+
+    def add_file( file )
+	DB.instance.exec( 'insert into item_file( web_file,item ) values ( ' + file.db_pk.to_s + ',' + db_pk.to_s + ' )' )
+	if @files != nil
+	    @files.push( file )
+	end
+    end
+
+    def rm_file( file )
+	DB.instance.exec( 'delete from item_file where web_file = ' + file.db_pk.to_s + ' and item = ' + db_pk.to_s  )
+	if @files != nil
+	    @files.delete_if { |x| x.db_pk == file.db_pk }
+	end
+    end
+
+    def files
+	if @files == nil
+	    @files = Array.new
+	    res = DB.instance.exec( 'select ' + WebFile::DB_COLUMN_SPEC + ' from ' + WebFile::DB_TABLE + ' where exists ( ' + \
+			     'select item_file.web_file from item_file where item_file.web_file = web_file.id and item_file.item = ' + db_pk.to_s + ')' );
+	    res.each do | tuple |
+		@files.push( WebFile.new( Util.DB2Hash( res, tuple ) ) )
+	    end
+	end
+	@files
+    end
+
+    def destroy
+	DB.instance.exec( 'delete from item where id = ' + db_pk.to_s )
     end
 end
 

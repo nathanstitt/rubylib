@@ -43,9 +43,7 @@ CREATE TABLE web_file (
 CREATE INDEX web_file_index1 ON web_file(file_type);
 CREATE INDEX web_file_index2 ON web_file(descrip);
 
-CREATE SEQUENCE item_file_seq;
 CREATE TABLE item_file (
-  id int default nextval('item_file_seq') primary key,
   web_file int not null
     REFERENCES web_file(id)
     MATCH FULL
@@ -58,6 +56,7 @@ CREATE TABLE item_file (
     ON UPDATE CASCADE
 );
 create index item_file_indx1 on item_file(item);
+create unique index item_file_indx2 on item_file(web_file,item);
 
 CREATE SEQUENCE category_seq;
 CREATE TABLE category (
