@@ -44,7 +44,6 @@ class Role
         ret
     end
 
-
     def to_s
 	@name
     end
@@ -56,9 +55,10 @@ class Role
     CATEGORY_MODIFY = Role.new( 4 )
     ATTR_MODIFY     = Role.new( 5 )
     USER_MODIFY     = Role.new( 6 )
-    SKU_CREATE      = Role.new( 7 )
-    CORP_MASTER     = Role.new( 8 )
-
+    USER_CREATE     = Role.new( 7 )
+    USER_ROLES      = Role.new( 8 )
+    SKU_CREATE      = Role.new( 9 )
+    CORP_MASTER     = Role.new( 10 )
 end # class roles
 
 end # class User

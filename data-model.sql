@@ -479,12 +479,14 @@ copy roles (id,name,description ) from stdin;
 3	SKU_MODIFY	modify skus and set up new skus
 4	CATEGORY_MODIFY	modify item categories and set up new ones
 5	ATTR_MODIFY	modify item and sku attributes
-6	USER_MODIFY	create or modify users
-7	SKU_CREATE	create skus
-8	CORP_MASTER	Administer Corporate Accounts
+6	USER_MODIFY	modify user accounts
+7	USER_CREATE	create user accounts
+8	USER_ROLES	assign user different roles
+9	SKU_CREATE	create skus
+10	CORP_MASTER	Administer Corporate Accounts
 \.
 
-SELECT pg_catalog.setval ('roles_seq', 7, true);
+SELECT pg_catalog.setval ('roles_seq', 10, true);
 
 
 
