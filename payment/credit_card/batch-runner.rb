@@ -2,16 +2,19 @@
 
 require 'nas/payment/credit_card/batch'
 
+@batches = Array.new
+NAS::Payment::CreditCard::Batch.incomplete{ | b | @batches.push(  b ) }
 
-NAS::Payment::CreditCard::Batch.incomplete do | batch |
+batches.each{ | batch |
+  #  res = NAS::Payment::CreditCard::Charge.from_batch( batch )
 
-    res = NAS::Payment::CreditCard::Charge.from_batch( batch )
+   #  if ! res['error'].empty?
+# 	batch.status='Error: ' + res['error']
+#     else
+# 	batch.status=res['approved'] + ' : ' + res['ordernum']
+#     end
+}
 
-    if ! res['error'].empty?
-	batch.status='Error: ' + res['error']
-    else
-	batch.status=res['approved'] + ' : ' + res['ordernum']
-    end
+sleep( 20 )
 
-    batch.complete=true
-end
+batches.each{ | batch | batch.complete=false }

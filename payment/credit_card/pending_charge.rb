@@ -25,7 +25,7 @@ class PendingCharge
     end
 
     def PendingCharge.all
-	res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE ' order by id desc') 
+	res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE + ' order by id desc') 
 	res.each do| row |
 	    yield PendingCharge.new( Util.DB2Hash( res, row ) )
 	end
