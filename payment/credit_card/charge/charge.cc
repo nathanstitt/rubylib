@@ -20,7 +20,7 @@
 static VALUE rb_cCharge;
 
 static const VALUE parent_module = rb_eval_string("NAS::Payment::CreditCard");
-static const ID rb_method_transaction = rb_intern("transaction");
+static const ID rb_method_transaction = rb_intern("charging_transaction");
 static const ID rb_method_authorization = rb_intern("authorization");
 static const ID rb_method_amount = rb_intern("amount");
 static const ID rb_method_to_s = rb_intern("to_s");
@@ -28,7 +28,7 @@ static const ID rb_method_to_s = rb_intern("to_s");
 
 VALUE
 Charge_from_batch( VALUE self, VALUE batch ){
-
+ 
 	char buf[4096];
 	LinkPointTransaction lpt;
 

@@ -22,11 +22,11 @@ class Authorization
 	@charge_amount=should_charge
     end
 
-    def transaction
-	@tran = DB.instance.singleval("select transaction from cc_authorizations where sono = #{@sono} order by amount desc limit 1") if ! @tran
-	@tran
+  
+    def charging_transaction
+	@ch_tran = DB.instance.singleval("select transaction from cc_authorizations where sono = #{@sono} order by amount desc limit 1") if ! @ch_tran
+	@ch_tran
     end
-    
 
     def avs_explanation
 	avs=@avs_code[ 0...2 ]
