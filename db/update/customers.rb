@@ -71,7 +71,7 @@ module Update
 
 	    sql=<<-EOS
 	    insert into users
-              select distinct on( upper(custno) )
+              select distinct on( lower(custno) )
 	        nextval( 'users_seq'), 
 	        custno,
 		company,
@@ -103,9 +103,7 @@ module Update
 	    from 
 	        arcust 
 	    where 
-	        custno is not null
-	    and
-		not exists( select 1 from users where upper(arcust.custno) = upper(users.code ) )
+		not exists( select 1 from users where lower(arcust.custno) = lower(users.code ) )
 	    EOS
 	    yield ['insert new records', sql ]
 	end
