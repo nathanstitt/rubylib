@@ -2,8 +2,8 @@
 
 require 'nas/payment/credit_card/batch'
 
-@batches = Array.new
-NAS::Payment::CreditCard::Batch.incomplete{ | b | @batches.push(  b ) }
+batches = Array.new
+NAS::Payment::CreditCard::Batch.incomplete{ | b | batches.push(  b ) }
 
 batches.each{ | batch |
   #  res = NAS::Payment::CreditCard::Charge.from_batch( batch )
