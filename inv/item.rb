@@ -21,32 +21,21 @@ class Item < ItemBase
     def initialize( var )
 	initialize_vars( var )
 	super( db_pk )
-	@skus = read_skus( DB.instance )
-    end
-
-    def skus
-	readskus if ! @skus
-	@skus
     end
 
     def add_sku( sku )
-	readskus if ! @skus
 	DB.instance.exec('insert into sku_items ( sku, item ) values (' << sku.db_pk.to_s << ',' << db_pk.to_s << ')' )
-	@skus.push( sku )
+	skus.push( sku )
     end
 
     def rm_sku( sku )
 	DB.instance.exec('delete from sku_items where sku = ' << sku.db_pk.to_s << ' and item = ' << db_pk.to_s )
-	if  @skus
-	    @skus.delete( sku )
-	end
+	skus.delete( sku )
     end
-    
+
     def rm_all_skus
 	DB.instance.exec('delete from sku_items where item = ' << db_pk.to_s )
-	if  @skus
-	    @skus.clear
-	end
+	skus.clear
     end
 
     def categories
@@ -135,17 +124,6 @@ class Item < ItemBase
 	end
     end
 
-
-    def attribute_order
-	read_attribute_order if ! @attribute_order
-	@attribute_order
-    end
-
-    def get_attribute_order(attribute)
-	read_attribute_order if ! @attribute_order
-	@attribute_order[ attribute.db_pk ]
-    end
-
     def set_attribute_order(attribute,order)
 	read_attribute_order if ! @attribute_order
 	@attribute_order[ attribute.db_pk ] = order
@@ -159,19 +137,6 @@ class Item < ItemBase
 	    DB.instance.exec( 'delete from attribute_order where item=' << db_pk.to_s << ' and attribute_id=' << attribute.db_pk.to_s  )
 	end
     end
-
-#     def sku_attributes
-# 	if ! @sku_attributes
-# 	    readskus if ! @skus
-# 	    @sku_attributes = Array.new
-# 	    for sku in @skus
-# 		for attr in sku.attributes
-# 		    @sku_attributes.push(attr) if ! @sku_attributes.include?( attr )
-# 		end
-# 	    end
-# 	end
-# 	@sku_attributes
-#     end
 
     def sku_attribute_values
 	if ! @sku_attribute_values
@@ -201,18 +166,18 @@ class Item < ItemBase
 	ret
     end
 
-    def attribute_values_for_pass( pass, selected_vals )
-	ret=Array.new
-	attributes = attribute_order[ pass ]
-	if attributes
-	    for attrib in attributes
-		for sku in skus_with_attribute_values( selected_vals )
-		    ret.push( sku ) if sku.has_attribute? attrib
-		end
-	    end
-	end
-	ret
-    end
+#     def attribute_values_for_pass( pass, selected_vals )
+# 	ret=Array.new
+# 	attributes = attribute_order[ pass ]
+# 	if attributes
+# 	    for attrib in attributes
+# 		for sku in skus_with_attribute_values( selected_vals )
+# 		    ret.push( sku ) if sku.has_attribute? attrib
+# 		end
+# 	    end
+# 	end
+# 	ret
+#     end
 
 #     def attributes_for_pass( pass, selected_vals )
 # 	ret=Array.new
@@ -470,9 +435,6 @@ class Item < ItemBase
     end
 
 
-    def readskus
-	@skus = read_skus( DB.instance )
-    end
   #  private :readskus
 
 end

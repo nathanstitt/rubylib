@@ -9,30 +9,94 @@
 #include <libpq-fe.h>
 #include <iostream>
 #include <list>
-
+#include <map>
+#include <sstream>
 #include "combo_gen.h"
 #include "item_base.h"
 
 static const size_t HASH_M = 49409;
-static const ID db_pk = rb_intern("db_pk");
+static const ID rb_method_db_pk = rb_intern("db_pk");
+static const ID rb_method_to_s = rb_intern("to_s");
+static const ID rb_method_attribute = rb_intern("attribute");
 
 item_storage::item_storage(){
 	attr_order = new attr_order_t;
-	sku_attributes = new sku_attributes_t;
 	sku_attribute_values = new sku_attribute_values_t;
-	attributes = new attributes_t;
+	
 	attribute_values_sku = new attribute_values_sku_t;
+	values_attribute = new values_attribute_t;
+	attribute_values = new attribute_values_t;
 }
 
 
 
 item_storage::~item_storage(){
 	delete attr_order;
-	delete sku_attributes;
+
 	delete sku_attribute_values;
-	delete attributes;
+	delete attribute_values;
 	delete attribute_values_sku;
+	delete values_attribute;
 }
+
+
+std::set<VALUE>
+item_storage::sku_attributes( const sku_attribute_values_t::iterator &attr_values ){
+
+	std::set<VALUE> ret;
+
+	// did we find any?
+	if ( sku_attribute_values->end() != attr_values ){
+
+		// loop through each value
+		for ( set_value_t::iterator attr_value = attr_values->second.begin(); attr_values->second.end() != attr_value; ++attr_value ){
+
+			// look up the attribute for the value
+			values_attribute_t::iterator attr = values_attribute->find( *attr_value );
+			if ( values_attribute->end() != attr ){
+				ret.insert( attr->second );
+			}
+		}
+
+	}
+	return ret;
+}
+
+
+
+std::set<VALUE>
+item_storage::sku_attributes( VALUE sku ){
+
+	// find the values that the sku holds
+	return sku_attributes( sku_attribute_values->find( sku ) );
+
+}
+
+VALUE
+item_storage::sku_attribute_value_for_attribute( VALUE sku, VALUE attribute ){
+	VALUE ret = 0;
+	// first find the attribute values the sku holds
+	sku_attribute_values_t::iterator it = sku_attribute_values->find( sku );
+	// did we find anything?
+	if ( sku_attribute_values->end() != it ){
+
+		// loop through each attribute_value.. 
+		for ( set_value_t::iterator attr_val = it->second.begin(); it->second.end() != attr_val; ++attr_val ){
+
+			// does the attribute value's attribute equal the one that we were passed?
+			values_attribute_t::iterator attr = values_attribute->find( *attr_val );
+
+			if ( attribute == attr->second ){
+				ret = *attr_val;
+				break;
+			}
+		}
+	}
+
+	return ret;
+}
+
+
 
 static VALUE cItemBase;
 
@@ -42,10 +106,19 @@ delete_item(item_storage *ptr){
 }
 
 
+static void
+skus_mark( item_storage *storage )
+{
+
+	rb_gc_mark( storage->skus );
+
+}
+
+
 static VALUE
 ItemBase_new( VALUE argc, VALUE *argv, VALUE self ){
 	item_storage *item=new item_storage;
-	VALUE obj =  Data_Wrap_Struct(self, 0, delete_item, item);
+	VALUE obj =  Data_Wrap_Struct(self, skus_mark, delete_item, item);
 	rb_obj_call_init(obj, argc, argv);
 	return obj;
 }
@@ -56,19 +129,9 @@ ItemBase_init( VALUE self, VALUE obj )
   	item_storage *item;
  	Data_Get_Struct(self, item_storage, item);
  	item->id = FIX2INT(obj);
+	read_skus( item );
 	return self;
 }
-
-
-static VALUE
-get_attribute( attributes_t *hash, int val ){
-	attributes_t::iterator it = hash->find(val);
-	if ( hash->end() == it  )
-		return 0;
-	else
-		return it->second;
-}
-
 
 static VALUE
 ItemBase_sku_attributes( VALUE obj )
@@ -94,21 +157,318 @@ ItemBase_sku_attributes( VALUE obj )
 	return ret;
 }
 
-static VALUE
-ItemBase_read_skus( VALUE obj, VALUE db )
-{
-	PGconn *conn;
-	int i,row,field;
-	item_storage *item;
-	char dest[10];
 
+static VALUE
+compute_hash(VALUE attr_val,size_t *hash )
+{
+	(*hash) += ( FIX2INT( rb_funcall( attr_val, rb_method_db_pk,0 ) ) * HASH_M );
+	return Qnil;
+}
+
+
+
+static VALUE
+ItemBase_attribute_values_for_attribute( VALUE obj, VALUE attribute, VALUE selected_values ){
+	item_storage *item;
 	Data_Get_Struct(obj, item_storage, item );
 
+	VALUE ret = rb_ary_new();
+	std::pair<attribute_values_sku_t::const_iterator,attribute_values_sku_t::const_iterator> skus;
+
+	if ( RARRAY(selected_values)->len ){
+		//  compute our hash by looking at each attribute values id
+		size_t hash = 0;
+
+		rb_iterate(RB_METHOD(rb_each), selected_values, RB_METHOD(compute_hash), (VALUE)&hash );
+
+		// now find all the skus that have the attribute values 
+		skus = item->attribute_values_sku->equal_range( hash );
+	} else {
+		skus = std::pair<attribute_values_sku_t::const_iterator,attribute_values_sku_t::const_iterator>( item->attribute_values_sku->begin(), item->attribute_values_sku->end() );
+	}
+
+	std::set<VALUE> found;
+	// loop through each one, inserting the value they have for the attribute into our return array
+	for ( attribute_values_sku_t::const_iterator sku=skus.first; skus.second != sku; ++sku ){
+		VALUE av = item->sku_attribute_value_for_attribute( sku->second, attribute );
+		if ( ( av ) && ( ! found.count( av ) ) ) {
+			found.insert( av );
+			rb_ary_push(ret,av);
+		}
+	}
+	return ret;
+}
+
+
+static VALUE
+ItemBase_attributes_for_pass( VALUE obj, VALUE pass_num, VALUE selected_values )
+{
+	item_storage *item;
+	int pass = FIX2INT( pass_num );
+	Data_Get_Struct(obj, item_storage, item );
+
+	if ( item->attr_order->size() <= pass ){
+		return rb_ary_new();
+	}
+
+	set_value_t *attributes = &(*(item->attr_order))[pass];
+
+	VALUE ret = rb_ary_new2( attributes->size() );
+
+	// if it's the first pass, shortcut the process and just return all attributes for that pass
+	if ( 1 == pass ) {
+		for ( set_value_t::const_iterator it = attributes->begin(); attributes->end() != it; ++it ){
+			rb_ary_push(ret, *it );
+		}
+	} else {
+
+		std::set<VALUE> tmp_attributes;
+
+		// find all the attributes that are possible for the given pass
+		
+		//  compute our hash by looking at each attribute values id
+		size_t hash = 0;
+		rb_iterate(RB_METHOD(rb_each), selected_values, RB_METHOD(compute_hash), (VALUE)&hash );
+
+		// now find all the skus that have those attribute values 
+		std::pair<attribute_values_sku_t::const_iterator,attribute_values_sku_t::const_iterator> skus = item->attribute_values_sku->equal_range( hash );
+		if ( skus.first == skus.second ){
+			// raise exception.. didn't find any skus with selected values
+		}
+
+		// now that we've found the skus, we need to narrow the attributes returned to only the one's held by the remaining skus
+		for ( attribute_values_sku_t::const_iterator sku=skus.first; skus.second != sku; ++sku ){
+
+			// look up the attributes that the sku holds
+			std::set<VALUE> skus_attributes = item->sku_attributes( sku->second );
+
+			// find the intersection of the attributes already found and the attributes held by the sku
+			std::set_intersection( attributes->begin(), attributes->end(), skus_attributes.begin(),skus_attributes.end(),
+					       std::insert_iterator<std::set<VALUE> >( tmp_attributes, tmp_attributes.begin() ) );
+
+			// swap them for the next sku loop
+			(*attributes) = tmp_attributes;
+			tmp_attributes.clear();
+//			std::cerr << "attributes has " << attributes->size() << " elements" << std::endl;
+		}
+		
+		for ( std::set<VALUE>::const_iterator it = attributes->begin(); attributes->end() != it; ++it ){
+			rb_ary_push(ret, *it );
+		}
+	}
+
+	return ret;
+}
+
+void
+validate_combo( item_storage *item, std::list< attribute_storage >::iterator attribute, std::list< attribute_storage >::iterator end, set_value_t values, VALUE rb_ary ){
+
+	bool is_end = false;
+	std::list< attribute_storage >::iterator next_attribute = attribute;
+
+	if ( ++next_attribute == end ){
+		is_end = true;
+	}
+
+	//	std::cout <<  "Testing: " << STR2CSTR( rb_funcall( attribute->attribute, rb_method_to_s,0 ) ) << "   is_end: " << is_end << std::endl;
+
+	for ( set_value_t::iterator attr_val = attribute->values.begin(); attr_val != attribute->values.end(); ++attr_val ){
+
+		//		std::cout <<  "          " << STR2CSTR( rb_funcall( *attr_val, rb_method_to_s,0  ) ) << std::endl;
+
+
+		if ( is_end ){
+			size_t hash = 0;
+
+			for ( set_value_t::iterator val=values.begin(); values.end() != val; ++val ){
+				compute_hash( *val, &hash );
+			}
+			compute_hash( *attr_val, &hash );
+
+			if ( ! item->attribute_values_sku->count( hash ) ) {
+			
+				std::stringstream msg;
+
+				msg << "No sku matches: ";
+
+				for ( set_value_t::iterator val=values.begin(); values.end() != val; ++val ){
+					VALUE a=rb_funcall( *val, rb_method_attribute,0 );
+					msg << STR2CSTR( rb_funcall( a, rb_method_to_s,0 ) )
+					    << "->" << STR2CSTR( rb_funcall( *val, rb_method_to_s,0 ) ) << "; ";
+				}
+				VALUE a=rb_funcall( *attr_val, rb_method_attribute,0 );
+				msg << STR2CSTR( rb_funcall( a, rb_method_to_s,0 ) )
+				    << "->" << STR2CSTR( rb_funcall( *attr_val, rb_method_to_s,0 ) ) << "; ";
+
+				rb_ary_push( rb_ary, rb_str_new2( msg.str().c_str() ) );
+			}
+
+		} else {
+			set_value_t tmp_values( values );
+			tmp_values.insert( *attr_val );
+			validate_combo( item, next_attribute, end, tmp_values, rb_ary );
+
+		}
+	}
+	
+}
+
+static VALUE
+ItemBase_error_messages( VALUE obj )
+{
+	item_storage *item;
+	Data_Get_Struct(obj, item_storage, item );
+
+	VALUE ret = rb_ary_new();
+	
+	std::list<VALUE> skus;
+
+	// loop through each pass.
+	for ( int pass=1; pass < item->attr_order->size(); ++pass ){
+
+		// get all the attributes that are possible for that pass
+		set_value_t *attributes = &(*(item->attr_order))[pass];
+		
+		// if it's the first pass, ensure that the sku has the attributes for that pass
+		if ( 1==pass ){
+			std::list< attribute_storage > attr_values;
+
+			// loop through each sku.
+			for ( sku_attribute_values_t::iterator sku = item->sku_attribute_values->begin(); item->sku_attribute_values->end() != sku; ++sku ) {
+
+
+ 				set_value_t sku_attribs = item->sku_attributes( sku );
+			
+ 				// if sku doesn't have all the attributes it should have in order to qualify for the first pass, then it's invalid
+ 				if ( ! std::includes( sku_attribs.begin(), sku_attribs.end(), attributes->begin(), attributes->end() ) ){
+					std::stringstream msg;
+					msg << STR2CSTR( rb_funcall( sku->first, rb_method_to_s,0 ) )
+					    << " Doesn't have all attributes needed to be included on pass 1";
+ 					rb_ary_push(ret,rb_str_new2(msg.str().c_str() ) );
+				} else {
+					for ( set_value_t::iterator attr = attributes->begin(); attributes->end() != attr; ++attr ){
+						set_value_t *avset;
+						bool found = false;
+						for ( std::list< attribute_storage >::iterator it=attr_values.begin(); attr_values.end() != it; ++it ){
+							if ( it->attribute == *attr ){
+								avset = &(it->values);
+								found = true;
+								break;
+							}
+						}
+						if ( ! found ) {
+							attr_values.push_back( attribute_storage( *attr ) );
+							avset=&( attr_values.back().values );
+						}
+						VALUE attr_val = item->sku_attribute_value_for_attribute( sku->first, *attr );
+						if ( attr_val && ! avset->count( attr_val )  ) {
+							avset->insert( attr_val );
+						}
+					}
+				}
+			}
+
+// 			for ( std::list< attribute_storage >::iterator it = attr_values.begin(); attr_values.end() != it; ++it ){
+// 				std::cout << STR2CSTR( rb_funcall( it->attribute, rb_method_to_s,0 ) ) << std::endl;
+// 				for ( set_value_t::iterator val=it->values.begin(); it->values.end() != val; ++val ){
+// 					std::cout << "          " << STR2CSTR( rb_funcall( *val, rb_method_to_s,0 ) ) << std::endl;
+// 				}
+// 			}
+
+			if ( ! attr_values.empty() ) {
+				validate_combo( item, attr_values.begin(),attr_values.end(),set_value_t(), ret ); 
+			}
+	
+		} else {
+			
+		}
+	}
+	
+	return ret;
+}
+
+
+
+static VALUE
+ItemBase_skus( VALUE obj )
+{
+	item_storage *item;
+	Data_Get_Struct(obj, item_storage, item );
+
+	return item->skus;
+}
+
+static VALUE
+ItemBase_get_attribute_order( VALUE obj, VALUE attr ){
+	item_storage *item;
+	Data_Get_Struct(obj, item_storage, item );
+
+	int ret=1;
+	for ( int pass=2; pass < item->attr_order->size(); ++pass ){
+		set_value_t *attributes = &(*(item->attr_order))[pass];
+		if ( attributes->count( attr ) ) {
+			ret=pass;
+			break;
+		}
+	}
+	return INT2FIX(ret);
+}
+
+
+static VALUE
+ItemBase_skus_with_values( VALUE obj, VALUE values )
+{
+	item_storage *item;
+	Data_Get_Struct(obj, item_storage, item );
+	size_t hash = 0;
+
+	rb_iterate(RB_METHOD(rb_each), values, RB_METHOD(compute_hash), (VALUE)&hash );
+
+
+	std::pair<attribute_values_sku_t::const_iterator,attribute_values_sku_t::const_iterator> skus = item->attribute_values_sku->equal_range( hash );
+	VALUE ret=rb_ary_new();
+	for ( attribute_values_sku_t::const_iterator sku=skus.first; skus.second != sku; ++sku ){
+		rb_ary_push(ret, sku->second );
+	}
+	return ret;
+}
+
+
+extern "C"
+void
+Init_ItemBase(){
+	cItemBase = rb_define_class("ItemBase", rb_cObject);
+	rb_define_singleton_method(cItemBase, "new", RB_METHOD(ItemBase_new),-1);
+	rb_define_method(cItemBase, "initialize", RB_METHOD(ItemBase_init), 1 );
+	rb_define_method(cItemBase, "sku_attributes", RB_METHOD(ItemBase_sku_attributes), 0 );
+	rb_define_method(cItemBase, "skus_with_values", RB_METHOD(ItemBase_skus_with_values ), 1 );
+	rb_define_method(cItemBase, "attributes_for_pass", RB_METHOD(ItemBase_attributes_for_pass), 2 );
+	rb_define_method(cItemBase, "attribute_values_for_attribute", RB_METHOD(ItemBase_attribute_values_for_attribute), 2 );
+	rb_define_method(cItemBase, "error_messages", RB_METHOD(ItemBase_error_messages), 0 );
+	rb_define_method(cItemBase, "skus",RB_METHOD(ItemBase_skus), 0 );
+	rb_define_method(cItemBase, "get_attribute_order", RB_METHOD(ItemBase_get_attribute_order), 1 );
+}
+
+
+
+
+void
+read_skus( item_storage *item )
+{
+	item->skus = rb_ary_new();
+	PGconn *conn;
+	VALUE db = rb_eval_string("DB.instance");
 	Data_Get_Struct(db, PGconn, conn);
+
+	int i,row,field;
+	char dest[10];
 
 	snprintf( dest,10,"%i",item->id );
 
 	VALUE 	cur_attr;
+
+	gnu::hash_map<int,VALUE> attributes;
+	gnu::hash_map<int,VALUE> attribute_values;
 
 	VALUE 	hash_c 	    = rb_eval_string("Hash");
 	VALUE 	inv 	    = rb_eval_string("INV");
@@ -119,12 +479,10 @@ ItemBase_read_skus( VALUE obj, VALUE db )
 	VALUE 	sku = rb_const_get(inv,sku_id);
 	VALUE 	attr 	 = rb_const_get(inv,attr_id);
 	VALUE 	attr_val = rb_const_get(inv,attr_val_id);
-	VALUE 	av;
+
 
 	ID 	new_method 	   = rb_intern("new");
 	ID 	find_method 	   = rb_intern("find");
-	ID 	reindex 	   = rb_intern("rehash");
-	ID 	hash_clear 	   = rb_intern("clear");
 	ID 	set_attribute 	   = rb_intern("attribute=");
 	ID 	push_attribute_val = rb_intern("push_attribute_value");
 
@@ -153,7 +511,6 @@ ItemBase_read_skus( VALUE obj, VALUE db )
 
 	VALUE hash = rb_hash_new();
 
-
  	for ( i=0; i<10; ++i ){
  		if ( dest[i] != '\0' )
  			sql[566+i] = dest[i];
@@ -174,8 +531,8 @@ ItemBase_read_skus( VALUE obj, VALUE db )
  		rb_raise(rb_eStandardError, "query failed");
 
  	VALUE cur_sku;
+	set_value_t *cur_attr_set;
 	set_value_t *sku_attr_vals;
-	set_value_t *sku_attrs;
  	char *aid="";
  	char *sid="";
 
@@ -183,14 +540,12 @@ ItemBase_read_skus( VALUE obj, VALUE db )
  	rb_hash_aset( hash,name, rb_str_new2("test" ) );
  	rb_hash_aset( hash,type_id, INT2FIX(1) );
 
-	VALUE skus = rb_ary_new();
-
 	gnu::hash_map<int,bool> dup_check;
 
 	std::list<size_t> sku_values;
 
  	for ( row=0; row<PQntuples(res); ++row ){
- 	       	rb_funcall( hash,hash_clear,0 );
+ 	       	
    		if ( PQgetvalue(res,row,3)[0] == 'f' ) {
 			rb_hash_aset( hash,webonly,Qfalse );
  		} else {
@@ -201,7 +556,6 @@ ItemBase_read_skus( VALUE obj, VALUE db )
  		rb_hash_aset( hash,descrip,rb_str_new2(PQgetvalue(res,row,5 ) ) );
 
  		rb_hash_aset( hash,um,rb_str_new2(PQgetvalue(res,row,6 ) ) );
-
 
 		rb_hash_aset( hash,price1,rb_float_new( strtod( PQgetvalue(res,row,7 ),NULL) ) );
 		rb_hash_aset( hash,level1,INT2FIX( atoi( PQgetvalue(res,row,8 ) ) ) );
@@ -220,6 +574,7 @@ ItemBase_read_skus( VALUE obj, VALUE db )
 		rb_hash_aset( hash,attribute_id,INT2FIX( atoi( PQgetvalue(res,row,21 ) ) ) );
 		rb_hash_aset( hash,value,rb_str_new2(PQgetvalue(res,row,22 ) ) );
 
+		// create sku if the sku id column has changed
   		if ( strncmp( PQgetvalue(res,row,0), sid, 15 ) ) {
  			if ( ! sku_values.empty() ){
 				std::vector<size_t> elements( sku_values.begin(), sku_values.end() );
@@ -248,31 +603,42 @@ ItemBase_read_skus( VALUE obj, VALUE db )
 				item->sku_attribute_values->insert( sku_attribute_values_t::value_type( cur_sku,set_value_t() ) );
 			sku_attr_vals = &(tmp1.first->second);
 
-			// create an entry in our sku_attributes hash
-			std::pair<sku_attributes_t::iterator, bool> tmp2 = 
-				item->sku_attributes->insert( sku_attributes_t::value_type( cur_sku,set_value_t() ) );
-			sku_attrs = &(tmp2.first->second);
-
-			rb_ary_push(skus,cur_sku);
-			
+			rb_ary_push(item->skus,cur_sku);
     		}
 
-		//  if field isn't null then we have to assign the attribute to a sku
-		if ( ! PQgetisnull( res,row,1) ) {
 
+		// if the attribute value field is not null then we need to add
+		// the attribute value to the sku
+		if (! PQgetisnull( res,row,2) ) {
+
+			int avid =  atoi( PQgetvalue(res,row,2) );
+			VALUE av;
+			// we now find or create the attribute value that the id refers to.
+			gnu::hash_map<int,VALUE>::iterator attr_v_it =  attribute_values.find( avid );
+			if ( attribute_values.end() == attr_v_it ){
+				rb_hash_aset( hash,id, INT2FIX( avid ) );
+				av = rb_funcall( attr_val, new_method,1,hash );	
+				attribute_values.insert( gnu::hash_map<int,VALUE>::value_type( avid,av ) );
+			} else {
+				av = attr_v_it->second;
+			}
 			// convert attribute id to int
 			int i_aid = atoi( PQgetvalue(res,row,1) );
 
-			// check and see if we've created it already
-			VALUE tmp_attr=get_attribute(item->attributes, i_aid );
-			// nope
-			if ( ! tmp_attr ) {
+			// we now find or create the attribute that the value refers to.
+			gnu::hash_map<int,VALUE>::iterator attr_it =  attributes.find( i_aid );
+
+			if ( attributes.end() == attr_it ){
+				
 				// set our hash id for the use of the new attribute
 				rb_hash_aset( hash,id, INT2FIX( i_aid ) );
+
 				// and create it
 				cur_attr=rb_funcall( attr, find_method,1,hash );
-				// now we insert it into our attributes hash so we don't create it again for a different sku
-				item->attributes->insert( attributes_t::value_type(i_aid, cur_attr ) );
+
+				// insert it into our hash so we don't recreate it later
+				attributes.insert( gnu::hash_map<int,VALUE>::value_type( i_aid,cur_attr ) );
+
 				// see if this attribute has an order associated with it
 				// if it does not then we default to one
 				int element=1;
@@ -284,181 +650,32 @@ ItemBase_read_skus( VALUE obj, VALUE db )
 				if ( item->attr_order->size() <= element ) {
 					item->attr_order->resize( element+1 );
 				}
+				
+				std::pair<attribute_values_t::iterator,bool> ret = item->attribute_values->insert( attribute_values_t::value_type( cur_attr, set_value_t() ) );
+				cur_attr_set = &(ret.first->second);
+
 				// and insert it into the vector
 				(*(item->attr_order))[element].insert( cur_attr );
 			} else {
-				cur_attr=tmp_attr;
+				cur_attr = attr_it->second;
+				cur_attr_set =  &(item->attribute_values->find( cur_attr )->second);
+				
 			}
-			// insert it into the std::set of attributes for the current sku
-			sku_attrs->insert( cur_attr );
-		}
 
-		if (! PQgetisnull( res,row,2) ) {
-			int avid =  atoi( PQgetvalue(res,row,2) );
-			rb_hash_aset( hash,id, INT2FIX( avid ) );
-
-			av = rb_funcall( attr_val, new_method,1,hash );
+			// insert the mapping between the attribute value and the attribute
+			item->values_attribute->insert( values_attribute_t::value_type( av,cur_attr ) );
 
 			sku_values.push_back( avid );
+			cur_attr_set->insert( av );
 			sku_attr_vals->insert( av );
+
 			rb_funcall( av, set_attribute,1,cur_attr );
+
 			rb_funcall( cur_sku, push_attribute_val,1,av );
    		}
+
 	}
 
 	PQclear(res);
-	return skus;
+
 }
-
-static VALUE
-compute_hash(VALUE attr_val,size_t *hash )
-{
-	(*hash) += ( FIX2INT( rb_funcall( attr_val, db_pk,0 ) ) * HASH_M );
-	return Qnil;
-}
-
-
-static VALUE
-ItemBase_attributes_for_pass( VALUE obj, VALUE pass_num, VALUE selected_values )
-{
-	item_storage *item;
-	int pass = FIX2INT( pass_num );
-	Data_Get_Struct(obj, item_storage, item );
-
-	std::cout << "Have " << item->attr_order->size() << " paes recorded; currently trying " <<  pass_num << std::endl;
-	if ( item->attr_order->size() <= pass ){
-		return 	rb_ary_new();
-	}
-
-	set_value_t *attributes = &(*(item->attr_order))[pass];
-
-	VALUE ret = rb_ary_new2( attributes->size() );
-
-	std::cerr << "Found: " << attributes->size() << " attributes for pass " << pass << std::endl;
-	
-	// if it's the first pass, shortcut the process and just return all attributes for that pass
-	if ( 1 == pass ) {
-		for ( set_value_t::const_iterator it = attributes->begin(); attributes->end() != it; ++it ){
-			rb_ary_push(ret, *it );
-		}
-	} else {
-
-		std::set<VALUE> tmp_attributes;
-
-		// find all the attributes that are possible for the given pass
-		
-		//  compute our hash by looking at each attribute values id
-		size_t hash = 0;
-		rb_iterate(RB_METHOD(rb_each), selected_values, RB_METHOD(compute_hash), (VALUE)&hash );
-
-		// now find all the skus that have those attribute values 
-		std::pair<attribute_values_sku_t::const_iterator,attribute_values_sku_t::const_iterator> skus = item->attribute_values_sku->equal_range( hash );
-		if ( skus.first == skus.second ){
-			// raise exception.. didn't find any skus with selected values
-		}
-		std::cerr << "Found " << item->attribute_values_sku->count( hash ) << " elements out of " << item->attribute_values_sku->size() << std::endl;
-		std::cerr << "attributes has " << attributes->size() << " elements" << std::endl;
-
-		// now that we've found the skus, we need to narrow the attributes returned to only the one's held by the remaining skus
-		for ( attribute_values_sku_t::const_iterator sku=skus.first; skus.second != sku; ++sku ){
-
-			// look up the attributes that the sku holds
-			sku_attributes_t::iterator it = item->sku_attributes->find( sku->second );
-			
-			// find the intersection of the attributes already found and the attributes held by the sku
-			std::set_intersection( attributes->begin(), attributes->end(), it->second.begin(),it->second.end(),
-					       std::insert_iterator<std::set<VALUE> >( tmp_attributes, tmp_attributes.begin() ) );
-
-			// swap them for the next sku loop
-			(*attributes) = tmp_attributes;
-			tmp_attributes.clear();
-//			std::cerr << "attributes has " << attributes->size() << " elements" << std::endl;
-		}
-		
-		for ( std::set<VALUE>::const_iterator it = attributes->begin(); attributes->end() != it; ++it ){
-			rb_ary_push(ret, *it );
-		}
-	}
-
-	
-	return ret;
-}
-
-
-static VALUE
-ItemBase_invalid_skus( VALUE obj )
-{
-	item_storage *item;
-	Data_Get_Struct(obj, item_storage, item );
-
-	VALUE ret = rb_ary_new();
-
-	//  first we loop through each sku.
-	for ( sku_attribute_values_t::iterator sku = item->sku_attribute_values->begin(); item->sku_attribute_values->end() != sku; ++sku ) {
-
-		// now loop through each pass.
-		for ( int pass=0; pass < item->attr_order->size(); ++pass ){
-
-			// get all the attributes that are possible for that pass
-			set_value_t *attributes = &(*(item->attr_order))[pass];
-
-			// if it's the first pass, just ensure that the sku has the attributes for that pass
-			if ( 1==pass ){
-				sku_attributes_t::iterator sku_attribs_it = item->sku_attributes->find( sku->first );
-				if ( item->sku_attributes->end() == sku_attribs_it ){
-					// throw exception??? should always be here
-					std::cerr << sku->first << " Didn't find sku from item->sku_attribute_values in item->sku_attributes" << std::endl;
-				} else {
-					if ( ! std::includes( sku_attribs_it->second.begin(), sku_attribs_it->second.end(),
-							      attributes->begin(), attributes->end() ) ){
-
-						VALUE array=rb_ary_new2(2);
-						rb_ary_push(array,sku->first);
-						rb_ary_push(array,rb_str_new2("Doesn't have all attributes needed to be selected on pass 1") );
-						rb_ary_push(ret,array);
-
-					}
-				}
-			}
-			// FIXME finish other passes
-			
-		}
-
-	}
-	return ret;
-}
-
-
-
-static VALUE
-ItemBase_skus_with_values( VALUE obj, VALUE values )
-{
-	item_storage *item;
-	Data_Get_Struct(obj, item_storage, item );
-	size_t hash = 0;
-
-	rb_iterate(RB_METHOD(rb_each), values, RB_METHOD(compute_hash), (VALUE)&hash );
-
-
-	std::pair<attribute_values_sku_t::const_iterator,attribute_values_sku_t::const_iterator> skus = item->attribute_values_sku->equal_range( hash );
-	VALUE ret=rb_ary_new();
-	for ( attribute_values_sku_t::const_iterator sku=skus.first; skus.second != sku; ++sku ){
-		rb_ary_push(ret, sku->second );
-	}
-	return ret;
-}
-
-
-extern "C"
-void
-Init_ItemBase(){
-	cItemBase = rb_define_class("ItemBase", rb_cObject);
-	rb_define_singleton_method(cItemBase, "new", RB_METHOD(ItemBase_new),-1);
-	rb_define_method(cItemBase, "initialize", RB_METHOD(ItemBase_init), 1 );
-	rb_define_method(cItemBase, "read_skus", RB_METHOD(ItemBase_read_skus), 1 );
-	rb_define_method(cItemBase, "sku_attributes", RB_METHOD(ItemBase_sku_attributes), 0 );
-	rb_define_method(cItemBase, "skus_with_values", RB_METHOD(ItemBase_skus_with_values ), 1 );
-	rb_define_method(cItemBase, "attributes_for_pass", RB_METHOD(ItemBase_attributes_for_pass), 2 );
-	rb_define_method(cItemBase, "invalid_skus", RB_METHOD(ItemBase_invalid_skus), 0 );
-}
-

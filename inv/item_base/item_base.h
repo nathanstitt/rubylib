@@ -66,34 +66,56 @@ char sql[] = "select " \
 // a set that holds values.. duh :)
 typedef std::set<VALUE>  set_value_t;
 
-// map of attribute id to attribute class
-typedef gnu::hash_map<int,VALUE> 	attributes_t;
-
 // map of pass number to attributes in that pass
 typedef std::vector<set_value_t> attr_order_t;
 
-// map of sku object to the attribute objects it has
-typedef gnu::hash_map<VALUE,set_value_t > sku_attributes_t;
-
-// map of sku object to the attribute_value object it has
+// map of sku object to the attribute_value objects it has
 typedef gnu::hash_map<VALUE,set_value_t> sku_attribute_values_t;
+
+// map of attribute value objects to the attribute object they have
+typedef gnu::hash_map<VALUE,VALUE> values_attribute_t;
 
 // map of each attribute value combination to the skus that contain them
 typedef gnu::hash_multimap<size_t,VALUE> 	attribute_values_sku_t;
 
+// map of attribute objects to the attribute value object they have
+typedef gnu::hash_map<VALUE,set_value_t> attribute_values_t;
 
 struct item_storage
 {
 	item_storage();
 	~item_storage();
-	int 			 id;
-	attributes_t *attributes;
-	attr_order_t 		*attr_order;
+	
+	set_value_t 	sku_attributes( VALUE sku );
+	set_value_t 	sku_attributes( const sku_attribute_values_t::iterator &sku );
+	VALUE           sku_attribute_value_for_attribute( VALUE sku, VALUE attribute );
+
+	// array holding our skus
+	VALUE 	skus;
+
+	// id of item
+	int 	id;
+
+	attr_order_t 	        *attr_order;
+
+	attribute_values_t      *attribute_values;
+
 	sku_attribute_values_t 	*sku_attribute_values;
-	sku_attributes_t 	*sku_attributes;
+
+	values_attribute_t      *values_attribute;
+
 	attribute_values_sku_t  *attribute_values_sku;
 };
 
+struct attribute_storage {
+	attribute_storage( VALUE val ){
+		attribute=val;
+	}
+	VALUE attribute;
+	set_value_t values;
+};
+
+void read_skus( item_storage *item );
 
 // char sql[800] = "select " \
 // "sku.id as sid, " \

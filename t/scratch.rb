@@ -37,12 +37,12 @@ end
 
 begin
     i = INV::Item.new( 12 )
-    puts i.readskus.type.to_s
-puts '------------'
-puts i.skus.first.code
-for av in i.skus.first.attribute_values
-    puts av.attribute.db_pk.to_s + ' | ' + av.attribute.to_s + ' | ' + av.to_s
-end
+
+# puts '------------'
+# puts i.skus.first.code
+# for av in i.skus.first.attribute_values
+#     puts av.attribute.db_pk.to_s + ' | ' + av.attribute.to_s + ' | ' + av.to_s
+# end
 avs = Array[
     INV::AttributeValue.new( 233),
     INV::AttributeValue.new( 235),
@@ -50,14 +50,28 @@ avs = Array[
     INV::AttributeValue.new( 236),
 ]
 
-puts '------------'
-    attrs = i.attributes_for_pass( 1,  avs )
-    for attr in attrs
-	puts attr.to_s
+ puts '------------'
+     attrs = i.attributes_for_pass( 1,  avs )
+     for attr in attrs
+ 	puts attr.to_s
+     end
+ puts '------------'
+
+for ms in i.invalid_skus
+    if ms.is_a? Array
+	puts ms.first.to_s + " : " << ms[1].to_s
+    else
+	puts ms.to_s
     end
+end
 
-puts i.invalid_skus
-
+# puts '------------'
+# avs=i.attributes_for_pass( 1,  avs ).first
+# puts avs
+# for av in i.attribute_values_for_attribute( avs,Array.new )
+#     puts '     ' <<  av.to_s
+# end
+# puts '------------'
 rescue Exception
 
     puts $!
