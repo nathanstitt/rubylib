@@ -59,7 +59,7 @@ class SalesReport
 	    for payment in payments
 		line =  '<b>Payment: ' + payment.name_of + '         ' + payment.amount.to_s
 		if payment.change != 0
-		    line += '    Change: ' + payment.change.to_s + '   Total ' + payment.change.to_s
+		    line += '    Change: ' + payment.change.to_s + '   Total ' + payment.total.to_s
 		end
 		line += '  REF# ' + payment.transaction_id if ( payment.transaction_id ) && ( ! payment.transaction_id.empty? )
 		line += '</b>'
