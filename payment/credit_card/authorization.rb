@@ -11,8 +11,8 @@ class Authorization
 
     DB_TABLE = 'cc_authorizations'
     DB_SEQ = 'cc_authorizations_seq'
-    DB_FIELDS = Array[ 'id','should_charge','parent','transaction','sono','name','ponum','amount','avs_code','error','TIMEdate_recorded','charged_from','charged_by','comments','approved' ]
-    
+    DB_FIELDS = Array[ 'id','should_charge','transaction','sono','amount','name','avs','descrip','allmed_approved','charged_from','charged_by','TIMEdate_recorded','used','status','processor_approved' ]
+
     include DB::Row
 
     attr_accessor :charge_amount
@@ -29,7 +29,7 @@ class Authorization
 
     def charging_transaction
 	if ! @ch_tran
-	    @ch_tran=DB.instance.singleval("select transaction from cc_authorizations where sono = #{DB.quote(@sono)} and amount >= #{DB.quote(@charge_amt)} and used='f' order by amount asc limit 1") 
+	    @ch_tran=DB.instance.singleval("select transaction from cc_authorizations where sono = #{DB.quote(@sono)} and amount >= #{DB.quote(@charge_amt)} and used='f' and processor_approved='t' order by amount asc limit 1") 
 	    @ch_tran=@transaction if ! @ch_tran
 	end
 	@ch_tran 

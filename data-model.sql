@@ -684,30 +684,26 @@ create table credit_cards(
 CREATE SEQUENCE cc_authorizations_seq;
 create table cc_authorizations (
 	id int default nextval('cc_authorizations_seq') primary key,
-	used boolean not null default 'f',
+	should_charge numeric not null,
+	transaction text not null,
+	sono text not null,
+	amount numeric not null,
+	name text not null,
+	avs text not null,
+	descrip text not null,
+	allmed_approved boolean not null,
+	charged_by text not null,
+	charged_from text not null,
+	date_recorded timestamp not null,
+	comments text null
 	card_id int null
 		REFERENCES cc_authorizations(id)
 		MATCH FULL
 		ON DELETE CASCADE
 		ON UPDATE CASCADE,
-	should_charge numeric not null,
-	parent int null
-		REFERENCES cc_authorizations(id)
-		MATCH FULL
-		ON DELETE CASCADE
-		ON UPDATE CASCADE,
-	transaction text not null,
-	sono text not null,
-	amount numeric not null,
-	name text not null,
-	ponum text not null,
-	avs_code text not null,
-	error text null,
-	approved boolean not null,
-	charged_by text not null,
-	charged_from text not null,
-	date_recorded timestamp not null,
-	comments text null
+	used boolean not null default 'f',
+	status text not null,
+	processor_approved boolean not null
 );
 create unique index cc_authorizations_indx1 on cc_authorizations( id );
 create unique index cc_authorizations_indx2 on cc_authorizations( transaction );
