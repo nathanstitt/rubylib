@@ -128,6 +128,8 @@ class UpdateSlave
 		yield [ true, msg + 'OK' ] if success
 	    end
 	    begin
+		success = true
+
 		msg="Inserting records for #{name} - "
 		comma.reset
 		sql="insert into #{name} ("
@@ -143,7 +145,7 @@ class UpdateSlave
 		msg += "Failed #{$!.to_s} - sql: #{DB.instance.last_sql}"
 		yield [ false, msg ]
 	    end
-	    yield [ true, msg + 'OK' ] if succes
+	    yield [ true, msg + 'OK' ] if success
 	    if name == 'table_updates'
 		table_updates{ | res | yield res }
 	    end
