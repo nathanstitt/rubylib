@@ -26,6 +26,7 @@ class CorpAccount
 	ret
     end
 
+
     def members
 	ret = Array.new
 	res =  DB.instance.exec( 'select corp_users.user_id from corp_users where corp_users.corp_id  = ' << db_pk.to_s )
@@ -33,6 +34,14 @@ class CorpAccount
 	    ret.push( User.load( tuple.first ) )
 	end
 	ret
+    end
+
+    def destroy
+	if admins.empty? && members.empty?
+	    DB.instance.exec( 'delete from corp_accounts where id  = ' << db_pk.to_s )
+	else
+	   raise "Unable to delete #{name} while having Users or Admins"
+	end
     end
 
     def CorpAccount.all
