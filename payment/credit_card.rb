@@ -20,7 +20,7 @@ class CreditCard <  DBTables::CreditCards
 
     def address
 	ret=address1
-	ret += "\n" + addres2 if address2 && ! address2.empty?
+	ret += "\n" + address2 if address2 && ! address2.empty?
 	return ret
     end
 
