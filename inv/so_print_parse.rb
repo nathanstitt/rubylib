@@ -151,7 +151,7 @@ class ParseSO
     def make_address( lines )
 
 	addr = Hash.new
-	while lines.size > 4
+	while lines.size > 4 || lines[ lines.size ].length < 6
 	    lines.pop
 	end
 	last = lines.pop
@@ -162,7 +162,6 @@ class ParseSO
 	    addr['unparsable']=last
 	end
 
-	
 	if lines.size == 3
 	    line2 = lines[2].strip
 	    line1 = lines[1].strip

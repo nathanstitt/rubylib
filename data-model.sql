@@ -704,6 +704,8 @@ create table ups_packages (
   tracking text,
   occured timestamp not null default now()
 );
+CREATE index ups_packages_indx1 on ups_packages (occured);
+
 
 create sequence tracking_sku_xref_seq;
 create table tracking_sku_xref (

@@ -192,31 +192,13 @@ pair_iterate( VALUE str, list<pair<string,string> > *cont ){
 	return Qtrue;
 }
 
-VALUE
-DBTable_matching( VALUE klass, VALUE val ){
-	
-	VALUE retarray = rb_ary_new();
- 	stringstream sql;
-	Table *table = get_table( klass );
-	Comma comma;
-	VALUE (*m1)(long unsigned int);
-	VALUE (*m2)(...);
-	m1 = (VALUE (*)(long unsigned int))RB_METHOD(rb_each);
-	m2 = (VALUE (*)(...))RB_METHOD(pair_iterate);
-	list<pair<string,string> > finding_fields;
 
-	rb_iterate(m1, val, m2, (VALUE)&finding_fields);
-	sql << "select " << field_str( table, true ) << " from " << table->db_name << " where ";
-	bool first = true;
-	for ( list<pair<string,string> >::const_iterator field=finding_fields.begin(); field != finding_fields.end(); ++field ){
-		if ( table->fields.count( field->first ) ){
-			if ( ! first ) sql << " and ";
-			sql << table->db_name << '.' << field->first << '=' << quote( field->second );
-			if ( first ) first = false;
-		}
-	}
+	
+VALUE
+exec_query( VALUE klass, Table *table, string sql ){
+	VALUE retarray = rb_ary_new();
  	PGconn *conn = db_conn();
-	PGresult *res=PQexec( conn, sql.str().c_str() );
+	PGresult *res=PQexec( conn, sql.c_str() );
 	for (int row = 0; row < PQntuples(res); ++row) {
 		VALUE array = rb_ary_new2( table->fields.size()+1 );
 		rb_ary_push( array, to_rb_value(table->pk_type, PQgetvalue(res, row, 0) ) );
@@ -242,6 +224,47 @@ DBTable_matching( VALUE klass, VALUE val ){
 	} else {
 		return retarray;
 	}
+}
+
+VALUE
+DBTable_all( VALUE klass ){
+ 	stringstream sql;
+	Table *table = get_table( klass );
+	sql << "select " << field_str( table, true ) << " from " << table->db_name;
+	return exec_query( klass, table, sql.str() );
+}
+
+
+VALUE
+DBTable_matching_sql( VALUE klass, VALUE where ){
+ 	stringstream sql;
+	Table *table = get_table( klass );
+	sql << "select " << field_str( table, true ) << " from " << table->db_name << " where " << STR2CSTR( where );
+	return exec_query( klass, table, sql.str() );
+}
+
+VALUE
+DBTable_matching( VALUE klass, VALUE val ){
+ 	stringstream sql;
+	Table *table = get_table( klass );
+	Comma comma;
+	VALUE (*m1)(long unsigned int);
+	VALUE (*m2)(...);
+	m1 = (VALUE (*)(long unsigned int))RB_METHOD(rb_each);
+	m2 = (VALUE (*)(...))RB_METHOD(pair_iterate);
+	list<pair<string,string> > finding_fields;
+
+	rb_iterate(m1, val, m2, (VALUE)&finding_fields);
+	sql << "select " << field_str( table, true ) << " from " << table->db_name << " where ";
+	bool first = true;
+	for ( list<pair<string,string> >::const_iterator field=finding_fields.begin(); field != finding_fields.end(); ++field ){
+		if ( table->fields.count( field->first ) ){
+			if ( ! first ) sql << " and ";
+			sql << table->db_name << '.' << field->first << '=' << quote( field->second );
+			if ( first ) first = false;
+		}
+	}
+	return exec_query( klass, table, sql.str() );
 }
 
 VALUE
@@ -469,6 +492,8 @@ DBTable_create( const std::string &name ){
 	rb_define_singleton_method(obj, "table", RB_METHOD(DBTable_singleton_table),0);
 	rb_define_singleton_method(obj, "pk_name", RB_METHOD(DBTable_singleton_pk_name),0);
 	rb_define_singleton_method(obj, "matching", RB_METHOD(DBTable_matching),1);
+	rb_define_singleton_method(obj, "all", RB_METHOD(DBTable_all),0);
+	rb_define_singleton_method(obj, "matching_sql", RB_METHOD(DBTable_matching_sql),1);
 	rb_define_singleton_method(obj, "comparison_field=", RB_METHOD(DBTable_set_comparison_field),1);
 
 	rb_define_method(obj, "table", RB_METHOD(DBTable_table),0);

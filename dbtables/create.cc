@@ -179,7 +179,7 @@ make_date( char *value ){
 
 bool
 ensure_compatible_types( const std::string &field, const std::string &type, VALUE val ){
-	if ( type == "text" && TYPE(val) == T_STRING ){
+	if ( ( type == "text" || type=="bpchar" ) && TYPE(val) == T_STRING ){
 		return true;
 	} else if ( ( type == "numeric" || type == "int4" || type == "int8" || type == "int2" || type == "float4" )
 		    && 
@@ -200,7 +200,7 @@ ensure_compatible_types( const std::string &field, const std::string &type, VALU
 VALUE
 to_rb_value( const std::string &type, char *value ){
 	size_t len = strlen( value );
-	if ( type == "text" ){
+	if ( type == "text" || type == "bpchar" ){
 		return rb_str_new2( value );
 	} else if ( type == "numeric" || type == "money" ) {
 		string s="Money.new(";

@@ -24,11 +24,30 @@ class DB_Row_test < Test::Unit::TestCase
 # 	NAS::DB.instance.exec( 'drop  sequence test_seq')
 #     end
 
+
+    def test_all
+	h = Hash.new;
+	h['test1'] = 23.21
+	h['test2'] = 'test \'string'
+	h['test3'] = 49
+	t=DBTables::Test.new( h )
+	recs = DBTables::Test.all
+	assert_equal( true, recs.size>1 )
+    end
+
+
+    def test_matching_sql
+	h = Hash.new;
+	h['test1'] = 23.21
+	h['test2'] = 'test \'string'
+	h['test3'] = 49
+	t=DBTables::Test.new( h )
+	recs = DBTables::Test.matching_sql( 'test1 = 23.21 limit 1' )
+	assert_equal( 1, recs.size )
+    end
+
     def test_new_row
 	h = Hash.new;
-
-
-
 	h['test1'] = 23.21
 	h['test2'] = 'test \'string'
 	h['test3'] = 49
