@@ -25,10 +25,10 @@ class UpdateSlave
 	    begin
 		update.execute
 	    rescue PGError
-		yield [ true, $!.to_s + ' : ' + DB.instance.last_sql ]
+		yield [ false, $!.to_s + ' : ' + DB.instance.last_sql ]
 		success = false
 	    end
-	    yield [ false , 'DB Update successfull' ] if success
+	    yield [ true , 'DB Update successfull' ] if success
 	end
     end
 
@@ -50,7 +50,7 @@ class UpdateSlave
 		passes=0
 		ftp.getbinaryfile( "#{LocalConfig::DB::DUMPS_LOCATION}/#{name}.sql.bz2", location, 4096 ) do | data |
 		    passes += 1
-	#	    yield [true, ( '|'*passes ) + ' ' + (passes*4096).to_s + ' bytes' ]
+		    yield [true, ( '|'*passes ) + ' ' + (passes*4096).to_s + ' bytes' ]
 		end
 		ftp.close
 	    rescue Exception
@@ -119,6 +119,7 @@ class UpdateSlave
 		    DB.instance.exec( sql )
 		rescue PGError
 		    msg += "Failed #{$!.to_s} - sql: #{DB.instance.last_sql}"
+		    success = false
 		    yield [ false, msg ]
 		end
 		yield [ true, msg + 'OK' ] if success
@@ -134,6 +135,7 @@ class UpdateSlave
 		sql+=" from #{name}_temp where not exists( select 1 from #{name} where #{name}_temp.#{pk} = #{name}.#{pk} )"
 		DB.instance.exec( sql )
 	    rescue PGError
+		success=false
 		msg += "Failed #{$!.to_s} - sql: #{DB.instance.last_sql}"
 		yield [ false, msg ]
 	    end
@@ -152,6 +154,6 @@ end # module NAS
 if __FILE__ == $0
     cu = NAS::DB::UpdateSlave.new
     cu.do { | success,msg | 
-	puts msg #if ! success
+	puts msg if ! success
     }
 end
