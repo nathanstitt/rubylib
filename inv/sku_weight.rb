@@ -52,7 +52,7 @@ class Weight < DBTables::SkuWeight
 	else
 	    w=ws.first
 	    w.times_tried+=1
-	    if ( w.eight <= weight+1 ) && ( w.weight >= weight-1 )
+	    if ( w.weight <= weight+1 ) && ( w.weight >= weight-1 )
 		w.destroy
 	    end
 	end 

@@ -13,7 +13,7 @@ module WorldShip
 #	return $stderr
     end
 
-    def WorldShip.CloseSocket
+    def WorldShip.CloseSocket(sock)
 	sock.shutdown
     end
 
@@ -39,7 +39,7 @@ module WorldShip
 	sock.puts
 	sock.puts( so.number ) #pk.to_s + ':1' )
 	sock.puts
-	WorldShip.CloseSocket
+	WorldShip.CloseSocket(sock)
     end
 
     def WorldShip.add_package( so, total_num, weight )
@@ -53,7 +53,7 @@ module WorldShip
 	else
 	    sock.puts
 	end
-	WorldShip.CloseSocket
+	WorldShip.CloseSocket(sock)
     end
 
 
@@ -61,7 +61,7 @@ module WorldShip
 	sock=WorldShip.GetSocket
 	sock.puts( "COMPLETESHIPMENT" )
 	sock.puts( weight.to_s )
-	WorldShip.CloseSocket
+	WorldShip.CloseSocket(sock)
 
     end
 
