@@ -1,6 +1,7 @@
 require 'postgres'
 require 'singleton'
 
+require 'nas/time'
 require 'nas/local_config'
 require 'nas/money/Money'
 
@@ -150,7 +151,7 @@ class DB
 	when TME2_OID
 	    Time.at( value.to_i )
 	when DATE_OID
-	    Time.at( value.to_i )
+	    Time.parse( value )
 	when REAL_OID
 	    value.to_f
 	when BINT_OID
