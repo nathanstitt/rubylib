@@ -199,7 +199,7 @@ module INV
 	def sqlstmt
 	    'select ' << IndivSKU::fields << ' from ' << IndivSKU::DB_TABLE << ' where exists( ' << \
 	    'select sku_collection.id from ' << table << ' where ' << table << '.collection_id = sku_collection.id and ' << table << '.' << field_name << ' = ' << \
-	    DB.quote( @ticket.to_s ) + ') order by sku_collection.present_order desc'
+	    DB.quote( @ticket.to_s ) + ') order by sku_collection.present_order asc'
 	end
 
 	def read_skus
@@ -356,7 +356,7 @@ module INV
 
 	def read_skus
 	    @skus = Array.new
-	    res = DB.instance.exec( "select #{IndivSKU::fields},cl.only_state,cl.max_qty,cl.interval from #{IndivSKU::DB_TABLE},corp_list_collection cl where cl.collection_id =  sku_collection.id and cl.corp_id = #{DB.quote( @ticket.to_s )} order by sku_collection.present_order desc" )
+	    res = DB.instance.exec( "select #{IndivSKU::fields},cl.only_state,cl.max_qty,cl.interval from #{IndivSKU::DB_TABLE},corp_list_collection cl where cl.collection_id =  sku_collection.id and cl.corp_id = #{DB.quote( @ticket.to_s )} order by sku_collection.present_order asc" )
 	    sz=IndivSKU::DB_FIELDS.size
 	    res.each do | tuple |
 		is=IndivSKU.new( Util.DB2Hash( res, tuple ) )
