@@ -134,6 +134,7 @@ class UpdateSlave
 		@fields.each{ |fn| sql += "#{comma.to_s}#{name}_temp.#{fn}" }
 		sql+=" from #{name}_temp where not exists( select 1 from #{name} where #{name}_temp.#{pk} = #{name}.#{pk} )"
 		DB.instance.exec( sql )
+		DB.instance.exec("create index #{name}_temp_indx1 on #{name}_temp(#{pk})")
 	    rescue PGError
 		success=false
 		msg += "Failed #{$!.to_s} - sql: #{DB.instance.last_sql}"
