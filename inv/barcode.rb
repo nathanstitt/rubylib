@@ -10,9 +10,9 @@ class Barcode < DBTables::Barcode
 	h = Hash[ 'value' => barcode ] 
 	barcodes=Barcode.matching( h )
 	if barcodes.empty?
-	    barcodes.first.sku
+	    nil
 	else
-	   nil
+	   barcodes.first.sku
 	end
      end
 
@@ -23,7 +23,7 @@ class Barcode < DBTables::Barcode
 	else
 	    bc=bcs.first
 	    bc.times_tried+=1
-	    if bc.value != barcode 
+	    if bc.sku_id != sku.db_pk
 		bc.destroy
 	    end
 	end

@@ -29,6 +29,7 @@ class Weight < DBTables::SkuWeight
     end
 
     def Weight.get( sku )
+	return nil if ! sku
 	h = Hash[ 'sku_id' => sku.db_pk ]
 	bc=nil
 	Weight.matching( h ).each{ | b | bc=b }
@@ -41,6 +42,7 @@ class Weight < DBTables::SkuWeight
 
 
     def Weight.set( sku, weight )
+	return nil if ! sku
     	h= Hash['sku_id'=>sku.db_pk ]
 	ws=Weight.matching( h )
 	if ws.empty?

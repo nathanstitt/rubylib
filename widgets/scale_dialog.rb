@@ -63,9 +63,6 @@ class ScaleWeight
 	end
 	@dialog.show_all
 	@idler=Gtk.idle_add{ update }
-    end
-
-    def run
 	@dialog.run
     end
 
