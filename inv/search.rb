@@ -60,7 +60,7 @@ class Search
     end
 
     def do_htsearch( words )
-	command = SEARCH + '\'words=' + words
+	command = SEARCH + ' \'words=' + words
 	command += '&page=' + $r['page'].first if $r.has_key? 'page'
 	command += '\''
 	res = `#{command}`
