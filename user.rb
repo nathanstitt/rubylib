@@ -305,10 +305,13 @@ $stderr.puts "RM AC: " + acct.db_pk.to_s + " : " + ( @corp_member_accts.include?
     def User.login( user, passwd, ticket )
 	ret = ANON_USER
 	res =  DB.instance.exec( SQL+"lower(login) = #{ DB.quote( user.downcase ) }" )
+$stderr.puts SQL+"lower(login) = #{ DB.quote( user.downcase ) }" 
 	if ! res.result.empty?
 	    fields = res.result.first
 	    crypted_pass = fields.at( DB_FIELDS.index('password') )
-	    if passwd == passwd.crypt( crypted_pass )
+$stderr.puts crypted_pass
+	    if crypted_pass == passwd.crypt( crypted_pass )
+$stderr.puts passwd
 		ret = User.set_up_user( res )
 		if ret
 		    ret.ticket = ticket
