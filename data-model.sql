@@ -559,6 +559,38 @@ create table my_list_collection(
 );
 
 
+create sequence ups_shipment_seq;
+create table ups_shipment(
+  id int default nextval('ups_shipment_seq') primary key,
+  print_id int not null,
+  sono char(35) not null,
+  custocde char(6) not null,
+  to_name char(35) not null,
+  is_residential char(1) not null,
+  to_street char(35) not null,
+  to_country char(50) not null default 'United States',
+  to_zip char(10) not null,
+  to_city char(30) not null,
+  to_state char(5) not null,
+  void_indicator char(1) not null default 'n',
+  service char(22) not null,
+  billing char(20) not null,
+  package_type char(15) not null,
+  package_weight char(5) not null,
+  from_name char(35) not null default 'Alliance Medical',
+  from_street char(35) not null default '8624 Rt C',
+  from_country char(50) not null default 'United States',
+  from_zip char(10) not null default '65053',
+  from_city char(30) not null default 'Lohman',
+  from_state char(5) not null default 'MO'
+);
+
+create table ups_tracking(
+  voided  char(1) not null,
+  print_id character(15),
+  tracking character(30)
+);
+
 create sequence so_address_seq;
 create table so_address(
   id int default nextval('so_address_seq')  primary key,
@@ -625,7 +657,7 @@ create table so_sku (
   id int default nextval('so_sku_seq') primary key,
   bin text NULL,
   req text NULL,
-  num text NULL,
+  code text NULL,
   descrip text NULL,
   unit_price text NULL,
   ext_price text NULL

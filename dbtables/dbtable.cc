@@ -96,7 +96,7 @@ DBTable_method_set( VALUE klass, VALUE val ){
 	Data_Get_Struct( klass, Table, table );
 	fields_t::const_iterator field = table->fields.find( name );
 	if ( field == table->fields.end() ) {
-		rb_raise( rb_eArgError, "Field does not exist. Who am I? What am I doing here? This is not my house.." );
+		rb_raise( rb_eDBError, "Field does not exist. Who am I? What am I doing here? This is not my house.." );
 	}
 	ensure_compatible_types( name, field->second.type, val );
 	stringstream sql;
@@ -106,7 +106,7 @@ DBTable_method_set( VALUE klass, VALUE val ){
 	if ( PQresultStatus(res) != PGRES_COMMAND_OK ){
 		sql << "\nFailed\n" << PQerrorMessage(conn);;
 		PQclear(res);
-		rb_raise( rb_eSystemCallError, sql.str().c_str() );
+		rb_raise( rb_eDBError, sql.str().c_str() );
 	}
 	PQclear(res);
 	rb_iv_set( klass, name.c_str(), val );
@@ -159,7 +159,7 @@ create_from_hash( Table *table, VALUE klass, VALUE val ){
 		if ( PQresultStatus(res) != PGRES_COMMAND_OK ){
 			sql << "\nFailed\n" << PQerrorMessage(conn);
 			PQclear(res);
-			rb_raise( rb_eSystemCallError, sql.str().c_str() );
+			rb_raise( rb_eDBError, sql.str().c_str() );
 		}
 		if ( table->pk == "oid" ){
 			rb_iv_set( klass, "pk", INT2FIX( PQoidValue( res ) ) );
@@ -173,13 +173,13 @@ create_from_hash( Table *table, VALUE klass, VALUE val ){
 			} else {
 				PQclear(res);
 				sql << "\nFailed. " <<  PQerrorMessage(conn);
-				rb_raise( rb_eSystemCallError, sql.str().c_str() );
+				rb_raise( rb_eDBError, sql.str().c_str() );
 			}
 		}
 		PQclear(res);
 	} else {
 		notfound << " were not set, but are not allowed to be null";
-		rb_raise( rb_eArgError, notfound.str().c_str() );
+		rb_raise( rb_eDBError, notfound.str().c_str() );
 	}
 }
 
@@ -194,9 +194,8 @@ pair_iterate( VALUE str, list<pair<string,string> > *cont ){
 
 VALUE
 DBTable_matching( VALUE klass, VALUE val ){
-	if (!rb_block_given_p()) {
-		return Qnil;
-	}
+	
+	VALUE retarray = rb_ary_new();
  	stringstream sql;
 	Table *table = get_table( klass );
 	Comma comma;
@@ -230,10 +229,19 @@ DBTable_matching( VALUE klass, VALUE val ){
 			}
 			++fcount;
 		}
-		rb_yield( rb_funcall( klass, rb_method_new ,1,array ) );
+		VALUE newobj = rb_funcall( klass, rb_method_new, 1, array );
+		if ( rb_block_given_p()) {
+			rb_yield( newobj );
+		} else {
+			rb_ary_push( retarray, newobj );
+		}
 	}
 	PQclear(res);
-	return Qnil;
+	if ( rb_block_given_p()) {
+		return Qtrue;
+	} else {
+		return retarray;
+	}
 }
 
 VALUE
@@ -256,7 +264,7 @@ set_from_array( Table *table, VALUE klass, VALUE array ){
 	vals.pop_front();
 	for ( fields_t::const_iterator f=table->fields.begin(); f != table->fields.end(); ++f ){
 		if ( vals.empty() ){
-			rb_raise( rb_eArgError, "Insufficient array elements." );
+			rb_raise( rb_eDBError, "Insufficient array elements." );
 		}
 		VALUE val = vals.front();
 		ensure_compatible_types( f->first, f->second.type, val );
@@ -288,7 +296,7 @@ set_from_hash( Table *table, VALUE klass, VALUE val ){
 		}
 	} else {
 		notfound << " were not set, but are not allowed to be null";
-		rb_raise( rb_eArgError, notfound.str().c_str() );
+		rb_raise( rb_eDBError, notfound.str().c_str() );
 	}
 }
 
@@ -307,12 +315,12 @@ set_from_pk( Table *table, VALUE klass, VALUE val ){
 	if (!res || PQresultStatus(res) != PGRES_TUPLES_OK  || !PQntuples( res ) ) {
 		sql << "\nFailed\n" << PQerrorMessage(conn);
 		PQclear(res);
-		rb_raise( rb_eSystemCallError, sql.str().c_str() );
+		rb_raise( rb_eDBError, sql.str().c_str() );
 	}
 	if ( PQntuples( res ) != 1 ){
 		sql << "\nFailed to return only one row";
 		PQclear(res);
-		rb_raise( rb_eSystemCallError, sql.str().c_str() );
+		rb_raise( rb_eDBError, sql.str().c_str() );
 	}
 	int i=0;
 	for ( fields_t::const_iterator f=table->fields.begin(); f != table->fields.end(); ++f ){

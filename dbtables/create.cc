@@ -29,7 +29,7 @@ get_table( VALUE klass ) {
 	} else {
 		std::string err( rb_class2name( orig_klass ) );
 		err+=" nor it's ancestors were created by DBTables.";
-		rb_raise(rb_eArgError, err.c_str() );
+		rb_raise( rb_eDBError, err.c_str() );
 	}
 }
 
@@ -47,16 +47,24 @@ DBTables_each_field( VALUE self ){
 
 void
 add_method( Table *table, VALUE obj,  string nm, string type, bool an ) {
-	if ( ! rb_respond_to( obj, rb_intern(nm.c_str() ) ) ){
-		Field f;
-		f.type=type;
-		f.allow_null=an;
-		table->fields.insert( fields_t::value_type( nm, f ) );
-		std::string eq( nm );
-		eq += '=';
-		rb_define_method( obj, eq.c_str(),  RB_METHOD(DBTable_method_set), 1 );
-		rb_define_method( obj, nm.c_str(),  RB_METHOD(DBTable_method_get), 0 );
-	}
+	Field f;
+	f.type=type;
+	f.allow_null=an;
+	table->fields.insert( fields_t::value_type( nm, f ) );
+	std::string eq( nm );
+	eq += '=';
+// 	if ( rb_respond_to( obj, rb_intern( nm.c_str() ) ) ){
+// 		string newnm=nm+"_old";
+// 		rb_alias( obj, rb_intern( newnm.c_str() ), rb_intern( nm.c_str() ) );
+// 		rb_undef(obj, rb_intern( nm.c_str() ) );
+// 	}
+// 	if ( rb_respond_to( obj, rb_intern( eq.c_str() ) ) ){
+// 		string neweq=nm+"_old=";
+// 		rb_alias( obj, rb_intern( neweq.c_str() ), rb_intern( eq.c_str() ) );
+// 		rb_undef(obj, rb_intern( eq.c_str() ) );
+// 	}
+	rb_define_method( obj, eq.c_str(),  RB_METHOD(DBTable_method_set), 1 );
+	rb_define_method( obj, nm.c_str(),  RB_METHOD(DBTable_method_get), 0 );
 }
 
 
@@ -73,7 +81,7 @@ create_table( const string &name ){
 	if (!res || PQresultStatus(res) != PGRES_TUPLES_OK ) {
 		sql << "\nFailed\n" << PQerrorMessage(conn);
 		PQclear(res);
-		rb_raise( rb_eSystemCallError, sql.str().c_str() );
+		rb_raise( rb_eDBError, sql.str().c_str() );
 	}
 	int pk = -1;
 	if  ( PQntuples( res )  && ( index( PQgetvalue(res, 0, 0), ' ' ) == NULL  ) ) {
@@ -92,7 +100,7 @@ create_table( const string &name ){
 	if (!res || PQresultStatus(res) != PGRES_TUPLES_OK) {
 		sql << "\nFailed\n" << PQerrorMessage(conn);
 		PQclear(res);
-		rb_raise( rb_eSystemCallError, sql.str().c_str() );
+		rb_raise( rb_eDBError, sql.str().c_str() );
 	}
 	for (int i = 0; i < PQntuples(res); i++) {
 		if ( i == pk ) {
@@ -126,7 +134,7 @@ make_tables(){
 	if (!res || PQresultStatus(res) != PGRES_TUPLES_OK) {
 		sql << "\nFailed\n" << PQerrorMessage(conn);
 		PQclear(res);
-		rb_raise( rb_eSystemCallError, sql.str().c_str() );
+		rb_raise( rb_eDBError, sql.str().c_str() );
 	}
 	for (int i = 0; i < PQntuples(res); i++) {
 		create_table( PQgetvalue(res, i, 0) );
@@ -181,7 +189,7 @@ ensure_compatible_types( const std::string &field, const std::string &type, VALU
 	}
 	stringstream msg;
 	msg << "For field (" << field << ") DB Type (" << type << ") and Ruby type (" << STR2CSTR( rb_funcall( rb_funcall( val, rb_method_class,0 ), rb_method_to_s, 0 ) ) << ") are not compatible";
-	rb_raise(rb_eTypeError, msg.str().c_str() ); 
+	rb_raise( rb_eDBError, msg.str().c_str() ); 
 }
 
 VALUE
@@ -215,7 +223,7 @@ to_rb_value( const std::string &type, char *value ){
 	};
 	stringstream msg;
 	msg << "Unknown DB type of: " << type;
-	rb_raise(rb_eTypeError, msg.str().c_str() );
+	rb_raise( rb_eDBError, msg.str().c_str() );
 }
 
 
@@ -255,7 +263,7 @@ from_rb_value( VALUE val, ostream& str ){
 
 	stringstream msg;
 	msg << "Sadly, I lack the ability to convert " << rb_class2name(val);
-	rb_raise(rb_eTypeError, msg.str().c_str() );
+	rb_raise( rb_eDBError, msg.str().c_str() );
 }
 
 std::ostream &
@@ -271,7 +279,7 @@ db_conn(){
  	if ( PQstatus(conn) != CONNECTION_OK ){
  		PQreset(conn);
  		if ( PQstatus(conn) != CONNECTION_OK ){
- 			rb_raise( rb_eIOError, "DB Connection aborted and could not be restored" );
+ 			rb_raise( rb_eDBError, "DB Connection aborted and could not be restored" );
  		}
  	}
 	return conn;

@@ -21,12 +21,12 @@ class SalesOrder < DBTables::SalesOrder
 	if picked?
 	    res=DB.instance.exec( 'select processor, ' + DB.epoch('occured') + ' from so_proc_step where id = ' + picked.to_s )
 	    @picked_by = res[ 0,0 ]
-	    @picked_on = Time.at( res[ 0,1 ] )
+	    @picked_on = Time.at( res[ 0,1 ].to_i )
 	end
 	if shipped?
 	    res=DB.instance.exec( 'select processor, ' + DB.epoch('occured') + ' from so_proc_step where id = ' + shipped.to_s )
 	    @shipped_by = res[ 0,0 ]
-	    @shipped_on = Time.at( res[ 0,1 ] )
+	    @shipped_on = Time.at( res[ 0,1 ].to_i )
 	end
     end
 
@@ -92,12 +92,12 @@ class SalesOrder < DBTables::SalesOrder
 
     def bill_addr=( addr )
 	@bill_addr=addr
-	self.bill_addr_id=addr.db_pk
+	self.bill_addr_id=addr.pk
     end
 
     def ship_addr=(addr)
 	@ship_addr=addr
-	self.ship_addr_id=addr.db_pk
+	self.ship_addr_id=addr.pk
     end
 
     def add_sku( sku )
@@ -105,6 +105,13 @@ class SalesOrder < DBTables::SalesOrder
 	    @skus.push( sku )
 	    DB.instance.exec( 'insert into so_sku_xref( sales_order_id,sales_sku_id) values (' + pk.to_s + ',' + sku.pk.to_s + ')' )
 	end
+    end
+
+    def get_sku( code )
+	for sku in skus
+	    return sku if sku.code == code
+	end
+	nil
     end
 
     def skus
