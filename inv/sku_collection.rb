@@ -350,10 +350,10 @@ module INV
 	    raise Error::CorpListDenied.new( sku,$u ) if ! $u.can_order?(sku,qty)
 	end
 
-	def merge( cart )
+	def merge( cart,user )
 	    for is in cart.refs
 		begin
-		    self.add( is.sku, is.qty, is.item, is.category )
+		    self.add( is.sku, is.qty, is.item, is.category, user )
 		rescue Error::CorpListDenied
 		
 		end
