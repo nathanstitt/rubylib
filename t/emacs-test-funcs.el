@@ -18,7 +18,7 @@
 (defun my-save-and-compile ()
   (interactive "")
   (save-buffer 0)
-  (compile "/usr/local/lib/site_ruby/nas/t/sku_collection_test.rb"))
+  (compile "/usr/local/lib/site_ruby/nas/t/reorder.rb"))
 
 ;(defun my-full-save-and-compile ()
 ;  (interactive "")
@@ -28,11 +28,11 @@
 
 
 
-;(defun my-limited-save-and-compile ()
-;  (interactive "")
-;  (save-buffer 0)
-;  (compile "cd ~/code/allmedweb/test && ./scratch.rb"))
-;(global-set-key "\C-c\C-v" 'my-limited-save-and-compile)
+(defun my-limited-save-and-compile ()
+  (interactive "")
+  (save-buffer 0)
+  (compile "/usr/local/lib/site_ruby/nas/t/test_sales_report.rb"))
+(global-set-key "\C-c\C-v" 'my-save-and-compile)
 
 
 

@@ -11,12 +11,21 @@
 
 require 'date'
 require 'zlib'
+require 'nas/money/Money'
 
 module NAS
 
 class PDF
     FPDF_VERSION = '1.53a'
-
+    NO_BORDER = 0
+    FULL_BORDER = 1
+    TO_RIGHT = 0
+    TO_BEGIN = 1
+    TO_BELOW = 2
+    TO_NEXT  = 1
+    ALIGN_LEFT = 'L'
+    ALIGN_RIGHT = 'R'
+    ALIGN_CENTER = 'C'
     Charwidths =  {
         'courier'=>[600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600],
         
@@ -47,11 +56,13 @@ class PDF
         'zapfdingbats'=>[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 278, 974, 961, 974, 980, 719, 789, 790, 791, 690, 960, 939, 549, 855, 911, 933, 911, 945, 974, 755, 846, 762, 761, 571, 677, 763, 760, 759, 754, 494, 552, 537, 577, 692, 786, 788, 788, 790, 793, 794, 816, 823, 789, 841, 823, 833, 816, 831, 923, 744, 723, 749, 790, 792, 695, 776, 768, 792, 759, 707, 708, 682, 701, 826, 815, 789, 789, 707, 687, 696, 689, 786, 787, 713, 791, 785, 791, 873, 761, 762, 762, 759, 759, 892, 892, 788, 784, 438, 138, 277, 415, 392, 392, 668, 668, 0, 390, 390, 317, 317, 276, 276, 509, 509, 410, 410, 234, 234, 334, 334, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 732, 544, 544, 910, 667, 760, 760, 776, 595, 694, 626, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 788, 894, 838, 1016, 458, 748, 924, 748, 918, 927, 928, 928, 834, 873, 828, 924, 924, 917, 930, 931, 463, 883, 836, 836, 867, 867, 696, 696, 874, 0, 874, 760, 946, 771, 865, 771, 888, 967, 888, 831, 873, 927, 970, 918, 0]
     }
 
-    def initialize(orientation='P', unit='mm', format='A4')
+    def initialize(orientation='P', unit='mm', format='letter')
         # Initialization of properties
 	@outlines=[]
+	@angle=0
 	@OutlineRoot=0
         @page=0
+	@author='Alliance Medical'
         @n=2
         @buffer=''
         @pages=[]
@@ -274,7 +285,7 @@ class PDF
 
 
     def AddPage(orientation='')
-	bottom_line if @drawing # NAS
+	bottom_line if @drawing_table # NAS
 
         # Start a new page
         self.Open if @state==0
@@ -331,7 +342,7 @@ class PDF
         @TextColor=tc
         @ColorFlag=cf
 
-	draw_header if @drawing # NAS
+	draw_header if @drawing_table # NAS
     end
 
     def Header
@@ -811,7 +822,7 @@ class PDF
         self.Cell(l/1000.0*@FontSize,h,s[j,i],0,0,'',0,link) if i!=j
     end
     
-    def Image(file,x,y,w,h=0,type='',link='')
+    def Image(file,x,y,w=0,h=0,type='',link='')
         # Put an image on the page
         unless @images.has_key?(file)
             # First use of image, get info
@@ -894,15 +905,18 @@ class PDF
         
         # Finish document if necessary
         self.Close if(@state<3)
-        
         if file.nil?
             # Return as a string
             return @buffer
         else
-            # Save file locally
-            File.open(file,'wb') do |f|
-                f.write(@buffer)
-            end
+	    if file.respond_to? 'write'
+		file.write(@buffer)
+	    else
+		# Save file locally
+		File.open(file.to_s,'wb') do |f|
+		    f.write(@buffer)
+		end
+	    end
         end
     end
 
@@ -1161,7 +1175,7 @@ class PDF
     end
     
     def putinfo
-        out('/Producer '+textstring('Ruby FPDF '+FPDF_VERSION));
+        out('/Producer '+textstring('NAS\'s PDF Writer '+FPDF_VERSION));
         unless @title.nil?
             out('/Title '+textstring(@title))
         end
@@ -1288,6 +1302,10 @@ class PDF
     
     def endpage
         # End of page contents
+	if @angle != 0
+	    @angle=0
+	    out( 'Q' )
+	end
         @state=1
     end
     
@@ -1539,6 +1557,21 @@ class PDF
 
 
 # NAS METHODS
+    def SetFixedFont
+	SetFont('Courier','',10)
+    end
+    
+   def SetStdFont
+       SetFont('Times','',10)
+   end
+
+   def SetXLargeFont
+       SetFont('Times','B',16)
+   end
+
+   def SetLargeFont
+       SetFont('Times','B',12)
+   end
 
 
     ROW_COLORS = [ [ 200, 200, 200 ], [ 255, 255, 255 ] ]
@@ -1547,11 +1580,14 @@ class PDF
 	@widths[ col ]
     end
 
-    def draw_cell( txt, column_num )
-	if txt.is_a? Numeric
+    def draw_cell( txt, column_num,align=nil )
+	if txt.is_a?( Numeric ) && align.nil?
 	    align='R'
 	    txt=txt.to_s
-	else
+	elsif txt.is_a?( Money ) && align.nil?
+	    align='R'
+	    txt=txt.pretty_s
+	elsif align.nil?
 	    align='L'
 	end
 	Cell( column_width( column_num ), 6, txt, 'LR', 0, align, 1 )
@@ -1560,6 +1596,7 @@ class PDF
     def draw_row( row )
 	set_row_style
 	x=0
+	SetX( @table_xpos )
 	row.each{ | elem |
 	    draw_cell( elem, x )
 	    x+=1
@@ -1568,14 +1605,15 @@ class PDF
     end
 
     def table_width
-	return @table_width if @table_width
-	@table_width = 0
-	@widths.each {|a| @table_width += a}
-	@table_width
+	width = 0
+	@widths.each { |a| width += a }
+	width
     end
 
     def bottom_line
-	Cell( table_width, 0, '', 'T')
+	@drawing_table=false
+	SetX( @table_xpos )
+	Cell( table_width, 1, '', 'T', 1 )
     end
 
     def row_even?
@@ -1594,7 +1632,7 @@ class PDF
 
     def set_header_style
 	SetFillColor(255, 0, 0)
-	SetTextColor(255)
+	SetTextColor(0)
     end
 
     def draw_header_cell( txt, col )
@@ -1612,22 +1650,22 @@ class PDF
 
     def DrawTable( header, widths, collection )
 	raise 'Must have a width for each column' if header.size != widths.size
-
+	@table_xpos=self.GetX
 	@header=header
 	@widths=widths
-
-	@drawing=true
+	@even=true
+	@drawing_table=true
 	draw_header
 	collection.each{ | row |
 	    draw_row( row )
 	}
 	bottom_line
-	@drawing=false
+	@drawing_table=false
     end
 
 
 
-    def AddBookmark( txt, level=0, pos=nil)
+    def AddBookMark( txt, level=0, pos=nil)
 	pos=self.GetY if pos.nil?
 	@outlines.push( Hash[ 't'=>txt, 'l'=>level,'y'=>pos, 'p'=>self.PageNo ] )
     end
@@ -1690,6 +1728,32 @@ class PDF
 	out "<</Type /Outlines /First #{n} 0 R"
 	out "/Last #{n+lru[0]} 0 R>>"
 	out 'endobj'
+    end
+
+
+    def Rotate( angle, x=nil, y=nil )
+        x=@x if x.nil?
+	y=@y if y.nil?
+
+	self.out( 'Q' ) if @angle != 0
+	@angle=angle
+	if angle != 0
+	    angle*=3.14159/180;
+	    c=Math.cos(angle)
+	    s=Math.sin(angle)
+	    cx=x*@k;
+	    cy=(@h-y)*@k
+	    self.out(sprintf('q %.5f %.5f %.5f %.5f %.2f %.2f cm 1 0 0 1 %.2f %.2f cm',c,s,s*-1,c,cx,cy,cx*-1,cy*-1) );
+	end
+    end
+    
+    def SetDash(black=false,white=false)
+        if black && white
+            s=sprintf('[%.3f %.3f] 0 d',black*@k,white*@k)
+        else
+            s='[] 0 d'
+	end
+	self.out(s);
     end
 
 end

@@ -76,30 +76,31 @@ class ParseSO
 	return pos
     end
 
-
     def parse_so( pos )
 	line = @lines[ pos+1 ]
 	sono = line[ 81..line.size ].strip
 	line = @lines[ pos+3 ]
 	socn = line[ 81..line.size ].strip
-	so = NAS::INV::SalesOrder.new( Hash['number'=>sono, 'custno'=>socn ]  )
+	so = NAS::INV::SalesOrder.get( sono,socn )
+	so.picked=nil
 	so.partial = ( ( @lines[pos+8] =~ /PARTIAL/ ) != nil )
 	get_addresses( so, pos+11 )
-
 	get_so_details( so, pos+21 )
 	pos+=26
 	continue = true
+	skus=Array.new
 	while continue
 	    continue = false
 	    while sku = get_sku( pos )
 		pos+=2
-		so.add_sku( sku )
+		skus.push( sku )
 	    end
 	    if @lines[ pos+3 ].slice( 60..68 ) == "Continued"
 		pos+=31
 		continue = true
 	    end
 	end
+	so.set_skus( skus )
 	pos=get_totals( pos, so )-1
 	get_comments( pos, so ) 
 	pos+=4
@@ -111,17 +112,14 @@ class ParseSO
 	return nil if line.size < 135
 	skuh = Hash.new
 	skuh['bin'] = line[0..6].strip
-	skuh['req'] = line[7..11].strip
 	skuh['code'] = line[24..38].strip
 	skuh['descrip']= line[77..111].strip
 	skuh['unit_price'] = line[112..120].strip
 	skuh['ext_price'] = line[121..line.size].strip
 	sku=nil
-	NAS::INV::SOSKU.matching( skuh ){ | s |
-	    sku=s
-	    break
-	}
+	sku = NAS::INV::SOSKU.find_one_matching( skuh )
 	sku = NAS::INV::SOSKU.new( skuh ) if ! sku
+	sku.req = line[7..11].strip.to_i
 	return sku
     end
 
@@ -132,9 +130,6 @@ class ParseSO
 	line = @lines[ pos+2 ]
 	so.ponum = line[3..22].strip
 	d=ParseDate::parsedate( line[26..33].strip,true )
-f=File.open("/tmp/date-log.txt","w")
-f.puts line[26..33]
-f.close
 	so.taken_on = Date.new( d[0], d[1], d[2] )
 	so.sales_territory = line[50..60].strip
     end
@@ -154,17 +149,16 @@ f.close
     end
 
     def make_address( lines )
-
 	addr = Hash.new
 	while lines.size > 4 || lines[ lines.size-1 ].length < 6
 	    lines.pop
 	end
 	last = lines.pop
 	pr = NAS::Address.ParseLastLine( last )
-	pr.transfer( addr )
-	addr['unparsable']=''
-	if ! pr.success?
-	    addr['unparsable']=last
+	if pr.success?
+	    unparsed = ''
+	else
+	    unparsed = last
 	end
 
 	if lines.size == 3
@@ -182,12 +176,7 @@ f.close
 	    name = last.strip
 	    line2 = line1 = name = ''
 	end
-	addr['line1']=line1
-	addr['line2']=line2
-	addr['name']=name
-	a = NAS::Address.matching( addr ).first
-	a = NAS::Address.new( addr) if ! a
-	return a
+	return NAS::Address.Find_or_Create( name, line1, line2, pr.city, pr.state, pr.zip, '', unparsed )
     end
 
 

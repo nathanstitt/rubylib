@@ -36,6 +36,16 @@ class SalesOrder < DBTables::SalesOrder
 	end
     end
 
+    def SalesOrder.get( sono, socn )
+	h=Hash[ 'number'=>sono, 'custno'=>socn ]
+	orders=SalesOrder.matching( h )
+	if orders.empty?
+	    return SalesOrder.new( h )
+	else
+	    return orders.first
+	end
+    end
+
     def each_package
 	@packages.each{ |p| yeild p }
     end
@@ -150,8 +160,18 @@ class SalesOrder < DBTables::SalesOrder
 	self.ship_addr_id=addr.pk
     end
 
-    def add_sku( sku )
-	DB.instance.exec( 'insert into so_sku_xref( sales_order_id,sales_sku_id) values (' + pk.to_s + ',' + sku.pk.to_s + ')' )
+    def set_skus( skus_qty )
+	DB.instance.exec( "delete from so_sku_xref where sales_order_id = #{pk}" )
+	if @skus
+	    @skus.clear
+	else
+	    @skus = Array.new
+	end
+	skus_qty.each{ | sku, qty |
+	    @skus.push( sku )
+	    puts "Found #{sku.req} of #{sku.code}"
+	    DB.instance.exec( "insert into so_sku_xref( sales_order_id,sales_sku_id, req_qty ) values ( #{pk},#{sku.pk},#{sku.req})" )
+	}
     end
 
     def get_sku( code )
@@ -166,22 +186,19 @@ class SalesOrder < DBTables::SalesOrder
     end
 
     def skus
-	if ! @skus
-	    @skus = Array.new
-	    sql = "select #{SOSKU.fields} from #{SOSKU.table},so_sku_xref where so_sku_xref.sales_sku_id=so_sku.id and so_sku_xref.sales_order_id=#{pk} order by bin, so_sku_xref.id"
-	    res=DB.instance.exec( sql )
-	    res.each do | tuple |
-		sku = SOSKU.new( Util.DB2Hash( res, tuple ) )
-		@skus.push( sku )
-		sql="select sum(shipped) from so_sku_shipment where so_sku_id = #{tuple[0]} and sales_order_id in (select sales_order.id from sales_order where number='#{number}')"
-		qty = DB.instance.singleval(sql)
-		if qty
-		    sku.qty_shipped = qty
-		end
-	    end
+	return @skus if @skus
+	@skus = Array.new
+	sql = "select #{SOSKU.fields},so_sku_xref.req_qty from #{SOSKU.table},so_sku_xref where so_sku_xref.sales_sku_id=so_sku.id and so_sku_xref.sales_order_id=#{pk} order by bin, so_sku_xref.id"
+	res=DB.instance.exec( sql )
+	res.each do | tuple |
+	    sku = SOSKU.new( Util.DB2Hash( res, tuple ) )
+	    sku.req=tuple.last.to_s
+	    sku.so_number = number
+	    @skus.push( sku )
 	end
 	@skus
     end
+
 end
 
 end # module inv

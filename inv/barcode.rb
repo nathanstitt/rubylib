@@ -7,21 +7,14 @@ module INV
 class Barcode < DBTables::Barcode
 
     def Barcode.get( barcode )
-	h = Hash[ 'value' => barcode ] 
-	barcodes=Barcode.matching( h )
-	if barcodes.empty?
-	    nil
-	else
-	   barcodes.first.sku
-	end
+	return Barcode.find_one_matching( Hash[ 'value' => barcode ] )
      end
 
     def Barcode.set( sku, barcode )
-	bcs = Barcode.matching( Hash['value'=>barcode] )
-	if bcs.empty?
+	bc = Barcode.find_one_matching( Hash['value'=>barcode] )
+	if bc.empty?
 	    Barcode.new( Hash['value'=>barcode,'sku_id'=>sku.db_pk,'times_tried'=>1] )
 	else
-	    bc=bcs.first
 	    bc.times_tried+=1
 	    if bc.sku_id != sku.db_pk
 		bc.destroy

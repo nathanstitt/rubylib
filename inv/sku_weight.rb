@@ -31,8 +31,7 @@ class Weight < DBTables::SkuWeight
     def Weight.get( sku )
 	return nil if ! sku
 	h = Hash[ 'sku_id' => sku.db_pk ]
-	bc=nil
-	Weight.matching( h ).each{ | b | bc=b }
+	bc=Weight.find_one_matching( h )
 	if bc
 	    bc.valid_weight
 	else
@@ -45,18 +44,19 @@ class Weight < DBTables::SkuWeight
 	return nil if ( ( ! sku ) || ( ! weight ) || ( weight <= 0.01 ) )
 	return nil if BAD_CODES.include?( sku.code.upcase )
 	h= Hash['sku_id'=>sku.db_pk ]
-	ws=Weight.matching( h )
-	if ws.empty?
+	obj=Weight.find_one_matching( h )
+	if obj
+	    obj.times_tried+=1
+	    if ( weight >= obj.weight+0.5 ) || ( weight <= ojb.weight-0.5 )
+		obj.destroy
+		return nil
+	    end
+	    return obj
+	else
 	   h['times_tried']=1
 	   h['weight']=weight
-	   Weight.new( h )
-	else
-	    w=ws.first
-	    w.times_tried+=1
-	    if ( weight >= w.weight+0.5 ) || ( weight <= w.weight-0.5 )
-		w.destroy
-	    end
-	end 
+	    return Weight.new( h )
+	end
     end
 
 

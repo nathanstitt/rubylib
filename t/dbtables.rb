@@ -4,6 +4,14 @@
 require 'test/unit'
 require 'nas/dbtables/dbtables'
 
+
+require 'nas/customer'
+
+
+c=NAS::Customer.new( 8081 )
+
+__END__
+
 class Foo < DBTables::Test
     def initialize( vars )
 	super(vars)

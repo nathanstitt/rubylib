@@ -880,7 +880,6 @@ CREATE SEQUENCE so_sku_seq;
 create table so_sku (
   id int default nextval('so_sku_seq') primary key,
   bin text NULL,
-  req text NULL,
   code text NULL,
   descrip text NULL,
   unit_price text NULL,
@@ -888,10 +887,17 @@ create table so_sku (
 );
 create unique index so_sku_indx1 on so_sku(bin,req,code,descrip,unit_price,ext_price);
 
+-- ALTER TABLE so_sku_xref add column req_qty int;
+-- update so_sku set req = '0' where req = '';
+-- UPDATE so_sku_xref set req_qty = ( select cast(b.req as int) from so_sku b where b.id = sales_sku_id );
+-- ALTER TABLE so_sku_xref ALTER column req_qty set not null;
+-- ALTER TABLE so_sku DROP COLUMN req;
+
 
 create sequence so_sku_xref_seq;
 create table so_sku_xref(
   id int default nextval('so_sku_xref_seq') primary key,
+  req_qty int not null,
   sales_order_id int null
 	REFERENCES sales_order(id)
 	MATCH FULL
@@ -953,7 +959,7 @@ create table package_insurance (
 create sequence ups_packages_seq;
 create table ups_packages (
   id int default nextval('ups_packages_seq') primary key,
-  voided  char(1) not null,
+  voided char(1) not null,
   sono text,
   weight text,
   cost text,
@@ -971,7 +977,7 @@ create table so_sku_shipment (
    sales_order_id int null
 	REFERENCES sales_order(id)
 	MATCH FULL
-	ON DELETE CASCADE
+	ON DELETE CASCADE 
 	ON UPDATE CASCADE,
   so_sku_id int not null
 	REFERENCES so_sku(id)

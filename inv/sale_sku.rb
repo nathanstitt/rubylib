@@ -46,7 +46,12 @@ class SaleSKU
 	    Money.new( total * LocalConfig.tax_rate )
 	end
     end
-    
+
+    def each
+	[ :code, :descrip, :um, :undiscounted_price, :discount, :price, :qty, :total ].each{ | m |
+	    yield self.method( m ).call
+	}
+    end
 
     def array_set( val )
 	@db_pk   = val[ 0 ].to_i

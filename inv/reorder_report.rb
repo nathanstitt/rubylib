@@ -42,13 +42,20 @@ class ReorderReport < NAS::PDF
 	end
     end
 
-    def initialize
+    def display
+	file = "/tmp/reorder-#{$$}.pdf"
+	Output( file )
+	`xpdf #{file}`
+	File.unlink( file )
+    end
+
+    def initialize( from,to )
 	super('P','mm','Letter')
 	SetLeftMargin( 5 )
 	SetFont('helvetica', '', 8);
 	AddPage()
 	header = ['Supp', 'VPart', 'Item', 'Description','U/M','OnHnd','OnOrd','Aloc' ]
-	@query=NAS::DB.instance.exec("select supplier,vpartno,item,descrip2,unitmeasre,round(onhand),round(onorder),round(aloc) from arinvt where isbn not like '%x%' and ( sbt_date(ldate) + '2 day'::interval = 'yesterday'::abstime or sbt_date(lastordr)='yesterday'::abstime) and ( ( (onhand+onorder)-aloc ) < orderpt ) order by supplier limit 100")
+ 	@query=NAS::DB.instance.exec("select supplier,vpartno,item,descrip2,unitmeasre,round(onhand),round(onorder),round(aloc) from arinvt where isbn not like '%x%' and ( sbt_date(ldate) = 'yesterday'::abstime-'1 day'::interval or sbt_date(ldate)='yesterday'::abstime) and ( ( (onhand+onorder)-aloc ) < orderpt ) order by supplier")
 	@date=Time.new - 86400
 	DrawTable( header,  [ 15, 25, 25, 95,15,10,10,10 ], @query )
 	@curvend=''
@@ -57,7 +64,7 @@ class ReorderReport < NAS::PDF
     def draw_cell( txt, column_num )
 	 if  0 == column_num
 	     if  @curvend == txt
-		 Cell(  column_width(column_num ), 6, '', 'LR', 0, 'C', 1 )
+		 Cell(  column_width(column_num ), 4, '', 'LR', 0, 'C', 1 )
 		 @newvend=false
 		 return
 	     else
@@ -71,18 +78,29 @@ class ReorderReport < NAS::PDF
 	    line='LR'
 	end
 	if 4 == column_num
-	    Cell( column_width( column_num ), 6, txt, line, 0, 'C', 1 )
+	    Cell( column_width( column_num ), 4, txt, line, 0, 'C', 1 )
 	elsif column_num>4
- 	    Cell( column_width( column_num ), 6, txt, line, 0, 'R', 1 )
+ 	    Cell( column_width( column_num ), 4, txt, line, 0, 'R', 1 )
 	else
-	    Cell( column_width( column_num ), 6, txt, line, 0, 'L', 1 )
+	    Cell( column_width( column_num ), 4, txt, line, 0, 'L', 1 )
 	end
     end
 
-    def validate_sku( code )
+    def suggest_break_downs( code )
+	sql="select item,unitmeasre,round(onhand),round(orderpt) from arinvt where "
+	case code[/.$/]
+	when 'A'
+	    sql+="item=#{NAS::DB.quote(code+'B')} or item=#{NAS::DB.quote(code+'C')}"
+	when 'B'
+	    sql+="item=#{NAS::DB.quote(code+'C')}"
+	when 'C'
+	    return
+	else
+	    sql+="item=#{NAS::DB.quote(code+'A')} or item=#{NAS::DB.quote(code+'B')} or item=#{NAS::DB.quote(code+'C')}"
+	end
 	found=''
 	comma=NAS::Util::AllButFirst.new( ', ' )
-	res = NAS::DB.instance.exec( "select item,unitmeasre,round(onhand),round(orderpt) from arinvt where item=#{NAS::DB.quote(code+'A')} or item=#{NAS::DB.quote(code+'B')} or item=#{NAS::DB.quote(code+'C')} order by item limit 4" )
+	res = NAS::DB.instance.exec( sql )
 	res.each do | row |
 	    extra=row[3].to_i - row[2].to_i
 	    if extra > 0
@@ -91,14 +109,15 @@ class ReorderReport < NAS::PDF
 	end
 	if ! found.empty?
 	    SetFont('helvetica', 'I', 8);
-	    Cell( table_width, 6, "The following item(s) may satisfy; #{found}", 'LR', 1, 'L', 1 )
+	    Cell( 40, 5,'','L', 0 ,'L',1)
+	    Cell( table_width-40, 5, "The following item(s) may satisfy; #{found}", 'R', 1, 'L', 1 )
 	    SetFont('helvetica', '', 8);
 	end
     end
 
     def draw_row( row )
 	super( row )
-	validate_sku( row[ 2 ] )
+	suggest_break_downs( row[ 2 ] )
     end
 
 

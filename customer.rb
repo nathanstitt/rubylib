@@ -26,6 +26,10 @@ class Customer < DBTables::Users
     def tax_exempt?
 	1 == tax_cert_expiration.to_i
     end
+    
+    def open_billing?
+	false # FIXME pent != '0'
+    end
 
     def Customer.find( code )
 	res =  DB.instance.exec( 'select ' << fields << ' from customers where upper(code) = ' + DB.quote( code.upcase )  )

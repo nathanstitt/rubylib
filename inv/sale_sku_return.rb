@@ -18,6 +18,7 @@ class SaleSKUReturn
 	SaleSKU.new( nil, sale_sku_id )
     end
 
+
     def SaleSKUReturn.find( sale_sku )
 	res = DB.instance.exec( 'select ' + fields + ' from sale_sku_returns where sale_sku_id = ' + sale_sku.db_pk.to_s )
 	if res.num_tuples > 0
@@ -36,6 +37,16 @@ class SaleSKUReturn
 	end
 	returns
     end
+
+    def SaleSKUReturn.find_between_dates( start,finish )
+	returns = Array.new
+	res = DB.instance.exec( "select #{fields} from #{DB_TABLE} where occured >= '#{start.strftime('%Y-%m-%d')}' and occured <= '#{finish.strftime('%Y-%m-%d')}'" )
+	res.each do | tuple |
+	    returns.push( INV::SaleSKUReturn.new( Util.DB2Hash( res, tuple ) ) )
+	end
+	returns
+    end
+
 end
 
 end # module INV

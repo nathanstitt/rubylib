@@ -1,7 +1,5 @@
 require 'nas/inv/sales_order'
-#require 'panda'
-#require 'nas/pdf/ezwriter'
-require 'nas/pdflib'
+require 'nas/pdf'
 
 module NAS
 
@@ -74,13 +72,12 @@ class SalesOrderPDF
 
    def make_pdf( so, filename )
 
-       pdf = PDF.open( filename )
+       pdf = PDF.new
 
-       @times_roman = pdf.findfont("Times-Roman", "host", false)
-       @times_bold = pdf.findfont("Times-Bold", "host", false)
-       @sku_font = pdf.findfont("Courier", "host", false)
+       pdf.SetFont('Helvetica', '', 8);
+       pdf.AddPage
 
-       make_template( pdf,so )
+       set_default_elements( pdf,so )
 
        pdf.set_info(PDF::INFO_CREATOR, 'Alliance Medical')
 
@@ -160,15 +157,18 @@ class SalesOrderPDF
        @template_end_pos
    end
 
-   def make_template( pdf,so )
+   def set_default_elements( pdf,so )
        pos = 740
-       logo_image = pdf.open_image_file('png',"#{LocalConfig::NAS_LIB_ROOT}misc/logo.png")
-       tf = "/tmp/barcode#{$$}.png"
-       `barcode -g1140x800 -E -b #{so.pk.to_s} | convert  - #{tf}`
-       barcode_image = pdf.open_image_file('png',tf)
+       logo_image = 
+       barcode_image = "/tmp/barcode#{$$}.png"
+       `barcode -g1140x800 -E -b #{so.pk.to_s} | convert  - #{barcode_image}`
+
        File.unlink( tf )
-       @template = pdf.begin_template( PDF::LETTER_WIDTH, PDF::LETTER_HEIGHT )
+
+
+       pdf.Image( "#{LocalConfig::NAS_LIB_ROOT}misc/logo.png",20,pos-50 )
        pdf.place_image(logo_image, 20, pos-50, 0.1)
+       pdf.Image( "#{LocalConfig::NAS_LIB_ROOT}misc/logo.png",20,pos-50 )
        pdf.place_image(barcode_image, 480, pos-60, 0.1)
 
        if so.partial

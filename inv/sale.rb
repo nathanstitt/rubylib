@@ -22,6 +22,15 @@ class Sale
 	sales
     end
 
+    def Sale.find_between_dates( start,finish )
+	sales = Array.new
+	res = DB.instance.exec( "select #{fields} from #{DB_TABLE} where occured >= '#{start.strftime('%Y-%m-%d')}' and occured <= '#{finish.strftime('%Y-%m-%d')}'" )
+	res.each do | tuple |
+	    sales.push( INV::Sale.new( Util.DB2Hash( res, tuple ) ) )
+	end
+	sales
+    end
+
     def initialize( var )
 	initialize_vars( var )
     end

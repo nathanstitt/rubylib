@@ -142,15 +142,21 @@ module INV
 	end
 
         def handling( user )
-	    if user.has_payment_terms?
-		return Money.new(5) if amount > 75
+	    if ( user.open_billing? || user.reseller? ) && self.subtotal(user) < 75
+		return Mone.new( 5 )
+	    else
+		return Money.new
 	    end
-	    return Money.new
-        end
+	end
+
+	def added_shipping_charges?( user )
+	    user.reseller?
+	end
 
         def shipping( user )
 	    ret=Money.new
-	    if ( user.reseller? )
+	    amount=subtotal(user)
+	    if ( ! user.reseller? && ! user.open_billing? )
 		if ( amount < 25 )
 		    ret=Money.new(4.75);
 		elsif (amount < 50)
@@ -173,10 +179,8 @@ module INV
 		    ret=Money.new(22.75);
 		elsif  (amount < 750)
 		    ret=Money.new(24.75);
-		elsif  (amount < 1000)
+		else
 		    ret=Money.new(amount*0.02);
-		else 
-		    ret=nil
 		end
 	    end
 	    return ret

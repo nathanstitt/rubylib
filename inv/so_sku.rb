@@ -6,11 +6,20 @@ module INV
 
 class SOSKU < DBTables::SoSku
 
-    attr_accessor :shipped_on, :qty_shipped
+    attr_accessor :shipped_on, :req, :so_number
 
     def initialize( var )
 	super( var )
-	self.qty_shipped=0
+    end
+
+    def qty_shipped=(qty)
+	@qty_shipped=qty
+    end
+
+    def qty_shipped
+	return @qty_shipped if @qty_shipped
+	sql="select sum(shipped) from so_sku_shipment where so_sku_id = #{db_pk} and sales_order_id in (select sales_order.id from sales_order where number='#{so_number}')"
+	return @qty_shipped = DB.instance.singleval(sql)
     end
 
     def shipped_complete?

@@ -21,6 +21,7 @@ class Address <  DBTables::Address
     end
 
     def cityStateZip
+	return unparsable if ! unparsable.empty?
 	ret=''
 	if city && ! city.empty?
 	    ret = city
@@ -47,7 +48,7 @@ class Address <  DBTables::Address
 	    'zip'=>zip,
 	    'country'=>country,
 	]
-	addr=Address.matching( h ).first
+	addr=Address.find_one_matching( h )
 	addr=Address.new( h ) if addr.nil?
 	return addr 
     end

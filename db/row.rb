@@ -57,7 +57,6 @@ class DB
 	    end
 
 
-
 	    def obj.find_matching( h )
 		sql = 'select ' + fields + ' from ' + #{obj}::DB_TABLE + ' where ' 
 		num = 0
