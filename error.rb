@@ -59,7 +59,7 @@ class CorpListDenied < RuntimeError
     end
 
     def to_s
-	"Cannot order #{sku.code} because it is not on your organization's approved list."
+	"Cannot order #{sku.code} because it is not on your organization's approved list, or becouse you have ordered too many of the item."
     end
 end
 

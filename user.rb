@@ -10,8 +10,6 @@ module NAS
 
 class AnonUser
 
-    CUSTOMER=NAS::Customer.find( 'WWWCAS' )
-
     attr_reader :db_pk, :login, :password, :timeout, :company, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon, :email
     def initialize
 	@login = "Anonymous User"
@@ -19,9 +17,6 @@ class AnonUser
 	@email = @password = @timeout = @company = @address1 = @address2 = @city = @state = @zip = @phone = @country = @disabled = @createdon = ""
     end
 
-    def customer	
-	CUSTOMER;
-    end
     def name           
 	'';
     end
@@ -79,6 +74,9 @@ class AnonUser
     def price_sku( sku )
 	return sku.price1
     end
+    def customer?
+	false
+    end
 end
 
 
@@ -106,6 +104,9 @@ class User
         where
     EOS
 
+    def customer?
+	@customer_id.nil?
+    end
 
     def initialize
 	@roles=Array.new
@@ -121,11 +122,63 @@ class User
 	! @corp_admin_accts.empty?
     end
 
-    def can_order?( sku )
+    def past_skus_ordered
+	if ! @past_skus_ordered
+	    @past_skus_ordered=Hash.new
+	    res=DB.instance.exec("select a.code,a.qty,round(extract(epoch from (now()-b.received_on) )/86400) from web_order_sku a, web_order b where a.web_order_id = b.id and now()-b.received_on < #{LocalConfig::CORP_LIST_MAX_INTERVAL} and b.user_id=#{db_pk} order by b.received_on desc")
+	    res.each do | tuple |
+		ary=@past_skus_ordered[ tuple[0] ]
+		if ! ary
+		    ary=Array.new
+		    @past_skus_ordered[ tuple[0] ]=ary
+		end
+		ary.push( Array[ tuple[1].to_i, tuple[2].to_i ] )
+	    end
+	end
+	@past_skus_ordered
+    end
+
+
+    def validate_qty_interval( code,maxqty,inter,qty )
+	return false if qty > maxqty
+	osku=past_skus_ordered[ code ]
+	if osku
+	    qty=qty
+	    osku.each{ | tupl |
+		if tupl.last > inter
+		    return true;
+		else
+		    qty+=tupl.first
+		    if qty > maxqty
+			return false
+		    end
+		end
+	    }
+	    return true
+	else
+	    return true
+	end
+    end
+
+    def can_order?( sku,qty=1 )
 	if @corp_member_accts.empty?
 	    return true;
 	else
-	    return corp_list.include?( sku )
+	    s=corp_list.find( sku )
+	    if s && s.extra
+		states=s.extra.only_state
+		if states && ! states.empty? && self.customer? # check state
+		    state=self.customer.state.upcase
+		    states.split.split(/\s*,\s*/).each{ | st | return true if st.upcase ==  state }
+		    return false
+		elsif ( s.extra.max_qty > 0 && s.extra.interval > 0 ) # check qty interval
+		    return validate_qty_interval( sku.code, s.extra.max_qty, s.extra.interval, qty )
+		else 
+		    return true
+		end
+	    else
+		return false
+	    end
 	end
     end
 

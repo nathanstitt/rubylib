@@ -21,6 +21,10 @@ class Customer
 	ret += "\n" + address2 if address2 && ! address2.empty?
     end
 
+    def has_payment_terms?
+	( payment_terms.gsub(/\D/,'').to_i > 0 )
+    end
+
     def Customer.find( code )
 	res =  DB.instance.exec( 'select ' << fields << ' from customers where lower(code) = ' + DB.quote( code.downcase )  )
 	if res.num_tuples > 0

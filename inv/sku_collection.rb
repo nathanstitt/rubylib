@@ -109,7 +109,7 @@ module INV
 
         def subtotal( user )
             sub = Money.new
-            @skus.each{ | s | sub+=Util.price( s.sku,user ) }
+            @skus.each{ | s | sub+= user.price_sku( s.sku ) }
             sub
         end
 
@@ -163,11 +163,12 @@ module INV
 
 
 	def add( sku, qty, item, category )
-	    raise Error::CorpListDenied.new( sku ) if ! $u.can_order?(sku)
+	    raise Error::CorpListDenied.new( sku ) if ! $u.can_order?(sku,qty)
 	    ret = nil
 	    @skus.each_index { |x| 
 		s=@skus[x]
 		if s.sku.db_pk == sku.db_pk && s.extra_info.nil?
+		    raise Error::CorpListDenied.new( sku ) if ! $u.can_order?( sku, s.qty+qty )
 		    s.qty += qty
 		    @skus.delete_at( x )
 		    ret = s
@@ -175,9 +176,7 @@ module INV
 		end
 	    }
 	    if ! ret
-		item_id = item ? item.db_pk : nil
-		category_id = category ? category.db_pk : nil
-		ret = IndivSKU.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item_id, 'category_id' => category_id ] )
+		ret = IndivSKU.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item.db_pk, 'category_id' => category.db_pk ] )
 		DB.instance.exec( "insert into #{table} ( collection_id, #{field_name} ) values ( #{ret.db_pk.to_s},#{DB.quote( @ticket.to_s )} )" )
 	    end
 	    if @skus.empty?
@@ -193,11 +192,11 @@ module INV
 	    @skus.empty?
 	end
 
-	def include?( sku )
+	def find( sku )
 	    @skus.each { |ms| 
-		return true if ms.sku_id == sku.db_pk
+		return ms if ms.sku_id == sku.db_pk
 	    }
-	    return false
+	    return nil
 	end
 
 	def get( id )
@@ -292,12 +291,7 @@ module INV
 	    sz=IndivSKU::DB_FIELDS.size
 	    res.each do | tuple |
 		is=IndivSKU.new( Util.DB2Hash( res, tuple ) )
-		if tuple[sz+1] && tuple[sz+1] != '0'
-		    qty = tuple[sz+1].to_i
-		else
-		    qty = nil
-		end
-		is.extra=Info.new( tuple[sz], qty, tuple[sz+2].to_i )
+		is.extra=Info.new( tuple[sz], tuple[sz+1].to_i, tuple[sz+2].to_i )
 		@skus.push( is )
 	    end
 	end

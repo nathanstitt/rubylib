@@ -32,6 +32,7 @@ create table address(
   city text null,
   state text null,
   zip text null,
+  country text null,
   unparsable text null,
 );
 
@@ -666,8 +667,8 @@ create table web_order (
 	REFERENCES users(id)
 	MATCH FULL
 	ON DELETE CASCADE
-	ON UPDATE CASCADE
-  bill_addr_id int null
+	ON UPDATE CASCADE,
+  bill_addr_id int not null
   	REFERENCES address(id)
 	MATCH FULL
 	ON DELETE SET NULL
@@ -676,14 +677,30 @@ create table web_order (
   	REFERENCES address(id)
 	MATCH FULL
 	ON DELETE SET NULL
-	ON UPDATE SET NULL
+	ON UPDATE SET NULL,
+  received_on timestamp not null default now(),
+  contact text not null,
+  email text not null,
+  phone text not null,
+  shipping_charged numeric not null,
+  tax_charged numeric not null,
+  handling_charged numeric not null
 );
 
 
 create sequence web_order_sku_seq;
 create table web_order_sku(
   id int default nextval('sales_order_seq')  primary key,
-
+  web_order_id int not null
+	REFERENCES web_order(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  qty int not null,
+  code text not null,
+  descrip text not null,
+  um text not null,
+  price numeric
 );
 
 create sequence sales_order_seq;
