@@ -213,7 +213,7 @@ class PackSlipPDF
        pos -= 15
        pdf.show("Customer: #{so.custno}", 20, pos).to_s
        pdf.show('Ordered: ' + so.taken_on.strftime("%m-%d-%Y"), 170, pos).to_s
-       pdf.show('Ship: ' + so.ship_method.to_s, 300, pos).to_s
+       pdf.show('Ship: ' + so.ship_method.to_s, 330, pos).to_s
        pdf.show_boxed("SONO: #{so.number}",400,pos,200,15,'right','')
        pos -= 15
        pdf.show('Terms: ' + so.payment_terms.to_s, 20, pos)
