@@ -141,7 +141,7 @@ module INV
 	    @discount || @per_sku_savings
 	end
 
-        def handling( newuser )
+        def handling( user )
 	    if user.has_payment_terms?
 		return Money.new(5) if amount > 75
 	    end
