@@ -32,6 +32,9 @@ class AnonUser
     def corp_but_not_admin?
 	false
     end
+    def corp_admin_accts
+	Array.new
+    end
     def has_payment_terms?
 	false
     end

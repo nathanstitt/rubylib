@@ -272,6 +272,10 @@ module INV
 	def allow_add?( *vars )
 	end
 
+	def default_present_order
+	    @refs.size+1
+	end
+
 	def add( sku, qty, item, category )
 	    allow_add? sku, qty
 	    ret = nil
@@ -286,7 +290,7 @@ module INV
 		end
 	    }
 	    if ! ret
-		ret = SkuRef.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item.db_pk, 'category_id' => category.db_pk,'present_order'=> @refs.size+1 ] )
+		ret = SkuRef.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item.db_pk, 'category_id' => category.db_pk,'present_order'=> default_present_order ] )
 		DB.instance.exec( "insert into #{table} ( collection_id, #{field_name} ) values ( #{ret.db_pk.to_s},#{DB.quote( @ticket.to_s )} )" )
 	    end
 	    @refs.unshift( ret )
@@ -363,16 +367,23 @@ module INV
 	Info = Struct.new("CorpListInfo", :only_state, :max_qty, :interval )
 
 	TABLE = 'corp_list_collection'
-	FIELD_NAME = 'corp_id'
+	def table
+	    TABLE
+	end
 
+	FIELD_NAME = 'corp_id'
+	def field_name
+	    FIELD_NAME
+	end
+
+	def default_present_order
+	    1
+	end
 
 	def CorpList.set_extra(s, info )
 	    res = DB.instance.exec( "update corp_list_collection set only_state=#{DB.quote( info.only_state )},max_qty=#{info.max_qty.to_i},interval=#{info.interval.to_i} where collection_id=#{DB.quote(s.to_s)}" )
 	end
 
-	def table
-	    TABLE
-	end
 
 	def sqlstmt
            EOS

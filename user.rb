@@ -271,7 +271,6 @@ class User <  Customer
 	user = User.new( Util.DB2Hash( res, res.result.first.slice( 0...User.num_fields ) ) )
 	res.each do | tuple |
 	    pos=User.num_fields
-
 	    if tuple[pos] && ! tuple[pos].empty?
 		user.role_add( Role.new( Hash[ 'id'=> tuple[pos].to_i, 'name' => tuple[pos+1], 'description' => tuple[pos+2] ] ) )
 	    end
