@@ -153,7 +153,6 @@ class WebOrder <  DBTables::WebOrder
 	cart.clear
 
 	if cred_card
-	    $stderr.puts "#{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{order.db_pk} #{cred_card.db_pk} #{user.db_pk}"
 	    `#{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{order.db_pk} #{cred_card.db_pk} #{user.db_pk}`
 	end
 
