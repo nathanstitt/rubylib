@@ -51,7 +51,11 @@ module INV
 	end
 
 	def description
-	    sku.descrip+self.extra_info
+	    if self.extra_info && ! self.extra_info.empty?
+		sku.descrip+"\n"+self.extra_info
+	    else
+		sku.descrip
+	    end
 	end
 
 	def destroy

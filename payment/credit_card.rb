@@ -25,7 +25,11 @@ class CreditCard <  DBTables::CreditCards
     end
 
     def polite_number
-	card_num[0..3] + '............' + card_num[ (card_num.size-4)..(card_num.size) ]
+	if card_num && card_num.size > 4
+	    card_num[0..3] + '............' + card_num[ (card_num.size-4)..(card_num.size) ]
+	else
+	    ''
+	end
     end
 
     def country

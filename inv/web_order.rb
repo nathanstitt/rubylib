@@ -138,7 +138,7 @@ class WebOrder <  DBTables::WebOrder
 	end
 	order = WebOrder.new( data  )
 	cart.each{ | s | 
-	    h=Hash[ 'web_order_id'=>order.pk,'qty'=>s.qty,'code'=>s.sku.code,'descrip'=>s.sku.descrip,'um'=>s.sku.um,'price'=> user.price_sku(s.sku) ]
+	    h=Hash[ 'web_order_id'=>order.pk,'qty'=>s.qty,'code'=>s.sku.code,'descrip'=>s.description,'um'=>s.sku.um,'price'=> user.price_sku(s.sku) ]
 	    sk=WebOrderSku.new(h)
 	    order.add_sku( sk )
 	}
