@@ -18,7 +18,7 @@ class Template
 	if file == NONE
 	    @header = NONE
 	else
-	    file = NAS::LocalConfig::HTDOCS_ROOT + file if rooted
+	    file = NAS::LocalConfig::TEMPLATE_ROOT + file if rooted
 	    @header=COMPILER.compile_file(  File.new( file ) )
 	end
     end
@@ -27,7 +27,7 @@ class Template
 	if file == NONE
 	    @footer = NONE
 	else
-	    file = NAS::LocalConfig::HTDOCS_ROOT + file if rooted
+	    file = NAS::LocalConfig::TEMPLATE_ROOT + '/' + file if rooted
 	    @footer=COMPILER.compile_file(  File.new( file ) )
 	end
     end
