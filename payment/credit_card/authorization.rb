@@ -24,7 +24,7 @@ class Authorization
 
     def avs_explanation
 	avs=@avs_code[ 0..2 ]
-puts avs
+$stderr.puts avs
 
 	case avs
 	when 'YY'
