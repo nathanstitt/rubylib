@@ -264,6 +264,31 @@ module INV
 	def table
 	    TABLE
 	end
+
+	def add( sku, qty, item, category )
+	    ret = nil
+	    @skus.each_index { |x| 
+		s=@skus[x]
+		if s.sku.db_pk == sku.db_pk && s.extra_info.nil?
+		    s.qty += qty
+		    @skus.delete_at( x )
+		    ret = s
+		    break
+		end
+	    }
+	    if ! ret
+		ret = IndivSKU.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item.db_pk, 'category_id' => category.db_pk ] )
+		DB.instance.exec( "insert into #{table} ( collection_id, #{field_name} ) values ( #{ret.db_pk.to_s},#{DB.quote( @ticket.to_s )} )" )
+	    end
+	    if @skus.empty?
+		ret.present_order = 1
+	    else
+		ret.present_order = @skus.first.present_order + 1
+	    end
+	    @skus.unshift( ret )
+	    ret
+	end
+
     end # class UserCart
 
 

@@ -105,7 +105,7 @@ class User
     EOS
 
     def customer?
-	@customer_id.nil?
+	! @customer_id.nil?
     end
 
     def initialize
@@ -167,9 +167,14 @@ class User
 	    s=corp_list.find( sku )
 	    if s && s.extra
 		states=s.extra.only_state
-		if states && ! states.empty? && self.customer? # check state
-		    state=self.customer.state.upcase
-		    states.split.split(/\s*,\s*/).each{ | st | return true if st.upcase ==  state }
+		if states && ! states.empty? # check state
+		    if self.customer?
+			state=self.customer.state.upcase
+		    else
+			return false
+		    end
+
+		    states.split(/\s*,\s*/).each{ | st | return true if st.upcase ==  state }
 		    return false
 		elsif ( s.extra.max_qty > 0 && s.extra.interval > 0 ) # check qty interval
 		    return validate_qty_interval( sku.code, s.extra.max_qty, s.extra.interval, qty )
