@@ -24,15 +24,15 @@ class DB  < PGconn
     BOOLOID = 16
 
   def initialize
-puts 'init db'
-puts ::LocalConfig::PG::HOST
-puts 'init db'
-      super(::LocalConfig::PG::HOST,
- 		     LocalConfig::PG::PORT,
- 		     LocalConfig::PG::OPTIONS,
- 		     LocalConfig::PG::TTY,
- 		     LocalConfig::PG::DB,
- 		     LocalConfig::PG::PASS)
+
+
+
+      PGconn.connect( LocalConfig::PG::HOST,
+		      LocalConfig::PG::PORT,
+		      LocalConfig::PG::OPTIONS,
+		      LocalConfig::PG::TTY,
+		      LocalConfig::PG::DB,
+		      LocalConfig::PG::PASS)
   end
 
   def seq_value( seq )

@@ -19,7 +19,7 @@ class SaleSKU
 		@code    = val.code
 		@descrip = val.descrip
 		@um      = val.um
-		@price   = val.price( POSSetting.customer )
+		@price   = val.price
 		@qty     = val.qty
 		@discount= 0
 	    else
