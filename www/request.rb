@@ -106,21 +106,11 @@ class Req < CGI
     end
 
     def save_to_obj(obj)
-$stderr.puts 'Save 2 obj'
 	obj.fields do | method |
-$stderr.puts method
 	    if self.has_key? method
-
 		val = self[ method ].first
 		val = self[ method ].first.read if val.is_a? StringIO
-if obj.send( method ).to_s != val
-    $stderr.puts '     Setting to ' + val 
-else
-    $stderr.puts '     Unchanged'
-end
 		obj.send( method + '=',  val ) if obj.send( method ).to_s != val
-else
-$stderr.puts '  NO KEY'
 	    end
 	end
     end

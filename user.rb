@@ -115,7 +115,7 @@ class User <  Customer
 
     def items_list
 	if ! @mylist
-	    @mylist=NAS::INV::MyList.new( $u.db_pk )
+	    @mylist=NAS::INV::MyList.new( db_pk )
 	end
 	@mylist
     end
@@ -334,7 +334,6 @@ class User <  Customer
     end
 
     def User.find( login )
-	ret = Array.new
 	res =  DB.instance.exec( SQL+"upper(code) = #{DB.quote( login.upcase )}" )
 	if ! res.result.empty?
 	    return User.initialize_user( res )
