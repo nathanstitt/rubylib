@@ -105,11 +105,7 @@ class WebOrder <  DBTables::WebOrder
    end
 
     def latest_authorization
-	all_authorizations.first
-    end
-
-    def pending_authorization
-	NAS::Payment::CreditCard::BackgroundAuthorization.pending_on_order( self )
+	NAS::Payment::CreditCard::BackgroundAuthorization.latest_on_order( self )
     end
 
     def retry_authorization( card )

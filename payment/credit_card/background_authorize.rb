@@ -45,7 +45,7 @@ class BackgroundAuthorization < DBTables::BackgroundAuthorizations
 	end
     end
 
-    def BackgroundAuthorization.pending_on_order( order )
+    def BackgroundAuthorization.latest_on_order( order )
 	row=DB.instance.singleval( "select #{BackgroundAuthorization.fields} from background_authorizations where web_order_id = #{order.db_pk} order by started_on desc limit 1" )
 	if row
 	    return BackgroundAuthorization.new( row )
