@@ -5,12 +5,12 @@ class Error < Exception
 
     alias :to_s :message
     def initialize( user, system )
-	@user_msg = user_msg
-	@system_msg = system_msg
+	@user_msg = user
+	@system_msg = system
     end
 
     def to_s
-	'User Msg: ' + @user_msg + ' ;  System Msg: ' + @system_msg
+	'User Msg: ' << @user_msg.to_s << '  System Msg: ' << @system_msg.to_s
     end
 
     def message

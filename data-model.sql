@@ -77,7 +77,7 @@ CREATE TABLE category (
 );
 CREATE INDEX category_index ON category(parent_id);
 
-insert into category ( id,parent_id,name,short_descrip,present_order ) values ( 0,null,'Top','Top Level Category',0 );
+insert into category ( id,parent_id,name,short_descrip,present_order ) values ( 0,null,'Catalog','Catalog Home',0 );
 
 CREATE TABLE item_category (
    item int NOT NULL
@@ -101,17 +101,17 @@ CREATE TABLE sku (
    code text NOT NULL,
    descrip text NOT NULL,
    um text NOT NULL,
-   price1 numeric(2) NOT NULL,
+   price1 numeric(9,2) NOT NULL,
    level1 text NULL,
-   price2 numeric(2) NOT NULL,
+   price2 numeric(9,2) NOT NULL,
    level2 text NULL,
-   price3 numeric(2) NOT NULL,
+   price3 numeric(9,2) NOT NULL,
    level3 text NULL,
-   price4 numeric(2) NOT NULL,
+   price4 numeric(9,2) NOT NULL,
    level4 text NULL,
-   price5 numeric(2) NOT NULL,
+   price5 numeric(9,2) NOT NULL,
    level5 text NULL,
-   price6 numeric(2) NOT NULL,
+   price6 numeric(9,2) NOT NULL,
    level6 text NULL
 );
 CREATE UNIQUE INDEX sku_index1 ON sku(code);
@@ -201,7 +201,7 @@ CREATE TABLE sku_attribute_value (
 	ON DELETE CASCADE
 	ON UPDATE CASCADE
 );
-CREATE UNIQUE INDEX sku_attribute_value_index1 ON sku_attribute_value(sku);
+CREATE UNIQUE INDEX sku_attribute_value_index1 ON sku_attribute_value( sku, attribute_value );
 
 
 CREATE TABLE illegal_attributes (

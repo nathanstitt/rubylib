@@ -3,18 +3,26 @@
 require "benchmark"
 include Benchmark
 
-require 'www/page'
-require 'www/request'
+
+n = 30000
 
 
-for m in WWW::Handler.constants
-    puts m
+bm do |x|
+    x.report("delete_at  : ")  { 
+	for i in 1..n
+	    t = %w( ant bat cat dog )
+	    t.delete_at(0)
+	    t.delete_at(1)
+	end
+    }
+    x.report("shift      : ")  { 
+	for i in 1..n
+	    t = %w( ant bat cat dog )
+	    t.shift
+	    t.shift
+	end
+    }
 end
-
-
-
-
-
 
 __END__
 

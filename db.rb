@@ -1,11 +1,13 @@
 require 'singleton'
 require 'postgres'
 
-def String.to_b
-    if to_s.downcase == 't'
-	true
-    else
-	false
+class String
+    def to_b
+	if to_s.downcase == 't'
+	    true
+	else
+	    false
+	end
     end
 end
 
@@ -61,7 +63,7 @@ class DB  < PGconn
 	  'to_s'
       end
   end
-  
+
   def singleval( sqlstmt )
       @last_sql = sqlstmt
       res = self.exec( sqlstmt )

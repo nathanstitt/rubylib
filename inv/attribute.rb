@@ -16,7 +16,11 @@ class Attribute
     def initialize( var )
 	initialize_vars( var )
     end
-    
+
+    def ==( a )
+	a.db_pk==@id
+    end
+
     def Attribute.find( var )
 	if var.kind_of?( Fixnum ) || var.kind_of?( String )
 	    res = DB.instance.exec( 'select ' + DB_COLUMN_SPEC + ' from ' + DB_TABLE + ' where id = ' + DB.quote( var.to_s ) )

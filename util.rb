@@ -2,7 +2,6 @@
 
 class Util
 
-
     def Util.DB2Hash( res, tup )
 	h = Hash.new
 	i = 0

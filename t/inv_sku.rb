@@ -20,11 +20,19 @@ class INV_SKU_test < Test::Unit::TestCase
 	DB.instance.exec("select setval('sku_seq',1)");
     end
 
-    def test_new_sku
+    def test_find_sku
+	s1 = INV::SKU.new( sku_hash )	
+	sh = sku_hash
+	sh['code'] = '0003'
+	s2 = INV::SKU.new( sh )
 
+	skus = INV::SKU.find( '000' )
+	assert_equal( 2,skus.length )
+    end
+
+    def test_new_sku
 	i = INV::Item.new( item_hash  )
 	assert_equal( i.db_pk, 2 )
-
 	s = INV::SKU.new( sku_hash )
 	assert_equal( s.db_pk, 2 )
 	s.webonly = false
@@ -36,22 +44,27 @@ class INV_SKU_test < Test::Unit::TestCase
 	assert_equal( s.price2,sku_hash['price2'] )
     end
 
+    def test_sku_item
+	i = INV::Item.new( item_hash  )
+	assert_equal( i.db_pk, 2 )
+	s = INV::SKU.new( sku_hash )
+	assert_equal( s.db_pk, 2 )	
+	i.add_sku( s )
+	assert_equal( i.skus.length, 1 )
+	i.rm_sku( s )
+	assert_equal( i.skus.length, 0 )
+    end
+
     def test_attributes
 	i = INV::Item.new( item_hash  )
 	assert_equal( i.db_pk, 2 )
-
 	s = INV::SKU.new( sku_hash )
 	assert_equal( s.db_pk, 2 )
-
 	assert_equal ( s.attributes.length, 0 )
-
 	a1 = INV::Attribute.find ( Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ] )
 	a2 = INV::AttributeValue.new( Hash['value','red','attribute_id',a1.db_pk ] )
-
 	assert_equal( a2.attribute_id, a1.db_pk )
-
-	s.add_attribute( a2 )
-	
+	s.add_attribute_val( a2 )
 	assert_equal ( s.attributes.length, 1 )
     end
 

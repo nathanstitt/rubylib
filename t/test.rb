@@ -5,16 +5,22 @@ require 'defaults'
 
 
 
-#require 'test/unit'
-#require 'test/db'
-#require 'test/db_row'
-#require 'test/inv_item'
-#require 'test/inv_attribute'
+require 'test/unit'
+require 'test/db'
+require 'test/db_row'
+require 'test/inv_item'
+require 'test/inv_attribute'
 require 'test/inv_attribute_value'
 require 'test/inv_sku'
-#require 'test/webfile.rb'
-#require 'test/inv_category'
+require 'test/webfile.rb'
+require 'test/inv_category'
 
+
+foo = nil
+
+if ! foo 
+    puts 'yes'
+end
 
 
 __END__

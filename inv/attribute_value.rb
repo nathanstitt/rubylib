@@ -18,12 +18,18 @@ class AttributeValue
 	initialize_vars( var )
     end
 
-    def attribute=( attr )
-	self.send('attribute_id=',attr.db_pk)
+    def attribute=( a )
+	@attr=a
+	if attribute_id != a.db_pk
+	    self.send('attribute_id=',a.db_pk)
+	end
     end
 
     def attribute
-	Attribute.find( @attribute_id )
+	if ! @attr
+	    @attr=Attribute.find( @attribute_id )
+	end
+	@attr
     end
 
     def +(var)
@@ -35,6 +41,10 @@ class AttributeValue
     end
 
     def destroy
+	num = DB.instance.singleval( 'select count(*) from sku_attribute_value where attribute_value = ' + db_pk.to_s )
+	if num.to_i > 0
+	    raise Error.new( 'Unable to delete attribute value', num.to_s << ' sku\'s currenty are using the value' )
+	end
 	DB.instance.exec( 'delete from ' + DB_TABLE + ' where id = ' + db_pk.to_s )
     end
 
