@@ -161,7 +161,7 @@ class User
 	    char = ''
 	    char = (rand 255).chr until /[a-zA-Z0-9\.]/ =~ char
 	    salt << char
-	end
+
 	super( pass.crypt( salt ) )
     end
 
