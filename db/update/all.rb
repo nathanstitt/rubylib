@@ -15,7 +15,7 @@ module Update
 
 	def do
 
-	    objs = Array[ Tables.new, Customers.new, SKUS.new ]
+	    objs = Array[ Customers.new, SKUS.new ]
 
 	    objs.each{  | obj |	obj.do{ | res | yield res } }
 

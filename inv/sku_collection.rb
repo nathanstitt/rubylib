@@ -114,7 +114,7 @@ module INV
         end
 
         def handling( user )
-	    if user.customer? && user.customer.has_payment_terms?
+	    if user.has_payment_terms?
 		return Money.new(5) if amount > 75
 	    end
 	    return Money.new

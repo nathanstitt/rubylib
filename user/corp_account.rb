@@ -3,7 +3,7 @@ require 'nas/user.rb'
 
 module NAS
 
-class User
+class Customer < DBTables::Users
 
 class CorpAccount
 

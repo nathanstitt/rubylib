@@ -5,6 +5,10 @@
   (save-buffer 0)
   (compile "make -C /usr/local/lib/site_ruby/nas/dbtables && ~/code/ruby/dbtables/test.rb"))
 
+(defun my-save-and-compile ()
+  (interactive "")
+  (save-buffer 0)
+  (compile "make -C /usr/local/lib/site_ruby/nas/dbtables"))
 
 (defun my-save-and-compile ()
   (interactive "")

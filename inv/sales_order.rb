@@ -1,4 +1,5 @@
 require 'nas/db'
+require 'nas/util'
 require 'nas/inv/so_sku'
 require 'nas/dbtables/dbtables'
 require 'nas/address'
@@ -54,7 +55,7 @@ class SalesOrder < DBTables::SalesOrder
     def add_package( pskus )
 	@packages.push( pskus )
 	if @insurance
-	    DBTables::PackageInsurance.new( Hash[ 'number' => @insurance, 'sales_order_id' => pk, 'package_number' => @packages.size ] )
+	    DBTables::PackageInsurance.new( Hash[ 'number' => @insurance.to_f.to_s, 'sales_order_id' => pk, 'package_number' => @packages.size ] )
 	    @insurance=nil
 	end
 	pskus.each{ | sku |
@@ -123,9 +124,9 @@ class SalesOrder < DBTables::SalesOrder
     end
 
     def SalesOrder.unpicked
-	res=DB.instance.exec( 'select ' + SalesOrder.fields + ' from sales_order where picked is null' )
+	res=DB.instance.exec( "select #{fields} from sales_order where picked is null" )
 	res.each do | tuple |
-	    yield SalesOrder.new( Util.DB2Hash( res, tuple ) ) 
+	    yield SalesOrder.new( NAS::Util.DB2Hash( res, tuple ) ) 
 	end
     end
 

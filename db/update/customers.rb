@@ -30,7 +30,7 @@ module Update
 	end
 
 	def export
-	    yield 'customers'
+	    yield 'users'
 	end
 
 	def sql
@@ -40,7 +40,7 @@ module Update
 	    yield [ 'fix null salesmn','update arcust set salesmn=\'\' where salesmn is null']
 
 	    sql=<<-EOS
-	    update customers set
+	    update users set
  	        code = arcust.custno,
 		company = arcust.company,
 		name = arcust.contact,
@@ -62,14 +62,19 @@ module Update
 		salesman = arcust.salesmn,
 		tax_cert_expiration=to_date(arcust.texpdate,'MM/DD/YY')
 	    where
-	        customers.code = arcust.custno
+	        users.code = arcust.custno and users.web_only = 'f'
 	    EOS
 	    yield [ 'update existing records',sql]
 
 	    sql=<<-EOS
-	    insert into customers 
-  	        select distinct on(custno) nextval( 'customers_seq'), 
+	    insert into users select distinct on(custno) 
+	        nextval( 'users_seq'), 
+		null, -- email
 	        custno,
+		null, -- password
+		null, -- ticket
+	        0, -- last access
+	        now(), -- created on
 		company,
 		contact,
 		address1,
@@ -88,13 +93,14 @@ module Update
 		comment,
 		tax,
 		salesmn,
-		to_date(arcust.texpdate,'MM/DD/YY')
+		to_date(arcust.texpdate,'MM/DD/YY'),
+	        'f'
 	    from 
 	        arcust 
 	    where 
 	        custno is not null
 	    and
-		not exists( select 1 from customers where arcust.custno = customers.code )
+		not exists( select 1 from users where arcust.custno = users.code )
 	    EOS
 	    yield ['insert new records', sql ]
 	end

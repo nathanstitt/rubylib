@@ -4,7 +4,7 @@ require 'delegate'
 
 module NAS
 
-class User
+class Customer < DBTables::Users
 
 
     class OptionPossibility

@@ -1,99 +1,22 @@
-
+require 'nas/customer'
+require 'nas/anon_user'
 require 'nas/db/row'
 require 'nas/user/role'
 require 'nas/user/option'
-require 'nas/customer'
 require 'nas/user/corp_account'
-
 
 module NAS
 
-class AnonUser
+class User <  Customer
 
-    attr_reader :db_pk, :login, :password, :timeout, :company, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon, :email
-    def initialize
-	@login = "Anonymous User"
-	@db_pk = 0
-	@email = @password = @timeout = @company = @address1 = @address2 = @city = @state = @zip = @phone = @country = @disabled = @createdon = ""
-    end
-
-    def name           
-	'';
-    end
-    def cart
-	INV::AnonCart.new( $r.ticket )
-    end
-    def corp_user?
-	return false
-    end
-    def corp_admin?
-	return false
-    end
-    def can_order?( sku,qty )
-	return true
-    end
-    def address
-	return ''
-    end
-    def ticket
- 	return $r.ticket
-    end
-    def roles
-	return Array.new
-    end
-    def has_role?( role )
-	return false;
-    end
-    def logged_in?
-	return false
-    end
-    def logout
-	return true
-    end
-    def options
-	return Array.new
-    end
-    def set_option?( option_id,value )
-	return false
-    end
-    def get_option( option_id )
-	return nil
-    end
-    def has_option?( option_id )
-	return false
-    end
-    def has_any_roles?
-	return false
-    end
-    def add_role( role )
-	return nil
-    end
-    def rm_role( role )
-	return nil
-    end
-    def price_sku( sku )
-	return sku.price1
-    end
-    def customer?
-	false
-    end
-end
-
-
-class User
-    DB_TABLE = 'users'
-    DB_SEQ = 'users_seq'
-    DB_FIELDS = Array[ 'id','login','customer_id','password','ticket','timeout', 'disabled', 'createdon','email' ]
-    DEFAULT_TIMEOUT = 1800
-    include DB::Row
     ANON_USER =  AnonUser.new
 
     attr_reader :corp_admin_accts, :corp_member_accts
-
+  
     SQL =<<-EOS
-	select 
+	select
 	   #{User.fields},
-	   #{User::Role.fields},
+	   #{Role.fields},
 	   aca.id,aca.name,
            bca.id,bca.name
         from
@@ -104,14 +27,22 @@ class User
         where
     EOS
 
-    def customer?
-	! @customer_id.nil?
-    end
 
-    def initialize
+    def initialize( array )
+	super( array )
 	@roles=Array.new
 	@corp_member_accts=Array.new
 	@corp_admin_accts=Array.new
+    end
+    private :initialize
+
+
+    def login
+	self.code
+    end
+
+    def web_only?
+	self.web_only
     end
 
     def corp_user?
@@ -168,12 +99,7 @@ class User
 	    if s && s.extra
 		states=s.extra.only_state
 		if states && ! states.empty? # check state
-		    if self.customer?
-			state=self.customer.state.upcase
-		    else
-			return false
-		    end
-
+		    state=self.state.upcase
 		    states.split(/\s*,\s*/).each{ | st | return true if st.upcase ==  state }
 		    return false
 		elsif ( s.extra.max_qty > 0 && s.extra.interval > 0 ) # check qty interval
@@ -208,10 +134,6 @@ class User
 	end
     end
 
-    def customer
-	@customer = Customer.new( customer_id ) if ! @customer
-	@customer
-    end
 
     def cart
         if ! @cart
@@ -297,7 +219,7 @@ class User
 
 
     def has_role?( role )
-        @roles.include?( role ) || @roles.include?( Role::MASTER_MODIFY )
+	@roles.include?( role ) || @roles.include?( Role::MASTER_MODIFY )
     end
 
     def password=( pass )
@@ -336,14 +258,15 @@ class User
 	@corp_admin_accts.push( acct ) if ! @corp_admin_accts.include? acct
     end
 
-    public :hash_initialize
+    def valid_password?( pass )
+	password == pass.crypt( password )
+    end
 
     def User.initialize_user( res )
-	user = User.new
-	user.hash_initialize( Util.DB2Hash( res, res.result.first.slice( 0..DB_FIELDS.size-1 ) ) )
-	user.db_pk = res.result.first.first.to_i
+	user = User.new( Util.DB2Hash( res, res.result.first.slice( 0...User.num_fields ) ) )
 	res.each do | tuple |
-	    pos=User::DB_FIELDS.size
+	    pos=User.num_fields
+
 	    if tuple[pos] && ! tuple[pos].empty?
 		user.role_add( Role.new( Hash[ 'id'=> tuple[pos].to_i, 'name' => tuple[pos+1], 'description' => tuple[pos+2] ] ) )
 	    end
@@ -359,6 +282,14 @@ class User
 	return user
     end
 
+    def User.create( login )
+	res=DB.instance.exec("select #{fields} from users where id = #{ ANON_USER.db_pk }")
+	tuple=res.result.first
+	tuple[ User.field_index('code') ] = login
+	h=Util.DB2Hash( res, tuple )
+	h.delete('id')
+	return User.new( h )
+    end
 
     def User.load( id )
 	if id.is_a? Hash
@@ -366,18 +297,19 @@ class User
 	else
 	    res =  DB.instance.exec( SQL + "users.id = #{DB.quote( id )}" )
 	end
-	   if res.num_tuples > 0
-	       return User.initialize_user( res )
-	   else
-	       return nil
-	   end
+	if res.num_tuples > 0
+	    return User.initialize_user( res )
+	else
+	    return nil
+	end
     end
 
     def User.reset( last_req, ticket )
         res =  DB.instance.exec( SQL + "users.ticket = #{DB.quote( ticket )}" )
         if res.num_tuples > 0
-            user_timeout = res.result.first.at( DB_FIELDS.index('timeout') ).to_i
-	    if ( ( user_timeout != 0 ) && ( last_req > user_timeout ) ) || ( last_req > DEFAULT_TIMEOUT )
+            user_timeout = res.result.first.at( User.field_index('timeout') ).to_i
+	    if ( ( user_timeout !=0 ) && ( last_req > user_timeout ) ) ||  ( last_req > LocalConfig::WEB_DEFAULT_TIMEOUT )
+		print "Set-Cookie: BBCookie=#{ticket}; expires=Sat, 01-Jan-2000 00:00:00 GMT; path=/;\r\n"
 		return ANON_USER
 	    end
 	    return User.initialize_user( res )
@@ -385,12 +317,14 @@ class User
 	return ANON_USER
     end
 
+
+
     def User.login( user, passwd, ticket )
 	ret = ANON_USER
-	res =  DB.instance.exec( SQL+"lower(login) = #{ DB.quote( user.downcase ) }" )
+	res =  DB.instance.exec( SQL+"upper( code ) = #{ DB.quote( user.upcase ) }" )
 	if ! res.result.empty?
 	    fields = res.result.first
-	    crypted_pass = fields.at( DB_FIELDS.index('password') )
+	    crypted_pass = fields.at( User.field_index('password') )
 	    if crypted_pass == passwd.crypt( crypted_pass )
 		ret = User.initialize_user( res )
 		if ret
@@ -403,7 +337,7 @@ class User
 
     def User.find( login )
 	ret = Array.new
-	res =  DB.instance.exec( SQL+"lower(login) = #{DB.quote( login.downcase )}" )
+	res =  DB.instance.exec( SQL+"upper(code) = #{DB.quote( login.upcase )}" )
 	if ! res.result.empty?
 	    return User.initialize_user( res )
 	else
@@ -413,5 +347,42 @@ class User
 
 end
 
-
 end # module NAS
+
+
+__END__
+
+upgrade via:
+ALTER TABLE customers add column email text;
+ALTER TABLE customers add column password text;
+ALTER TABLE customers add column ticket text;
+ALTER TABLE customers add column timeout integer;
+ALTER TABLE customers add column created_on timestamp;
+UPDATE customers set created_on = now();
+alter table customers alter column created_on set not null;
+alter table customers alter column created_on set default now();
+ALTER TABLE customers add column web_only boolean;
+UPDATE customers set web_only='f';
+alter table customers alter column web_only set not null;
+
+UPDATE customers set password = ( select users.password from users where users.login = 'nas' ) where code = 'NATHAN';
+
+ALTER TABLE web_order DROP CONSTRAINT "$1";
+ALTER TABLE corp_users DROP CONSTRAINT "$2";
+ALTER TABLE corp_account_admins DROP CONSTRAINT "$2";
+ALTER TABLE my_list_collection DROP CONSTRAINT "$1";
+ALTER TABLE user_cart_collection DROP CONSTRAINT "$1";
+ALTER TABLE users_roles DROP CONSTRAINT "$2";
+ALTER TABLE user_options DROP CONSTRAINT "$2";
+
+DROP TABLE users;
+
+ALTER TABLE customers RENAME to users;
+
+ALTER TABLE web_order add foreign key(user_id) references users(id) match full on delete cascade on update cascade;
+ALTER TABLE corp_users add foreign key(user_id) references users(id) match full on delete cascade on update cascade;
+ALTER TABLE corp_account_admins add foreign key(user_id) references users(id) match full on delete cascade on update cascade;
+ALTER TABLE my_list_collection add foreign key(user_id) references users(id) match full on delete cascade on update cascade;
+ALTER TABLE user_cart_collection add foreign key(user_id) references users(id) match full on delete cascade on update cascade;
+ALTER TABLE users_roles add foreign key(user_id) references users(id) match full on delete cascade on update cascade;
+ALTER TABLE user_options add foreign key(user_id) references users(id) match full on delete cascade on update cascade;

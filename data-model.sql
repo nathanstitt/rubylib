@@ -24,7 +24,7 @@ create table table_update (
 
 
 create sequence address_seq;
-create table address(
+create table address (
   id int default nextval('address_seq')  primary key,
   name text not null,
   line1 text null,
@@ -33,7 +33,7 @@ create table address(
   state text null,
   zip text null,
   country text null,
-  unparsable text null,
+  unparsable text null
 );
 
 create sequence payment_types_seq;
@@ -173,7 +173,7 @@ CREATE TABLE sku (
    level5 text NULL,
    price6 numeric NOT NULL,
    level6 text NULL,
-   isbn text null,
+   isbn text null
 );
 CREATE UNIQUE INDEX sku_index1 ON sku(code);
 
@@ -247,7 +247,7 @@ CREATE TABLE attribute (
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
    name text NOT NULL,
-   present_order int,
+   present_order int
 );
 CREATE INDEX attribute_indx1 ON attribute(name);
 CREATE UNIQUE INDEX attribute_indx2 ON attribute(name,type_id);
@@ -262,7 +262,7 @@ CREATE TABLE attribute_value (
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
    value text NOT NULL,
-   present_order int,
+   present_order int
 );
 CREATE INDEX attribute_value_index1 ON attribute_value( attribute_id );
 CREATE UNIQUE INDEX attribute_value_index2 ON attribute_value( attribute_id,value );
@@ -319,18 +319,22 @@ CREATE TABLE attribute_order (
 CREATE INDEX attribute_order_index1 ON attribute_order(item);
 CREATE UNIQUE INDEX attribute_order_index2 ON attribute_order(item,attribute_id);
 
-
-create sequence customers_seq;
-create table customers(
-  id int default nextval('customers_seq')  primary key,
-  code text NOT NULL,
+create sequence users_seq;
+CREATE TABLE users (
+  id int default nextval('users_seq') primary key,
+  email text null,
+  code text not null,
+  password text NULL,
+  ticket text NULL,
+  timeout int null,
+  created_on timestamp not null default now(),
   company text NULL,
-  name text NULL,
-  address1 text null,
+  name text not NULL,
+  address1 text not null,
   address2 text null,
-  city text null,
-  state text null,
-  zip text null,
+  city text not null,
+  state text not null,
+  zip text not null,
   phone text null,
   country text null,
   pricelevel int not null default 1,
@@ -342,35 +346,12 @@ create table customers(
   comments text null,
   tax_rate real not null,
   salesman text not null,
-  tax_cert_expiration date not null
+  tax_cert_expiration date not null,
+  web_only boolean not null
 );
 
-CREATE UNIQUE INDEX customers_index1 ON customers( lower(code) );
-CREATE UNIQUE INDEX customers_index2 on customers(code);
-
-create sequence users_seq;
-CREATE TABLE users (
-  id int default nextval('users_seq') primary key,
-  customer_id int null
-	REFERENCES customers(id)
-	MATCH FULL
-	ON DELETE CASCADE
-	ON UPDATE CASCADE,
-  login text not null,
-  email text not null,
-  password text NOT NULL,
-  ticket text NULL,
-  disabled boolean null,
-  last_access int not null default 0,
-  timeout int NULL,
-  createdon timestamp not null default now()
-);
-
-CREATE UNIQUE INDEX users_index1 ON users( login,password,disabled );
-CREATE UNIQUE INDEX users_index2 ON users( ticket,last_access );
-
-insert into users ( login,password,email ) values ( 'nas','FMkkIT6WPZq0Y','nathan@allmed.net' );
-insert into users ( login,password,email ) values ( 'holiday','86xNec5TtlPZo','holiday@allmed.net' );
+CREATE UNIQUE INDEX users_index1 ON users( upper(code) );
+CREATE UNIQUE INDEX users_index2 ON users( ticket );
 
 create table drawing (
   name text not null,
@@ -390,8 +371,8 @@ create table drawing (
 create sequence sales_seq;
 create table sales (
   id int default nextval('sales_seq')  primary key,
-  customer_id int not null
-	REFERENCES customers(id)
+  user_id int not null
+	REFERENCES users(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
@@ -412,8 +393,8 @@ create table payments (
 	MATCH FULL
 	ON DELETE set null
 	ON UPDATE set null,
-  customer_id int not null
-	REFERENCES customers(id)
+  user_id int not null
+	REFERENCES users(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
@@ -523,14 +504,15 @@ CREATE TABLE users_roles (
 CREATE INDEX users_roles_index1 ON users_roles( role_id );
 CREATE INDEX users_roles_index2 ON users_roles( user_id );
 CREATE UNIQUE INDEX users_roles_index3 ON users_roles( role_id,user_id );
-copy users_roles (role_id,user_id ) from stdin;
-1	1
-2	1
-3	1
-4	1
-5	1
-6	1
-\.
+
+-- copy users_roles (role_id,user_id ) from stdin;
+-- 1	1
+-- 2	1
+-- 3	1
+-- 4	1
+-- 5	1
+-- 6	1
+-- \.
 
 
 
@@ -585,7 +567,7 @@ create table user_cart_collection(
 );
 CREATE INDEX user_cart_collection_index1 ON user_cart_collection(user_id);
 
-create table my_list_collection(
+create table my_list_collection (
   user_id int not null
 	REFERENCES users(id)
 	MATCH FULL
@@ -644,8 +626,8 @@ create table corp_list_collection (
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
   only_state text null,
-  max_qty int,
-  interval int
+  max_qty int null,
+  interval int null
 );
 
 
@@ -700,7 +682,7 @@ create table web_order_sku(
   code text not null,
   descrip text not null,
   um text not null,
-  price numeric
+  price numeric not null
 );
 
 create sequence sales_order_seq;
@@ -820,15 +802,6 @@ create table package_insurance (
   package_number int not null
 );
 
-CREATE FUNCTION beginning_of_last_month() RETURNS date STABLE AS
-        'SELECT (( now() - ( extract( DAY from  now() )-1 ||'' day'')::interval )::date-''1 month''::interval)::date'
-LANGUAGE 'sql';
-
-CREATE FUNCTION end_of_last_month() RETURNS date STABLE AS
-    'SELECT ( now() - ( extract( DAY from  now() ) ||'' day'')::interval )::date'
-LANGUAGE 'sql';
-
-select number from package_insurace where sales_order_id in ( select a.id from sales_order a, so_proc_step b where a.shipped=b.id )
 
 create sequence ups_packages_seq;
 create table ups_packages (
@@ -967,6 +940,22 @@ create table forums (
   descrip text
 );
 
+create sequence forum_post_seq;
+create table forum_post (
+ id bigint default nextval('forum_post_seq') primary key,
+ parent_id bigint null
+	REFERENCES forum_post(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+ poster text not null,
+ subject text not null,
+ body text not null,
+ internal boolean null
+);
+create index forum_post_indx1 on forum_post( parent_id );
+
+
 create sequence forum_post_parents_seq;
 create table forum_post_parents (
   id bigint default nextval('forum_post_parents_seq') primary key,
@@ -983,19 +972,13 @@ create table forum_post_parents (
 );
 create index forum_post_parents_indx1 on forum_post_parents( parent_id );
 
-create sequence forum_post_seq;
-create table forum_post (
- id bigint default nextval('forum_post_seq') primary key,
- parent_id bigint null
-	REFERENCES forum_post(id)
-	MATCH FULL
-	ON DELETE CASCADE
-	ON UPDATE CASCADE,
- poster text not null,
- subject text not null,
- body text not null,
- internal boolean null
-);
-create index forum_post_indx1 on forum_post( parent_id );
+
+CREATE FUNCTION beginning_of_last_month() RETURNS date STABLE AS
+        'SELECT (( now() - ( extract( DAY from  now() )-1 ||'' day'')::interval )::date-''1 month''::interval)::date'
+LANGUAGE 'sql';
+
+CREATE FUNCTION end_of_last_month() RETURNS date STABLE AS
+    'SELECT ( now() - ( extract( DAY from  now() ) ||'' day'')::interval )::date'
+LANGUAGE 'sql';
 
 ----------------  end forum ------------

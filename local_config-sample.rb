@@ -85,6 +85,10 @@ module LocalConfig
     PACKSLIP_PRINTER_COMMAND   = 'lp -d printer'
     SCALE_PORT                 = '/dev/ttyS0'
 
+    CORP_LIST_MAX_INTERVAL = 60
+    WEB_DEFAULT_TIMEOUT    = 60
+    ANON_USER_DB_ID         = 4913
+
     module SEARCH
 	CONFIG             = SITE_CONF + 'htdig.conf'
 	MAX_SIZE           = 200000
