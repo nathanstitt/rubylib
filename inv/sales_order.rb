@@ -11,6 +11,10 @@ class SalesOrder < DBTables::SalesOrder
 
     attr_reader :printed_by, :picked_by, :shipped_by, :printed_on, :picked_on, :shipped_on
 
+    def destroy
+    	DB.instance.exec( 'delete from sales_order where id = ' + pk.to_s )
+    end
+    
     def initialize( var )
 	@packages=Array.new
 	super( var )
