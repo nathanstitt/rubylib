@@ -67,7 +67,7 @@ class UpdateSlave
 		DB.instance.exec("drop table #{name}_temp" )
 	    rescue PGError
 	    end
-	    command = "bzcat #{location} | psql -U #{LocalConfig::DB::USER} #{LocalConfig::DB::NAME} > /dev/null"
+	    command = "bzcat #{location} | psql --quiet -U #{LocalConfig::DB::USER} #{LocalConfig::DB::NAME}"
 	    res=`#{command}`
 	    yield [ true, msg ]
 	end
