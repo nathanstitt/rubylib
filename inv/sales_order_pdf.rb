@@ -18,7 +18,7 @@ class SalesOrderPDF
     end
 
     def print
-	`lp -d picklists #{@filename}`
+	`#{LocalConfig::PICKLIST_PRINTER_COMMAND} #{@filename}`
     end
 
     def display
