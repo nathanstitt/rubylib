@@ -6,7 +6,7 @@
 (defun my-save-and-compile ()
   (interactive "")
   (save-buffer 0)
-  (compile "cd /usr/local/lib/site_ruby/nas/t && ./test.rb"))
+  (compile "cd /usr/local/lib/site_ruby/nas/t && ./test_address.rb"))
 
 ;(defun my-full-save-and-compile ()
 ;  (interactive "")
