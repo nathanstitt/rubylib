@@ -17,7 +17,7 @@ class Weight < DBTables::SkuWeight
 	   Weight.new( h )
 	else
 	    w=ws.first
-	    if w.weight == weight
+	    if w.weight <= weight+1 && w.weight >= weight-1
 	        w.times_tried+=1
 		w
 	     else
@@ -25,7 +25,7 @@ class Weight < DBTables::SkuWeight
 		 h['weight']=weight	
 		 h['times_tried']=1
 		 Weight.new( h )
-	     end	         
+	     end
 	end 
     end
 
