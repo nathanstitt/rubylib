@@ -11,9 +11,9 @@ class PackSlipPDF
 
     LINE_HEIGHT=15
 
-    def initialize( so, filename, skus, hand_write, message )
+    def initialize( so, filename, skus, hand_write, complete )
 	@hand_write=hand_write
-	@message=message
+	@complete=complete
 	@skus=skus
 	@page_num = 0
 	make_pdf(so,filename )
@@ -179,14 +179,21 @@ class PackSlipPDF
        pdf.place_image(logo_image, 20, pos-50, 0.1)
 #       pdf.place_image(barcode_image, 480, pos-60, 0.1)
 
-       if ! @message.empty?
+       if @complete
 	   pdf.setfont(@times_bold, 16)
-	   pdf.show_boxed(@message, 140, pos, 300,18,'center','')
+	   pdf.show_boxed('COMPLETE order packing slip', 140, pos, 350,18,'center','')
+	   pdf.setfont(@times_bold, 12)
+	   pdf.show_boxed('( lists all the items shipped in this shipment )', 140, pos-20, 350,18,'center','')
+       else
+	   pdf.setfont(@times_bold, 16)
+	   pdf.show_boxed('PACKAGE ONLY packing slip', 140, pos, 350,18,'center','')
+	   pdf.setfont(@times_bold, 12)
+	   pdf.show_boxed('( lists ONLY items in the attached mixed-contents package )', 140, pos-20, 350,18,'center','')
        end
 
        if so.partial
 	   pdf.setfont(@times_bold, 16)
- 	   pdf.show('THIS ORDER HAS PARTIAL SHIPMENT',140,pos-35 )
+ 	   pdf.show('THIS ORDER HAS PARTIAL SHIPMENT',160,pos-35 )
        end
 #        if so.reprint?
 # 	   pdf.setfont(@times_bold, 20)
