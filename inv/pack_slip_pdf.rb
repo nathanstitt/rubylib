@@ -101,7 +101,9 @@ class PackSlipPDF
 
 
        pos-=25
-       show_totals( pdf, so, pos )
+#       show_totals( pdf, so, pos )
+       make_horizontal_line( pdf,pos+15 )
+
        if so.picked?
 	   pos-=25
 	   pick_line=sprintf("Picked by: %s @ %s",so.picked_by, so.picked_on.strftime("%m-%d-%Y %I:%M%p") )
@@ -126,7 +128,6 @@ class PackSlipPDF
 
    def show_totals( pdf, so, pos )
        pdf.setfont(@times_bold, 12)
-       make_horizontal_line( pdf,pos+15 )
        pdf.show_boxed('NonTaxable Subtotal',525,pos,0,0,'right','')
        pdf.show_boxed(so.non_tax_subtotal,590,pos,0,0,'right','')
        pos-=LINE_HEIGHT
@@ -157,13 +158,13 @@ class PackSlipPDF
    def make_template( pdf,so )
        pos = 740
        logo_image = pdf.open_image_file('png',"#{LocalConfig::NAS_LIB_ROOT}misc/logo.png")
-       tf = "/tmp/barcode#{$$}.png"
-       `barcode -g1140x800 -E -b #{so.pk.to_s} | convert  - #{tf}`
-       barcode_image = pdf.open_image_file('png',tf)
-       File.unlink( tf )
+#       tf = "/tmp/barcode#{$$}.png"
+#       `barcode -g1140x800 -E -b #{so.pk.to_s} | convert  - #{tf}`
+#       barcode_image = pdf.open_image_file('png',tf)
+#       File.unlink( tf )
        @template = pdf.begin_template( PDF::LETTER_WIDTH, PDF::LETTER_HEIGHT )
        pdf.place_image(logo_image, 20, pos-50, 0.1)
-       pdf.place_image(barcode_image, 480, pos-60, 0.1)
+#       pdf.place_image(barcode_image, 480, pos-60, 0.1)
 
        if so.partial
 	   pdf.setfont(@times_bold, 16)

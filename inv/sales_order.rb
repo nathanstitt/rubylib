@@ -68,7 +68,7 @@ class SalesOrder < DBTables::SalesOrder
     def shipped_by=( sb )
 	@shipped_on=Time.new
 	@shipped_by=sb
-	self.shipped=DB.instance.insert( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @shipped_on.to_s + '\')', 'so_proc_step_seq' )
+	self.shipped=DB.instance.insert( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( sb ) + ',\'' + @shipped_on.to_s + '\')', 'so_proc_step_seq' )
     end
 
     
