@@ -13,7 +13,7 @@ module Update
 
 	    objs = Array[ Tables.new, Customers.new, Skus.new ]
 
-	    objs.each{  | obj |	obj.do{ res | yield res } }
+	    objs.each{  | obj |	obj.do{ | res | yield res } }
 
 	end
 	
