@@ -14,7 +14,7 @@ class SKUSummary
     end
 
     def total
-	total = 0.0
+	total = Money.new
 	for sku in @skus
 	    total += sku.total
 	end
@@ -26,7 +26,7 @@ class SKUSummary
     end
 
     def tax
-	total = 0.0
+	total = Money.new
 	for sku in @skus
 	    total += sku.tax
 	end

@@ -173,7 +173,7 @@ EOT
 	totals.push( Hash['Type'=>'Cash','Amount'=>@sales_summary.amount_of_type( Payment::Method::Cash).to_s ] )
 	totals.push( Hash['Type'=>'Credit Cards','Amount'=>@sales_summary.amount_of_type( Payment::Method::CreditCard ).to_s ] )
 	totals.push( Hash['Type'=>'Billing','Amount'=>@sales_summary.amount_of_type( Payment::Method::BillingAcct ).to_s ] )
-	totals.push( Hash['Type'=>'Gift Certificate','Amount'=>@sales_summary.amount_of_type( Payment::Method::GiftCertificatet ).to_s ] )
+	totals.push( Hash['Type'=>'Gift Certificate','Amount'=>@sales_summary.amount_of_type( Payment::Method::GiftCertificate ).to_s ] )
 	totals.push( Hash['Type'=>'SubTotal','Amount'=>@sales_summary.subtotal.to_s ] )
 	totals.push( Hash['Type'=>'Tax','Amount'=> @sales_summary.tax_collected.to_s ] )
 	totals.push( Hash['Type'=>'Total','Amount'=>@sales_summary.total.to_s ] )
