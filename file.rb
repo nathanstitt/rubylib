@@ -43,7 +43,7 @@ class WebFile
 	    temp_loc = dir + '/' + temp_loc
 	    location = LocalConfig::MANAGED_FILES_PATH + temp_loc + ext
 	end
-
+$stderr.puts location
 	begin
 	    f = File.new( location, File::CREAT | File::WRONLY )
 	rescue
