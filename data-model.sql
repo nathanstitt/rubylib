@@ -534,15 +534,15 @@ CREATE TABLE sku_collection (
 	MATCH FULL
 	ON DELETE SET DEFAULT
 	ON UPDATE CASCADE,
-  item_id int NULL
+  item_id int NOT NULL
 	REFERENCES item(id)
 	MATCH FULL
-	ON DELETE SET NULL
+	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-  category_id int NULL
+  category_id int NOT NULL
 	REFERENCES category(id)
 	MATCH FULL
-	ON DELETE SET NULL
+	ON DELETE CASCADE
 	ON UPDATE CASCADE
 );
 
@@ -638,9 +638,9 @@ create table corp_list_collection (
 );
 
 
-create sequence so_address_seq;
-create table so_address(
-  id int default nextval('so_address_seq')  primary key,
+create sequence address_seq;
+create table address(
+  id int default nextval('address_seq')  primary key,
   name text not null,
   line1 text null,
   line2 text null,
@@ -659,17 +659,44 @@ create table so_proc_step (
 CREATE index so_proc_step_indx1 on so_proc_step(id,occured);
 CREATE index so_proc_step_indx2 on so_proc_step(occured);
 
+create sequence web_order_seq;
+create table web_order (
+  id int default nextval('web_order_seq')  primary key,
+  user_id int not null
+	REFERENCES users(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+  bill_addr_id int null
+  	REFERENCES address(id)
+	MATCH FULL
+	ON DELETE SET NULL
+	ON UPDATE SET NULL,
+  ship_addr_id int null
+  	REFERENCES address(id)
+	MATCH FULL
+	ON DELETE SET NULL
+	ON UPDATE SET NULL
+);
+
+
+create sequence web_order_sku_seq;
+create table web_order_sku(
+  id int default nextval('sales_order_seq')  primary key,
+
+);
+
 create sequence sales_order_seq;
 create table sales_order (
   id int default nextval('sales_order_seq')  primary key,
   custno text not null,
   bill_addr_id int null
-  	REFERENCES so_address(id)
+  	REFERENCES address(id)
 	MATCH FULL
 	ON DELETE SET NULL
 	ON UPDATE SET NULL,
   ship_addr_id int null
-  	REFERENCES so_address(id)
+  	REFERENCES address(id)
 	MATCH FULL
 	ON DELETE SET NULL
 	ON UPDATE SET NULL,

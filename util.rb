@@ -96,10 +96,6 @@ module Util
 	ret
     end
     
-    def Util.price( sku,user )
-	return Money.new( sku.price1 )
-    end
-
 end
 
 

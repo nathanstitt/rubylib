@@ -50,6 +50,8 @@ module INV
 	def destroy
 	    DB.instance.exec( 'delete from ' << DB_TABLE << ' where id = ' << db_pk.to_s )
 	end
+
+
     end # class IndivSKU
 
 
@@ -160,8 +162,8 @@ module INV
 	end
 
 
-
-	def add( sku, qty, item=nil, category=nil )
+	def add( sku, qty, item, category )
+	    raise Error::CorpListDenied.new( sku ) if ! $u.can_order?(sku)
 	    ret = nil
 	    @skus.each_index { |x| 
 		s=@skus[x]
@@ -189,6 +191,13 @@ module INV
 
 	def empty?
 	    @skus.empty?
+	end
+
+	def include?( sku )
+	    @skus.each { |ms| 
+		return true if ms.sku_id == sku.db_pk
+	    }
+	    return false
 	end
 
 	def get( id )
@@ -267,9 +276,7 @@ module INV
 
 
 	def CorpList.set_extra(s, info )
-sql="update corp_list_collection set only_state=#{DB.quote( info.only_state )},max_qty=#{info.max_qty.to_i},interval=#{info.interval.to_i} where collection_id=#{DB.quote(s.to_s)}"
-	    res = DB.instance.exec( sql )
-$stderr.puts sql
+	    res = DB.instance.exec( "update corp_list_collection set only_state=#{DB.quote( info.only_state )},max_qty=#{info.max_qty.to_i},interval=#{info.interval.to_i} where collection_id=#{DB.quote(s.to_s)}" )
 	end
 
 	def table
@@ -285,7 +292,12 @@ $stderr.puts sql
 	    sz=IndivSKU::DB_FIELDS.size
 	    res.each do | tuple |
 		is=IndivSKU.new( Util.DB2Hash( res, tuple ) )
-		is.extra=Info.new( tuple[sz], tuple[sz+1].to_i, tuple[sz+2].to_i )
+		if tuple[sz+1] && tuple[sz+1] != '0'
+		    qty = tuple[sz+1].to_i
+		else
+		    qty = nil
+		end
+		is.extra=Info.new( tuple[sz], qty, tuple[sz+2].to_i )
 		@skus.push( is )
 	    end
 	end

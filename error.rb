@@ -51,6 +51,19 @@ class TemplateOutput < RuntimeError
     end
 end
 
+
+class CorpListDenied < RuntimeError
+    attr_reader :sku, :stack
+    def initialize( sku )
+	@sku = sku
+    end
+
+    def to_s
+	"Cannot order #{sku.code} because it is not on your organization's approved list."
+    end
+end
+
+
 end # module Error
 
 end # module nas

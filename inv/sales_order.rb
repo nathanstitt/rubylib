@@ -1,7 +1,7 @@
 require 'nas/db'
 require 'nas/inv/so_sku'
 require 'nas/dbtables/dbtables'
-require 'nas/inv/so_address'
+require 'nas/address'
 module NAS
 
 module INV
@@ -130,12 +130,12 @@ class SalesOrder < DBTables::SalesOrder
     end
 
     def bill_addr
-	@bill_addr = SOAddress.new( bill_addr_id ) if ! @bill_addr
+	@bill_addr = Address.new( bill_addr_id ) if ! @bill_addr
 	@bill_addr
     end
 
     def ship_addr
-	@ship_addr = SOAddress.new( ship_addr_id ) if ! @ship_addr
+	@ship_addr = Address.new( ship_addr_id ) if ! @ship_addr
 	@ship_addr
     end
 

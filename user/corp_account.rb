@@ -53,7 +53,6 @@ class CorpAccount
         ret
     end
 
-
 end # class CorpAccount
 
 end # class User

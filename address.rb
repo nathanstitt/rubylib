@@ -1,20 +1,31 @@
 require 'nas/db/row'
 require 'nas/util'
 
+require 'nas/db'
+require 'nas/db/row'
+
 module NAS
 
-class Address
-
-
-
-    DB_TABLE = 'address'
-    DB_SEQ = 'address_seq'
-    DB_FIELDS = Array[ 'id','name', 'line1', 'line2', 'city', 'state', 'zip' ]
-    DEFAULT_TIMEOUT = 1800
-    include DB::Row
-
+class Address <  DBTables::Address
     def initialize( var )
-	initialize_vars( var )
+	super( var )
+    end
+
+    def cityStateZip
+	ret=''
+	if city && ! city.empty?
+	    ret = city
+	end
+	if state && ! state.empty?
+	    ret += ', ' if ! ret.empty?
+	    ret += state
+	end
+	if zip && ! zip.empty?
+	    ret += ' ' if ! ret.empty?
+	    ret += zip
+	end
+	ret
+
     end
 
     class ParseResult
@@ -56,6 +67,7 @@ class Address
 	end
 	results
     end
+
 end
 
 

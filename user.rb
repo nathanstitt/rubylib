@@ -19,82 +19,66 @@ class AnonUser
 	@email = @password = @timeout = @company = @address1 = @address2 = @city = @state = @zip = @phone = @country = @disabled = @createdon = ""
     end
 
-    def customer
-	CUSTOMER
+    def customer	
+	CUSTOMER;
     end
-
-    def name
-	''
+    def name           
+	'';
     end
-
     def cart
-        INV::AnonCart.new( $r.ticket )
+	INV::AnonCart.new( $r.ticket )
     end
-
+    def corp_user?
+	return false
+    end
     def corp_admin?
-	false
+	return false
     end
-
+    def can_order?( sku )
+	return true
+    end
     def address
-	''
+	return ''
     end
-
     def ticket
-	$r.ticket
+ 	return $r.ticket
     end
-
     def roles
-	Array.new
+	return Array.new
     end
-
     def has_role?( role )
-	false
+	return false;
     end
-
     def logged_in?
-	false
+	return false
     end
-
-    def lite_display?
-	false
-    end
-
     def logout
-	true
+	return true
     end
-
     def options
-	Array.new
+	return Array.new
     end
-    
     def set_option?( option_id,value )
-	false
+	return false
     end
-
     def get_option( option_id )
-	nil
+	return nil
     end
-
     def has_option?( option_id )
-	false
+	return false
     end
-
     def has_any_roles?
-        false
+	return false
     end
-
     def add_role( role )
-        nil
+	return nil
     end
-
     def rm_role( role )
-        nil
+	return nil
     end
-
-    def price_for_sku( sku )
-	return Money.new( sku.price1 )
+    def price_sku( sku )
+	return sku.price1
     end
-
 end
 
 
@@ -129,8 +113,35 @@ class User
 	@corp_admin_accts=Array.new
     end
 
+    def corp_user?
+	! @corp_admin_accts.empty? || ! @corp_member_accts.empty?
+    end
+
     def corp_admin?
 	! @corp_admin_accts.empty?
+    end
+
+    def can_order?( sku )
+	if @corp_member_accts.empty?
+	    return true;
+	else
+	    return corp_list.include?( sku )
+	end
+    end
+
+
+    def corp_list
+	acct=nil
+	if corp_admin?
+	    acct=@corp_admin_accts.first
+	elsif corp_user?
+	    acct=@corp_member_accts.first
+	end
+	if acct
+	    return INV::CorpList.new( acct.db_pk )
+	else
+	    return nil
+	end
     end
 
     def customer
@@ -244,8 +255,8 @@ class User
     end
 
 
-    def price_for_sku( sku )
-	return Money.new( sku.price1 )
+    def price_sku( sku )
+	return sku.price1
     end
 
 

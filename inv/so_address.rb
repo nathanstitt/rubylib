@@ -5,7 +5,7 @@ module NAS
 
 module INV
 
-class SOAddress <  DBTables::SoAddress
+class Address <  DBTables::Address
     def initialize( var )
 	super( var )
     end
