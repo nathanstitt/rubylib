@@ -25,7 +25,7 @@ $stderr.puts pid
 $stderr.puts authid
 $stderr.puts secs_running
 	@secs_running = secs_running.to_i
-	@dead = ( authid != 0 &&  @secs_running > 90 && ! File.exists?( "/proc/#{pid}" ) )
+	@dead = ( authid == 0 &&  @secs_running > 90 && ! File.exists?( "/proc/#{pid}" ) )
 	@authid = authid == 0 ? nil : authid
     end
 
