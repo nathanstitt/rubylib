@@ -29,6 +29,10 @@ class Batch
 	end
     end
 
+    def approved?
+	self.status == 'APPROVED'
+    end
+
     def charging_transaction
 	if @charging_authorization
 	    @charging_authorization.transaction
