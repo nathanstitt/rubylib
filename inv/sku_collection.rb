@@ -232,8 +232,8 @@ module INV
         end
 
 	def clear
-	    @refs=Array.new
 	    @refs.each{ | ref | ref.destroy }
+	    @refs=Array.new
 	end
 
 	def read_refs
