@@ -310,7 +310,6 @@ class Item < ItemBase
 	end
 	@files
     end
-
     def destroy
 	for f in files
 	    f.destroy
