@@ -21,12 +21,13 @@ static VALUE rb_cCharge;
 
 static const VALUE parent_module = rb_eval_string("NAS::Payment::CreditCard");
 static const ID rb_method_transaction = rb_intern("transaction");
-static const ID rb_method_charge_amount = rb_intern("charge_amount");
+static const ID rb_method_authorization = rb_intern("authorization");
+static const ID rb_method_amount = rb_intern("amount");
 static const ID rb_method_to_s = rb_intern("to_s");
 
 
 VALUE
-Charge_from_authorization( VALUE self, VALUE authorization ){
+Charge_from_batch( VALUE self, VALUE batch ){
 
 	char buf[4096];
 	LinkPointTransaction lpt;
@@ -58,21 +59,22 @@ Charge_from_authorization( VALUE self, VALUE authorization ){
 
 	// Build 'payment'
 	op.clear();
-	op.put("chargetotal",STR2CSTR( rb_funcall( rb_funcall( authorization, rb_method_charge_amount,0 ), rb_method_to_s,0 ) ) );
+	op.put("chargetotal",STR2CSTR( rb_funcall( rb_funcall( batch, rb_method_amount,0 ), rb_method_to_s,0 ) ) );
 	// add 'payment to order
 	order.addPart("payment", op );
 
+
 	// Add oid
 	op.clear();
-	op.put("oid", STR2CSTR( rb_funcall( authorization, rb_method_transaction,0 ) ) );
+	op.put("oid", STR2CSTR( rb_funcall( rb_funcall( batch, rb_method_authorization, 0 ), rb_method_transaction,0 ) ) );
 	// add 'transactiondetails to order
 	order.addPart("transactiondetails", op );
 
 	// Process the order
 	buf[0]='\0';
 	order.toXML(buf);
-
-	std::string rsp_str = lpt.send(buf);
+std::cerr << buf << std::endl;
+ std::string rsp_str = "";//lpt.send(buf);
 
 	VALUE results = rb_hash_new();
 
@@ -96,7 +98,6 @@ Charge_from_authorization( VALUE self, VALUE authorization ){
 	delete &op;
 	delete &order;
 
-
 	return results;
 }
 
@@ -105,7 +106,7 @@ extern "C"
 void
 Init_charge(){
 	rb_cCharge = rb_define_class_under(parent_module, "Charge", rb_cObject );
-	rb_define_singleton_method( rb_cCharge, "from_authorization", RB_METHOD(Charge_from_authorization), 1 );
+	rb_define_singleton_method( rb_cCharge, "from_batch", RB_METHOD(Charge_from_batch), 1 );
 }
 
 
