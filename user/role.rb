@@ -69,6 +69,7 @@ class Role
     LITATURE_REQ  = Role.new( 14 )
     ORDER_PROC    = Role.new( 15 )
     CHARGE_CARDS  = Role.new( 16 )
+    BOND_JAMES    = Role.new( 17 )
 
 end # class roles
 

@@ -8,11 +8,15 @@ module INV
 
     module WorldShip
 
+	def WorldShip.GetHost
+	    LocalConfig::UPS_WORLDSHIP_IP
+	end
+
 	def WorldShip.GetSocket
 	    if DEBUG
 	    	return $stderr
 	    else
-		TCPSocket.new( LocalConfig::UPS_WORLDSHIP_IP, LocalConfig::UPS_WORLDSHIP_PORT )
+		TCPSocket.new( WorldShip.GetHost, LocalConfig::UPS_WORLDSHIP_PORT )
 	    end
 	end
 
