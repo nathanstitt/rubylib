@@ -9,6 +9,10 @@ module ID
 	    true
 	end
 
+	def show_file( file )
+	    true
+	end
+
     end
 
 

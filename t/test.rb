@@ -29,6 +29,7 @@ end
 class Tem < Foo
     FFF = Foo::FFF
 
+    
 end
 
 puts Tem::FFF.keys

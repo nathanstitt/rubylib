@@ -104,11 +104,9 @@ class Item
     def move_file_up( file )
 	last = 0
 	for f in self.files
-	    $stderr.puts f.db_pk.to_s + " : " + file.db_pk.to_s + " : " + last.to_s
 	    if file.db_pk == f.db_pk
 		if last != 0
 		    DB.instance.exec( 'update web_file set present_order = ' + (last-1 ).to_s + ' where id=' + file.db_pk.to_s )
-		    $stderr.puts 'update web_file set present_order = ' + (last-1 ).to_s + ' where id=' + file.db_pk.to_s 
 		    self.read_files
 		    break
 		end
@@ -120,11 +118,9 @@ class Item
     def move_file_down( file )
 	last = 0
 	for f in self.files.reverse
-	    $stderr.puts f.db_pk.to_s + " : " + file.db_pk.to_s
 	    if file.db_pk == f.db_pk
 		if last != 0
 		    DB.instance.exec( 'update web_file set present_order = ' + (last+1 ).to_s + ' where id=' + file.db_pk.to_s )
-		    $stderr.puts 'update web_file set present_order = ' + (last+1 ).to_s + ' where id=' + file.db_pk.to_s 
 		    self.read_files
 		    break
 		end

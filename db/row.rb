@@ -61,7 +61,7 @@ module Row
 	    if val.kind_of?( Hash ) || val.kind_of?( WWW::Req )
 		if val.has_key?( db_pk_name )
 		    self.hash_initialize( val )
-		    self.send( 'db_pk=', val[ db_pk_name ] )
+		    self.send( 'db_pk=', val[ db_pk_name ].to_i )
 		else
 		   self.send( 'db_pk=', self.create_row( val ) )
 		end
@@ -101,7 +101,7 @@ module Row
 	    end
 	    sqlstmt += ' )'
 #	    puts sqlstmt
-	    DB.instance.insert( sqlstmt,DB_SEQ )
+	    DB.instance.insert( sqlstmt,DB_SEQ ).to_i
 	end
 	protected :create_row
 

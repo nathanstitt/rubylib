@@ -60,7 +60,7 @@ class WebFile
 	sz = ImageSize.new( contents )
 
 	h['file_type'] = type.db_pk
-
+	h['present_order'] = 0
 	h['descrip'] = descrip
 
 	if sz.get_type != "OTHER"
@@ -109,10 +109,9 @@ class WebFile
 	DB.instance.exec( 'update web_file set file_type = ' + var.db_pk.to_s )
     end
 
-
     def destroy
-	DB.instance.exec( 'delete from web_file where file_type = ' + var.db_pk.to_s )
-	File.unlink( @location )
+	DB.instance.exec( 'delete from web_file where id = ' + db_pk.to_s )
+	File.unlink( DEF::MANAGED_FILES_PATH + @location )
     end
 end
 
