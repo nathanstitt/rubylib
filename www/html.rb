@@ -1,6 +1,6 @@
 module NAS
 
-
+module WWW
 
 class HTML
 
@@ -13,6 +13,8 @@ class HTML
 
 end
 
+
+end # module WWW
 
 end # module NAS
 

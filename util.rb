@@ -8,7 +8,7 @@ class Util
 	    if ! field
 		h[ res.fieldname( i ) ] = nil
 	    else
-		h[ res.fieldname( i ) ] = DB.convert( res.type( i ), field )
+		h[ res.fieldname( i ) ] = DB.convert( res.type( i ), field, res.fieldname( i ) )
 	    end
 	    i += 1
 	end

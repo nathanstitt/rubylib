@@ -1,17 +1,9 @@
-require 'nas/www/templates'
-require 'nas/webfile'
+require 'nas/www/template'
+require 'nas/file_type'
 
 module NAS
 
 module WWW
-
-class DEF
-
-
-
-
-    HTML_HEADER = WWW::Template.new( 'default-header.html' )
-    HTML_FOOTER = WWW::Template.new( 'default-footer.html' )
 
 
     IMG_NAV_ELEMENT_T    = FileType.new( 1 ) 
@@ -24,9 +16,10 @@ class DEF
     IMG_ADD              = WebFile.new( 3 )
     IMG_UP_ARROW         = WebFile.new( 4 )
     IMG_DOWN_ARROW       = WebFile.new( 5 )
+    IMG_WAVING_MONEY     = WebFile.new( 6 )
 
-end
-
+    HTML_HEADER = WWW::Template.new( 'default-header.html' )
+    HTML_FOOTER = WWW::Template.new( 'default-footer.html' )
 
 end # module WWW
 

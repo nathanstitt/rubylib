@@ -1,0 +1,65 @@
+require 'nas/db/row'
+require 'nas/payment/credit_card/authorization'
+require 'nas/payment/credit_card/pending_charge'
+require 'nas/payment/credit_card/charge/charge'
+module NAS
+
+class Payment
+
+module CreditCard
+
+class Batch
+
+    DB_TABLE = 'cc_batch'
+    DB_SEQ = 'cc_batch_seq'
+    DB_FIELDS = Array[ 'id','status','authorization_id','amount','TIMEtime_queued','complete' ]
+
+    include DB::Row
+
+    attr_accessor :authorization
+    
+    def initialize( var )
+	initialize_vars( var )
+	@authorization = Authorization.new( @authorization_id )
+    end
+
+    def Batch.add( auth,amount)
+	Batch.new( Hash[ 'complete'=>'f', 'authorization_id' => auth.db_pk, 'status'=>'pending','amount'=>amount,'time_queued'=>Time.new] )
+    end
+
+    def Batch.incomplete
+	res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE + ' where complete=\'f\'')
+	res.each do| row |
+	    yield Batch.new( Util.DB2Hash( res, row ) )
+	end
+    end
+
+    def Batch.seconds_running
+	secs = DB.instance.singleval('SELECT ' + DB.epoch( '(now()-time_queued)', false ) + ' from cc_batch where complete=\'f\' order by time_queued limit 1');
+	if secs
+	    secs.to_i
+	else
+	    0
+	end
+    end
+
+    def Batch.start
+	system( NAS_LIB_ROOT + 'payment/credit_card/batch-runner.rb&' )
+    end
+
+    def Batch.in_progress?
+	if DB.instance.singleval('select count(*) from cc_batch where complete=\'f\'') > 0
+	    true
+	else
+	    false
+	end
+    end
+
+
+end
+
+end # module CreditCards
+
+end # module Payment
+
+end # module NAS

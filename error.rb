@@ -1,7 +1,7 @@
 
 module NAS
 
-class Error < Exception
+class Error < RuntimeError
     attr_reader :user_msg, :system_msg
 
     alias :to_s :message
@@ -18,5 +18,37 @@ class Error < Exception
 	to_s
     end
 end
+
+
+class AccessDeniedError < RuntimeError
+    attr_reader :user, :role, :stack
+    def initialize( role, user=nil )
+	@stack = caller
+	@role = role
+	if user
+	    @user = user
+	else
+	    @user = $u
+	end
+    end
+
+    def to_s
+	"User #{user.login} ( #{user.name} ) lacks role #{role.name}"
+    end
+end
+
+
+class TemplateOutputError < RuntimeError
+    attr_reader :file, :exception
+    def initialize( file, exception )
+	@file = file
+	@exception = exception
+    end
+
+    def to_s
+	"File #{file} could not be processed becouse an exception of type: #{exception.class.to_s} occured.   #{exception.to_s}"
+    end
+end
+
 
 end # module nas

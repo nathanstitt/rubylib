@@ -1,0 +1,199 @@
+require 'nas/inv/sales_order'
+#require 'panda'
+#require 'nas/pdf/ezwriter'
+require 'pdflib'
+
+module NAS
+
+module INV
+
+class SalesOrderPDF
+
+    LINE_HEIGHT=15
+
+    def initialize( so ) 
+	@page_num = 0
+	make_pdf(so)
+    end
+
+    def show_address( pdf,x,y,addr )
+	pdf.set_text_pos( x, y )
+	pdf.show( addr.name )
+	if ! addr.line1.empty?
+	    y-=LINE_HEIGHT
+	    pdf.set_text_pos( x, y )
+	    pdf.show( addr.line1 )
+	end
+	if ! addr.line2.empty?
+	    y-=LINE_HEIGHT
+	    pdf.set_text_pos( x, y )
+	    pdf.show( addr.line2 )
+	end
+	line3 = addr.city + ',' + addr.state + ' ' + addr.zip
+	if ! line3.empty?
+	    y-=LINE_HEIGHT
+	    pdf.set_text_pos( x, y )
+	    pdf.show( line3 )
+	end
+    end
+
+    def show_sku_line( pdf, y, bin,req,ship,number,descrip,up,ep )
+	pdf.show(bin,30,y)
+	pdf.show(req,70,y)
+	pdf.show(ship,100,y)
+	pdf.show(number,150,y)
+	pdf.show(descrip,230,y)
+	pdf.show_boxed(up,520,y,0,0,'right','')
+	pdf.show_boxed(ep,590,y,0,0,'right','')
+    end
+
+    def make_horizontal_line( pdf,pos )
+	make_line( pdf,[20,pos],[600,pos] )
+    end
+
+    def make_line( pdf,b, e )
+       pdf.setlinewidth(1)
+       pdf.moveto( b[0],b[1] )
+       pdf.lineto( e[0],e[1] )
+       pdf.stroke
+    end
+
+   def make_pdf( so )
+
+       pdf = PDF.open( "so.pdf" )
+   
+
+       @times_roman = pdf.findfont("Times-Roman", "host", false)
+       @times_bold = pdf.findfont("Times-Bold", "host", false)
+       @sku_font = pdf.findfont("Courier", "host", false)
+
+       make_template( pdf,so )
+
+       pdf.set_info(PDF::INFO_CREATOR, 'Alliance Medical')
+
+       pos = make_page( pdf, so )
+
+       show_sku_header( pdf,pos )
+       pos-=3
+       pdf.setfont( @sku_font,10 )
+       for sku in so.skus
+	   pos-=LINE_HEIGHT
+	   if sku.shipped?
+#	       ship = 
+end
+	   show_sku_line(pdf,pos, sku.bin, sku.req,'_____  ' ,sku.num,sku.descrip,sku.unit_price,sku.ext_price)
+	   if pos < 85
+	       pos = continued_new_page(pdf,so)
+	       show_sku_header(pdf,pos )
+	       pdf.setfont( @sku_font,10 )
+	   end
+       end
+
+       if pos < 100
+	   pos = continued_new_page(pdf,so)
+       end
+
+       pos-=25
+       show_totals( pdf, so, pos )
+
+       pdf.end_page
+       pdf.close
+
+   end
+
+   def continued_new_page(pdf,so)
+       pdf.setfont( @times_bold,12 )
+       pdf.show('( Continued on page ' + (@page_num+1).to_s + ' )', 260, 60 )
+       pdf.end_page
+       make_page( pdf, so )
+   end
+
+   def show_totals( pdf, so, pos )
+       pdf.setfont(@times_bold, 12)
+       make_horizontal_line( pdf,pos+15 )
+       pdf.show_boxed('NonTaxable Subtotal',450,pos,0,0,'right','')
+       pdf.show_boxed(so.non_tax_subtotal,550,pos,0,0,'right','')
+       pos-=LINE_HEIGHT
+       pdf.show_boxed('Taxable Subtotal',450,pos,0,0,'right','')
+       pdf.show_boxed(so.taxable_subtotal,550,pos,0,0,'right','')
+       pos-=LINE_HEIGHT
+       pdf.show_boxed('Tax',450,pos,0,0,'right','')
+       pdf.show_boxed(so.tax_amount,550,pos,0,0,'right','')
+       pos-=LINE_HEIGHT
+       pdf.show_boxed('Total Order',450,pos,0,0,'right','')
+       pdf.show_boxed(so.total,550,pos,0,0,'right','')
+   end
+
+   def show_sku_header(pdf,pos)
+       show_sku_line(pdf,pos,'Loc','Req','Ship','Item #','Description','Unit Price','Ext Price' )
+       make_horizontal_line( pdf,pos-5 )
+   end
+
+   def make_page( pdf,so )
+       @page_num += 1
+       pdf.begin_page( PDF::LETTER_WIDTH, PDF::LETTER_HEIGHT )
+       pdf.place_image( @template, 0, 0, 1 )
+       pdf.setfont(@times_bold, 12)
+       pdf.show('Page: ' + @page_num.to_s, 300, 40 )
+       @template_end_pos
+   end
+
+   def make_template( pdf,so )
+       pos = 740
+       logo_image = pdf.open_image_file('png','logo.png')
+       tf = "/tmp/barcode#{$$}.png"
+       `barcode -g1140x800 -E -b #{so.db_pk.to_s} | convert  - #{tf}`
+       barcode_image = pdf.open_image_file('png',tf)
+       File.unlink( tf )
+       @template = pdf.begin_template( PDF::LETTER_WIDTH, PDF::LETTER_HEIGHT )
+       pdf.place_image(logo_image, 20, pos-50, 0.1)
+       pdf.place_image(barcode_image, 480, pos-60, 0.1)
+       if so.reprint?
+	   pdf.setfont(@times_bold, 20)
+	   pdf.show('REPRINT!', 250, pos )
+	   pdf.setfont(@times_bold, 12)
+	   pos-=15
+	   pdf.show_boxed('Print',130,pos,100,12,'center','')
+	   pdf.show_boxed('Pick', 240,pos,100,12,'center','')
+	   pdf.show_boxed('Ship', 350,pos,100,12,'center','')
+	   for oso in so.other_copies
+	       pos -= 15
+	       pdf.show( oso.printed_by + ' ' + oso.printed_on.strftime("%I:%M %m-%d-%y"), 130,pos )
+	       if oso.picker
+		   pdf.show( oso.picked_by + '@' + oso.picked_on.strftime("%I:%M %m-%d-%y"), 240, pos )
+	       end
+	       if oso.shipper
+		   pdf.show( oso.shipped_by + '@' + oso.shipped_on.strftime("%I:%M %m-%d-%y"), 350, pos )
+	       end
+	   end
+       end
+       pos = 670 if pos > 670
+       pdf.setfont(@times_bold, 14)
+       make_horizontal_line( pdf,pos )
+       pos -= 15
+       pdf.show('SO: ' + so.number, 20, pos).to_s
+       pdf.show('Ship: ' + so.ship_method, 200, pos)
+       pdf.show('Terms: ' + so.payment_terms, 330, pos)
+       pdf.show('Ordered: ' + so.taken_on.strftime("%m/%d/%Y"), 470, pos)
+       pos -= 10
+       make_horizontal_line( pdf,pos )
+       pos -= 20
+       pdf.show( 'Billing: '+so.custno,50,pos )
+       pdf.show( 'Shipping',400,pos )
+
+       pdf.setfont(@times_roman, 12)
+       pos -= 18
+       show_address( pdf,50,pos,so.bill_addr )
+       show_address( pdf,400,pos,so.ship_addr )
+
+       make_horizontal_line( pdf, 50 )
+
+       pdf.end_template
+       @template_end_pos = pos-70
+   end
+end
+
+
+end # module inv
+
+end # module NAS

@@ -41,14 +41,12 @@ class Req < CGI
 
     def key_values( prefix )
 	regex = Regexp.new( /^#{prefix}\./ )
-
 	len = prefix.length
 	for key in keys
 	    if key =~ regex
 		yield key[ len+1, key.length ], $r[key].first 
 	    end
 	end
-
     end
 
     def env_table
@@ -77,7 +75,7 @@ class Req < CGI
         end
 	print "Content-Type: text/html\r\n\r\n" if  ! @header_sent 
 	@header_sent = true
-        DEF::HTTP_OK
+        NAS::LocalConfig::HTTP_OK
     end
 
     def txt_header
@@ -86,7 +84,7 @@ class Req < CGI
         end
 	print "Content-Type: text/plain\r\n\r\n" if  ! @header_sent 
 	@header_sent = true
-        DEF::HTTP_OK
+        NAS::LocalConfig::HTTP_OK
     end
 
     def redirect( loc )
@@ -95,7 +93,7 @@ class Req < CGI
         end
         print "Status: 302 Temporarily Moved \nLocation: " + loc + "\r\n\r\n";
 #        print "Status: 200 OK\nLocation: " + loc + "\r\n\r\n";
-        DEF::HTTP_OK
+        NAS::LocalConfig::HTTP_OK
     end
 
     def send_header( line )

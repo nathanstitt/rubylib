@@ -19,7 +19,7 @@ class Search
     end
 
 
-    SEARCH   = DEF::SITE_ROOT     + '/search/htsearch -c ' + DEF::SITE_CONF + 'htdig.conf '
+    SEARCH   = LocalConfig::SITE_ROOT     + '/search/htsearch -c ' + NAS::LocalConfig::SITE_CONF + 'htdig.conf '
     REGEX    = Regexp.new( /[0-9]+$/ )
     NO_FIND_REGEX  = Regexp.new( /NOFINDUM/ )
     IS_SKU_REGEX = Regexp.new( /^[0-9]{4,}/ )

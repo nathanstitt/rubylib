@@ -17,6 +17,7 @@ class DB
     TEXT_OID = 25
     BOOL_OID = 16
     TIME_OID = 701
+    TME2_OID = 1114
     DATE_OID = 1082
     STRG_OID = 25
     REAL_OID = 700
@@ -83,6 +84,7 @@ class DB
     end
 
     def insert( sqlstmt, seq )
+$stderr.puts sqlstmt
 	@conn.exec( sqlstmt )
 	seq_value( seq )
     rescue PGError
@@ -107,7 +109,7 @@ class DB
 	    end
 	else
 	    if surround
-	       "'" + val.to_s + "'"
+		"'" + val.to_s + "'"
 	    else
 	    	val.to_s
 	    end
@@ -118,8 +120,14 @@ class DB
 	'date_trunc(\'' + type + '\',' + field + ')'
     end
     
-    def DB.epoch( field )
-	'extract(epoch from ' + field + ') as ' + field
+    def DB.epoch( field, rename=true, rename_as='' )
+	ret= 'extract(epoch from ' + field + ')'
+	if rename
+	    ret += ' as '
+	    rename_as=field if rename_as.empty?
+	    ret += rename_as
+	end
+	ret
     end
 
     def DB.convert( oid_type, value, desc='')
@@ -137,6 +145,8 @@ class DB
 		true
 	    end
 	when TIME_OID
+	    Time.at( value.to_i )
+	when TME2_OID
 	    Time.at( value.to_i )
 	when DATE_OID
 	    Time.at( value.to_i )

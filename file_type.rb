@@ -4,7 +4,6 @@ require 'nas/db'
 require 'nas/db/row'
 require 'nas/image_size'
 
-
 module NAS
 
 class FileType
@@ -40,7 +39,6 @@ class FileType
     end
 end
 
-require 'nas/defaults'
 
 class WebFile 
     DB_TABLE = 'web_file'
@@ -76,18 +74,18 @@ class WebFile
 	    ext = ''
 	end
 
-	location = DEF::MANAGED_FILES_PATH
+	location = LocalConfig::MANAGED_FILES_PATH
 	while FileTest.exist?( location )
 	    temp_loc = ( rand(99999999) + 100 ).to_s
 	    dir = temp_loc.slice!(0..1)
 	    temp_loc = dir + '/' + temp_loc
-	    location = DEF::MANAGED_FILES_PATH + temp_loc + ext
+	    location = LocalConfig::MANAGED_FILES_PATH + temp_loc + ext
 	end
 
 	begin
 	    f = File.new( location, File::CREAT | File::WRONLY )
 	rescue
-	    Dir.mkdir( DEF::MANAGED_FILES_PATH + dir )
+	    Dir.mkdir( LocalConfig::MANAGED_FILES_PATH + dir )
 	    retry
 	end
 
@@ -102,7 +100,7 @@ class WebFile
 
 
     def urlify( style=nil )
-	ret = '<img src="' + DEF::MANAGED_FILES_URL + location + '" border="0" height="' + height.to_s + '"width="' + width.to_s + '"'
+	ret = '<img src="' + LocalConfig::MANAGED_FILES_URL + location + '" border="0" height="' + height.to_s + '"width="' + width.to_s + '"'
 	ret += 'class="'  + style + '" ' if style
 	if ! descrip.empty?
 	    ret += 'alt="' + descrip + '" ' 
@@ -126,7 +124,7 @@ class WebFile
 
     def destroy
 	DB.instance.exec( 'delete from web_file where id = ' + db_pk.to_s )
-	File.unlink( DEF::MANAGED_FILES_PATH + @location )
+	File.unlink( LocalConfig::MANAGED_FILES_PATH + @location )
     end
 end
 

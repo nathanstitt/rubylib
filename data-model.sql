@@ -14,6 +14,8 @@ create database nas;
 
 \c nas;
 
+
+
 create sequence payment_types_seq;
 create table payment_types (
   id int default nextval('payment_types_seq') primary key,
@@ -663,3 +665,82 @@ create table so_sku_xref(
 );
 
 CREATE INDEX so_sku_xref_indx1 ON so_sku_xref(sales_order_id,sales_sku_id);
+
+
+create sequence credit_cards_seq;
+create table credit_cards(
+  id int default nextval('credit_cards_seq') primary key,
+  name text null,
+  address1 text null,
+  address2 text null,
+  city  text null,
+  state text null,
+  zip text null,
+  card_num text null,
+  ccv text null,
+  mon text null,
+  year text null,
+  via text null,
+  comments text null
+);
+
+
+CREATE SEQUENCE cc_authorizations_seq;
+create table cc_authorizations (
+	id int default nextval('cc_authorizations_seq') primary key,
+	card_id int null
+		REFERENCES cc_authorizations(id)
+		MATCH FULL
+		ON DELETE CASCADE
+		ON UPDATE CASCADE,
+	should_charge numeric not null,
+	parent int null
+		REFERENCES cc_authorizations(id)
+		MATCH FULL
+		ON DELETE CASCADE
+		ON UPDATE CASCADE,
+	transaction text not null,
+	sono text not null,
+	amount numeric not null,
+	name text not null,
+	ponum text not null,
+	avs_code text not null,
+	error text null,
+	approved boolean not null,
+	charged_by text not null,
+	charged_from text not null,
+	date_recorded timestamp not null,
+	comments text null
+);
+create unique index cc_authorizations_indx1 on cc_authorizations( id );
+create unique index cc_authorizations_indx2 on cc_authorizations( transaction );
+create index cc_authorizations_indx3 on cc_authorizations( sono );
+
+CREATE SEQUENCE cc_pending_charges_seq;
+create table cc_pending_charges (
+	id int default nextval('cc_authorizations_seq') primary key,
+	authorization_id int not null
+		REFERENCES cc_authorizations(id)
+		MATCH FULL
+		ON DELETE CASCADE
+		ON UPDATE CASCADE
+);
+create unique index cc_pending_charges_indx1 on cc_pending_charges( authorization_id );
+
+
+create sequence cc_batch_seq;
+create table cc_batch (
+  id int default nextval('cc_batch_seq') primary key,
+  status text null,
+  amount numeric not null,
+  batch_number text not null,
+  time_queued timestamp not null,
+  authorization_id int not null
+	REFERENCES cc_authorizations(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  complete boolean not null
+);
+
+create index cc_batch_indx1 on cc_batch(complete);
