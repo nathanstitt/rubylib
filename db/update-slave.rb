@@ -97,18 +97,21 @@ class UpdateSlave
 
     def update_table
 	comma = DB::Comma.new
+
 	for name,location,pk in @files
-	    comma.reset
 	    @fields=Array.new
+	    sql="select * from #{name}_temp limit 1"
+	    res=DB.instance.exec(sql)
+	    for i in 0..res.num_fields-1
+		@fields.push( res.fieldname( i ) )
+	    end
+
+	    comma.reset
 	    if name != 'table_update'
 		begin
 		    msg = "Updateing records for #{name} - "
 		    success = true
-		    sql="select * from #{name} limit 1"
-		    res=DB.instance.exec(sql)
-		    for i in 0..res.num_fields-1
-			@fields.push( res.fieldname( i ) )
-		    end
+
 		    @fields.delete 'id' 
 		    sql="update #{name} set "
 		    @fields.each{ |fn| sql += "#{comma.to_s}#{fn}=#{name}_temp.#{fn} " }
