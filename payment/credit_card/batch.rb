@@ -39,6 +39,8 @@ class Batch
 	and
 	    complete='t'
 	EOS
+$stderr.puts sql
+
 	res = DB.instance.exec( sql )
 	res.each do| row |
 	    yield Batch.new( Util.DB2Hash( res, row ) )
