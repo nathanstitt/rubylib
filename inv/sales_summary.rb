@@ -40,11 +40,7 @@ class SalesSummary
     end
 
     def total
-	total = 0.0
-	for sale in @sales
-	    total += sale.total
-	end
-	total
+	 formated_subtotal.to_f + formated_tax_collected.to_f
     end
 
     def formated_total
