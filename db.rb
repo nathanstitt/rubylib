@@ -21,12 +21,12 @@ class DB  < PGconn
     BOOLOID = 16
 
   def initialize
-    pghost = nil
-    pgport = nil
-    pgoptions = nil
-    pgtty = nil
-    dbname = "nas"
-    PGconn.connect(pghost,pgport,pgoptions,pgtty,'nas','nas')
+      PGconn.connect(LocalConfig::PG::HOST,
+		   LocalConfig::PG::PORT,
+		   LocalConfig::PG::OPTIONS,
+		   LocalConfig::PG::TTY,
+		   LocalConfig::PG::DB,
+		   LocalConfig::PG::PASS )
   end
 
   def seq_value( seq )
