@@ -28,7 +28,7 @@ class Authorization
     end
 
     def charging_transaction
-	sqle = "select transaction from cc_authorizations where sono = #{DB.quote(@sono)} and amount > #{DB.quote(@charge_amt)} and used='f' order by amount asc limit 1"
+	sqle = "select transaction from cc_authorizations where sono = #{DB.quote(@sono)} and amount >= #{DB.quote(@charge_amt)} and used='f' order by amount asc limit 1"
 $stderr.puts sqle
 	@ch_tran = DB.instance.singleval(sqle) if ! @ch_tran
 	@ch_tran

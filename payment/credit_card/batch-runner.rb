@@ -6,7 +6,9 @@ batches = Array.new
 NAS::Payment::CreditCard::Batch.incomplete{ | b | batches.push(  b ) }
 
 batches.each{ | batch |
+
     res = NAS::Payment::CreditCard::Charge.from_batch( batch )
+
     if ! res['error'].empty?
 	batch.status='Error: ' + res['error']
     else
