@@ -79,6 +79,7 @@ module LocalConfig
 
     module SEARCH
 	CONFIG             = SITE_CONF + 'htdig.conf'
+	MAX_SIZE           = 200000
 	DB_PATH            = SITE_ROOT + '/search/'
 	ALGORITHMS         = 'synonyms endings metaphone'
 	DIG_START          = SITE_ADDRESS + 'search/dig'
