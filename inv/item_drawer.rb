@@ -4,7 +4,7 @@ require 'nas/inv/attribute'
 require 'nas/inv/attribute_value'
 require 'nas/inv/sku'
 require 'nas/inv/item_base/ItemBase'
-require 'nas/db'
+require 'nas/dbtables/dbtables'
 require 'nas/util'
 require 'nas/www/default-elements'
 

@@ -288,6 +288,17 @@ class User <  Customer
 	return user
     end
 
+    def User.create_new( login, pass, email, phone, name, company, addr1, addr2, city, state, zip, country,created_on='now()',web_only=true )
+	created_on=DB.quote(created_on) if created_on != 'now()'
+	wo = web_only ? "'t'" : "'f'"
+	sql = 'insert into users ( code,password,email,address1,address2,city,state,zip,phone,country,created_on,web_only ) '
+	sql += ' values '
+	sql += "( #{DB.quote(login)}, #{DB.quote(pass)},#{DB.quote(email)},#{DB.quote(addr1)},#{DB.quote(addr2)},#{DB.quote(city)},#{DB.quote(state)},"
+	sql += "#{DB.quote(zip)},#{DB.quote(phone)},#{DB.quote(country)},#{created_on},#{wo} )"
+	NAS::DB.instance.exec( sql )
+	User.find( login )
+    end
+
     def User.create( login )
 	res=DB.instance.exec("select #{fields} from users where id = #{ ANON_USER.db_pk }")
 	tuple=res.result.first

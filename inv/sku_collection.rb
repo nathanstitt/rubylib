@@ -121,9 +121,15 @@ module INV
 
         def subtotal
             sub = Money.new
-            @refs.each{ | s | sub+=s.sku.price( @user ) }
+            @refs.each do | s |
+		if s.sku.discounted?
+		    sub+=s.sku.discount_price*s.qty
+		else
+		    sub+=s.sku.price( @user )*s.qty
+		end
+	    end
 	    sub
-        end
+	end
 
 	def total_discount_savings
 	    if @discount
