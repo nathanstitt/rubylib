@@ -7,6 +7,7 @@ require 'nas/user/corp_account'
 
 module NAS
 
+
 class User <  Customer
 
     ANON_USER =  AnonUser.new

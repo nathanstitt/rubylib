@@ -1,8 +1,3 @@
-require 'nas/db/row'
-require 'nas/user/role'
-require 'nas/user/option'
-require 'nas/customer'
-require 'nas/user/corp_account'
 
 
 module NAS
@@ -30,6 +25,9 @@ class AnonUser
     end
     def corp_user?
 	false
+    end
+    def corp_list
+	nil
     end
     def corp_but_not_admin?
 	false
