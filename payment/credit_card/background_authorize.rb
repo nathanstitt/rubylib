@@ -62,7 +62,7 @@ class BackgroundAuthorization < DBTables::BackgroundAuthorizations
 	pid = fork
 	if pid
 	    sleep 0.4 # wait for child to record it's info
-	    auth=BackgroundAuthorization.find_first_matching( Hash[ 'pid'=>pid ] )
+	    auth=BackgroundAuthorization.find_one_matching( Hash[ 'pid'=>pid ] )
 	    Process.wait
 	    return auth
 	else # in child
