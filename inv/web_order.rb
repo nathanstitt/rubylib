@@ -70,7 +70,7 @@ class WebOrder <  DBTables::WebOrder
 	    b.body=attach
 	    msg.add_part(b)
 	end
-	smtp = Net::SMTP.start('mail.allmed.net',25 ) do | smtp |
+	smtp = Net::SMTP.start('192.168.1.1',25 ) do | smtp |
 	    smtp.send_message( msg.to_s, from, to )
 	end
     end
