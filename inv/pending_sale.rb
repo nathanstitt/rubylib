@@ -25,17 +25,17 @@ class PendingSale
 	end
 	tot
     end
-    
-    def tax_rate=( tr )
-	@tax_rate=tr
-    end
 
     def formated_tax
 	sprintf( "%0.2f",tax )
     end
 
     def tax
-	subtotal * @tax_rate
+	tot = 0.0
+	for s in @skus
+	    tot += s.tax
+	end
+	tot
     end
 
     def empty?

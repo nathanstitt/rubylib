@@ -8,7 +8,7 @@ class Sale
 
     DB_TABLE = 'sales'
     DB_SEQ = 'sales_seq'
-    DB_FIELDS = Array['id', 'customer_id', 'payment_id', 'subtotal','tax','TIMEoccured']
+    DB_FIELDS = Array['id', 'customer_id', 'payment_id', 'subtotal','TIMEoccured']
     include DB::Row
 
     def Sale.find_on_date( date )
@@ -24,9 +24,26 @@ class Sale
 	initialize_vars( var )
     end
 
+    def amount_returned
+	total = 0.0
+	for sku in skus
+	    if sku.returned?
+		total += sku.total
+	    end
+	end
+	total
+    end
 
     def formated_subtotal
 	sprintf( "%0.2f",subtotal )
+    end
+
+    def tax
+	tot = 0.0
+	for s in skus
+	    tot += s.tax
+	end
+	tot
     end
 
     def formated_tax

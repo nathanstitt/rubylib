@@ -15,6 +15,17 @@ class SalesSummary
 	@sales.push(sale)
     end
 
+    def returns_total
+	total = 0.0
+	for sale in @sales
+	    total += sale.amount_returned
+	end
+	total
+    end
+
+    def formated_returns_total
+	sprintf('%0.2f',returns_total )
+    end
 
     def total_amount
 	total = 0.0
@@ -49,7 +60,9 @@ class SalesSummary
     end
 
 
-
+    def formated_amount_of_type( type )
+	sprintf( '%0.2f', amount_of_type( type ) )
+    end
 end
 
 

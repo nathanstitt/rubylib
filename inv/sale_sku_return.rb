@@ -15,7 +15,7 @@ class SaleSKUReturn
 
 
     def sale_sku
-	SaleSKU.new( sale_sku_id )
+	SaleSKU.new( nil, sale_sku_id )
     end
 
     def SaleSKUReturn.find( sale_sku )
@@ -26,6 +26,15 @@ class SaleSKUReturn
 	else
 	    return nil
 	end
+    end
+
+    def SaleSKUReturn.find_on_date( date )
+	returns = Array.new
+	res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE + ' where ' + DB.date_trunc('day','occured') + ' = \'' + date.strftime('%Y-%m-%d') + '\'' )
+	res.each do | tuple |
+	    returns.push( INV::SaleSKUReturn.new( Util.DB2Hash( res, tuple ) ) )
+	end
+	returns
     end
 end
 

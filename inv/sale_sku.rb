@@ -12,38 +12,57 @@ class SaleSKU
     attr_writer   :price
 
     def SaleSKU.fields
-	'id, sale_id, code, descrip, um, price, qty, discount, returned'
+	'id, sale_id, code, descrip, um, price, qty, discount, returned, tax'
     end
 
-    def initialize( sale, val=nil )
+    def initialize( sale=nil, val=nil )
 	@sale = sale
-	if val
-	    if val.is_a? Array
-		@db_pk   = val[ 0 ].to_i
-		#	    @sale_id = val[ 1 ].to_i
-		@code    = val[ 2 ]
-		@descrip = val[ 3 ]
-		@um      = val[ 4 ]
-		@price   = val[ 5 ].to_f
-		@qty     = val[ 6 ].to_i
-		@discount= val[ 7 ].to_i
-		@returned= DB::Conv.to_b( val[ 8 ] )
-	    else
-		@code     = val.code
-		@descrip  = val.descrip
-		@um       = val.um
-		@price    = val.undiscounted_price
-		@qty      = val.qty
-#		@db_pk    = val.db_pk
-		@returned = val.returned?
-		@discount = val.discount.to_i
+	@returned = false
+	@discount=0
+	if val.is_a? Array
+	    array_set( val )
+	elsif ( val.is_a?( SaleSKU ) || val.is_a?( SKU ) )
+	    @code     = val.code
+	    @sale_id  = val.sale_id if val.respond_to? :sale_id
+	    @descrip  = val.descrip
+	    @um       = val.um
+	    @price    = val.undiscounted_price
+	    @qty      = val.qty
+	    @returned = val.returned?
+	    @discount = val.discount.to_i
+	elsif val
+	    res = DB.instance.exec( 'select ' + SaleSKU.fields + ' from sale_skus where id = ' + val.to_s )
+	    if res.status == PGresult::TUPLES_OK && res.num_tuples == 1
+		array_set( res.result.first )
 	    end
+	end
+    end
+
+    def tax
+	if @tax
+	    @tax
 	else
-	    @returned = false
-	    @discount=0
+	    total * LocalConfig.tax_rate
 	end
     end
     
+    def formated_tax
+	sprintf( '.2f',tax )
+    end
+
+    def array_set( val )
+	@db_pk   = val[ 0 ].to_i
+	@sale_id = val[ 1 ].to_i
+	@code    = val[ 2 ]
+	@descrip = val[ 3 ]
+	@um      = val[ 4 ]
+	@price   = val[ 5 ].to_f
+	@qty     = val[ 6 ].to_i
+	@discount= val[ 7 ].to_i
+	@returned= DB::Conv.to_b( val[ 8 ] )
+	@tax     = val[9].to_f if val.size > 8
+    end
+
     def returned?
 	@returned
     end
@@ -66,6 +85,7 @@ class SaleSKU
     end
 
     def record( sale )
+	@sale = sale
 	if ! @db_pk
 	    @db_pk = DB.instance.insert( 'insert into sale_skus (' + SaleSKU.fields + ') values ( nextval(\'sale_skus_seq\'),' +
 					sale.db_pk.to_s + ',' +
@@ -75,7 +95,8 @@ class SaleSKU
 					@price.to_s + ',' +
 					@qty.to_s + ',' +
 					@discount.to_s + ',' +
-					'\'f\')',
+					'\'f\',' +
+					tax.to_s + ')',
 					'sale_skus_seq'
 					)
 	else
@@ -88,6 +109,7 @@ class SaleSKU
     end
 
     def sale
+	@sale = Sale.new( @sale_id ) if ! @sale 
 	@sale
     end
 

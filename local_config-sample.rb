@@ -14,6 +14,14 @@ module LocalConfig
 
 
 
+    def LocalConfig.tax_rate
+	if POS::Setting.instance.tax_exempt
+	    0
+	else
+	    POS::Setting.instance.tax_rate
+	end
+    end
+
     module Accounts
 
 	def Accounts.cash
@@ -32,6 +40,7 @@ module LocalConfig
 
     end
 
+    LOCATION_NAME='Jefferson City Store'
     DISPLAY_POLE_PORT = '/dev/ttyS0'
     CASH_DRAWER_PORT = '/dev/lp0'
     
