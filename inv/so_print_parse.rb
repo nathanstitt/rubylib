@@ -5,7 +5,7 @@ require 'parsedate'
 require 'date'
 require 'nas/address.rb'
 require 'nas/inv/so_sku'
-require 'nas/inv/so_address'
+require 'nas/address'
 require 'nas/inv/sales_order'
 
 #Item = Struct.new("Item", :bin, :req, :num, :description, :unit_price, :ext_price )
@@ -185,8 +185,8 @@ f.close
 	addr['line1']=line1
 	addr['line2']=line2
 	addr['name']=name
-	a = NAS::INV::SOAddress.matching( addr ).first
-	a = NAS::INV::SOAddress.new( addr) if ! a
+	a = NAS::Address.matching( addr ).first
+	a = NAS::Address.new( addr) if ! a
 	return a
     end
 
