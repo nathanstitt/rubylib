@@ -8,13 +8,22 @@ module INV
 
 module WorldShip
 
+    def WorldShip.GetSocket
+	TCPSocket.new( LocalConfig::UPS_WORLDSHIP_IP, LocalConfig::UPS_WORLDSHIP_PORT )
+#	return $stderr
+    end
+
+    def WorldShip.CloseSocket
+	sock.shutdown
+    end
+
     def WorldShip.set_address( so )
     	begin
 	     customer = Customer.find( so.custno )
 	rescue
 
 	end
-	sock=TCPSocket.new( LocalConfig::UPS_WORLDSHIP_IP, LocalConfig::UPS_WORLDSHIP_PORT )
+	sock=WorldShip.GetSocket
 	sock.puts( "NEWSHIPMENT" )
 	sock.puts( so.ship_addr.name )
 	sock.puts( so.ship_addr.line1 )
@@ -25,40 +34,35 @@ module WorldShip
 	if customer
 	   sock.puts( customer.phone )
 	else
-	    sock.puts ''
+	    sock.puts
 	end
-	sock.puts( '' )
+	sock.puts
 	sock.puts( so.number ) #pk.to_s + ':1' )
-	sock.puts( '' )
-	sock.shutdown
+	sock.puts
+	WorldShip.CloseSocket
     end
 
-    def WorldShip.add_package( so, weight, skus )
-	num = so.pk.to_s + ':' + so.add_package( skus ).to_s
-	sock=TCPSocket.new( LocalConfig::UPS_WORLDSHIP_IP, LocalConfig::UPS_WORLDSHIP_PORT )
-	sock.puts( "SETREFNUMBER1" )
-	sock.puts( num )
-	sock.shutdown
+    def WorldShip.add_package( so, total_num, weight )
+	num = so.pk.to_s + ':' + so.num_packages.to_s
+	sock=WorldShip.GetSocket
+	sock.puts "SETREFNUMBER1" 
+	sock.puts num
+	sock.puts weight
+	if total_num > 0
+	    sock.puts total_num.to_s
+	else
+	    sock.puts
+	end
+	WorldShip.CloseSocket
     end
 
 
     def WorldShip.complete_shipment( so, weight, skus )
-
-	sock=TCPSocket.new( LocalConfig::UPS_WORLDSHIP_IP, LocalConfig::UPS_WORLDSHIP_PORT )
+	sock=WorldShip.GetSocket
 	sock.puts( "COMPLETESHIPMENT" )
 	sock.puts( weight.to_s )
-	sock.shutdown
+	WorldShip.CloseSocket
 
-	res = DB.instance.exec( "select tracking,print_id from ups_temp_tracking where print_id like '#{so.pk.to_s}:%'" )
-	res.each do | tuple |
-	    id = tuple[2].gsub(/\:.*/,'')
-	    package_num = tuple[2].gsub(/.*\:/,'').to_i
-	    sot = DBTables::SoTracking.new( Hash['sales_order_id'=>id,'weight'=>tuple[1],'tracking_number'=>tuple[0] ] )
-
-	    for sku in so.get_package_skus( package_num )
-		DBTables::TrackingSkuXref.new( Hash['tracking_id'=>sot.pk, 'sales_sku_id'=>sku.pk ] )
-	    end
-	end
     end
 
 end

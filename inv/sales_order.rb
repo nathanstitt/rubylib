@@ -35,10 +35,24 @@ class SalesOrder < DBTables::SalesOrder
 	end
     end
 
+    def each_package
+	@packages.each{ |p| yeild p }
+    end
+
+    def has_packages?
+	! @packages.empty?
+    end
+
+    def num_packages
+	@packages.size
+    end
+
+    def last_package_skus
+	return @packages[ @packages.size-1 ]
+    end
 
     def add_package( skus )
 	@packages.push( skus )
-	@packages.size
     end
 
     def printed?
@@ -57,6 +71,19 @@ class SalesOrder < DBTables::SalesOrder
 	@printed_on=Time.new
 	@printed_by=pb
 	self.printed=DB.instance.insert( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @printed_on.to_s + '\')', 'so_proc_step_seq' )
+    end
+
+    def ship
+	res = DB.instance.exec( "select tracking,print_id from ups_temp_tracking where print_id like '#{pk.to_s}:%'" )
+	res.each do | tuple |
+	    id = tuple[2].gsub(/\:.*/,'')
+	    package_num = tuple[2].gsub(/.*\:/,'').to_i
+	    sot = DBTables::SoTracking.new( Hash['sales_order_id'=>id,'weight'=>tuple[1],'tracking_number'=>tuple[0] ] )
+	    
+	    for sku in so.get_package_skus( package_num )
+		DBTables::TrackingSkuXref.new( Hash['tracking_id'=>sot.pk, 'sales_sku_id'=>sku.pk ] )
+	    end
+	end
     end
 
     def picked_by=( pb )

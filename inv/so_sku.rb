@@ -20,6 +20,9 @@ class SOSKU < DBTables::SoSku
 	nil == shipped_on
     end
 
+    def back_ordered
+	self.req.to_i - self.qty_shipped
+    end
 
 end
 

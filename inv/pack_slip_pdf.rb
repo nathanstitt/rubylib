@@ -51,10 +51,10 @@ class PackSlipPDF
 	end
     end
 
-    def show_sku_line( pdf, y,req,backord,ship,number,descrip )
-	pdf.show(req,30,y)
-	pdf.show(ship,55,y)
-	pdf.show(backord,110,y)
+    def show_sku_line( pdf, y,req,ship,backord,number,descrip )
+	pdf.show(req.to_s,30,y)
+	pdf.show(ship.to_s,55,y)
+	pdf.show(backord.to_s,110,y)
 	pdf.show(number,170,y)
 	pdf.show(descrip,250,y)
     end
@@ -87,19 +87,20 @@ class PackSlipPDF
        show_sku_header( pdf,pos )
        pos-=3
        pdf.setfont( @sku_font,10 )
-       for sku in so.skus
-	   pos-=LINE_HEIGHT
-	   if sku.shipped?
-#	       ship = 
-	   end
-	   show_sku_line(pdf,pos,  sku.req,'_____  ','_____  ', sku.code,sku.descrip )
-	   if pos < 85
-	       pos = continued_new_page(pdf,so)
-	       show_sku_header(pdf,pos )
-	       pdf.setfont( @sku_font,10 )
+       if so.has_packages?
+	   for sku in so.last_package_skus
+	       pos-=LINE_HEIGHT
+	       if sku.shipped?
+		   #	       ship = 
+	       end
+	       show_sku_line(pdf,pos, sku.req, sku.qty_shipped, sku.back_ordered, sku.code,sku.descrip )
+	       if pos < 85
+		   pos = continued_new_page(pdf,so)
+		   show_sku_header(pdf,pos )
+		   pdf.setfont( @sku_font,10 )
+	       end
 	   end
        end
-
        if pos < 100
 	   pos = continued_new_page(pdf,so)
        end
@@ -147,7 +148,7 @@ class PackSlipPDF
    end
 
    def show_sku_header(pdf,pos)
-       show_sku_line(pdf,pos,'Req','Back','Ship','Item #','Description')
+       show_sku_line(pdf,pos,'Req','Ship','Back','Item #','Description')
        make_horizontal_line( pdf,pos-5 )
    end
 
