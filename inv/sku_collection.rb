@@ -18,7 +18,6 @@ module INV
 	end
 
 	def present_order=( num )
-	    $stderr.puts "#{db_pk.to_s} : #{present_order} => #{num}"
 	    super(num)
 	end
 
@@ -28,12 +27,12 @@ module INV
 	end
 
 	def item
-	    @item = INV::Item.new( item_id ) if ! @item
+	    @item = INV::Item.new( item_id ) if ! @item && item_id
 	    @item
 	end
 
 	def category
-	    @category = INV::Category.new( category_id ) if ! @category
+	    @category = INV::Category.new( category_id ) if ! @category && category_id
 	    @category
 	end
 
@@ -95,7 +94,7 @@ module INV
 	def sqlstmt
 	    'select ' << IndivSKU::fields << ' from ' << IndivSKU::DB_TABLE << ' where exists( ' << \
 	    'select sku_collection.id from ' << table << ' where ' << table << '.collection_id = sku_collection.id and ' << table << '.' << field_name << ' = ' << \
-	    DB.quote( @ticket.to_s ) + ') order by sku_collection.present_order asc, sku_collection.id desc'
+	    DB.quote( @ticket.to_s ) + ') order by sku_collection.present_order desc, sku_collection.id desc'
 	end
 
 	def read_skus
@@ -110,7 +109,6 @@ module INV
 
 	def add( sku, qty, item=nil, category=nil )
 	    ret = nil
-	    found = false
 	    @skus.each_index { |x| 
 		s=@skus[x]
 		if s.sku.db_pk == sku.db_pk
@@ -126,9 +124,11 @@ module INV
 		ret = IndivSKU.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item_id, 'category_id' => category_id ] )
 		DB.instance.exec( "insert into #{table} ( collection_id, #{field_name} ) values ( #{ret.db_pk.to_s},#{DB.quote( @ticket.to_s )} )" )
 	    end
-#	    if ! @skus.empty?
-#		ret.present_order = @skus.first.present_order - 0.01
-#	    end
+	    if @skus.empty?
+		ret.present_order = 1
+	    else
+		ret.present_order = @skus.first.present_order + 1
+	    end
 	    @skus.unshift( ret )
 	    ret
 	end
@@ -205,6 +205,22 @@ module INV
 	    TABLE
 	end
     end # class UserCart
+
+
+    class CorpList < SKU_Collection
+
+	TABLE = 'corp_list_collection'
+	FIELD_NAME = 'corp_id'
+
+	def table
+	    TABLE
+	end
+	def field_name
+	    FIELD_NAME
+	end
+
+    end
+
 
 end # module INV
 

@@ -12,8 +12,8 @@ class << CGI
 	    remove_const(:CGI_COOKIES)
 	end
     end
-end
 
+end
 
 class Req < CGI
 
@@ -31,9 +31,22 @@ class Req < CGI
 	@uri.gsub!(/\?.*$/,'')
     end
  
+    def add_value( name, value )
+	if @params.has_key?(name)
+	    @params[name].push(value)
+	else
+	    @params[name] = [value]
+	end
+    end
+
+    def set_key( key, value )
+	self.set_params[key=>value]
+    end
+
     def empty?
 	keys.empty?
     end
+
 
     def ticket
 	env_table['BB_COOKIE']
@@ -82,6 +95,14 @@ class Req < CGI
 
     def value( name )
 	self[name].first
+    end
+  
+    def fetch( name, sec=nil )
+	if has_value?( name )
+	    value(name)
+	else
+	    sec
+	end
     end
 
     def std_header

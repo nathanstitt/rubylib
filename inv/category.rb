@@ -42,6 +42,10 @@ class Category
 	self.long_descrip && self.long_descrip.size > 5
     end
 
+    def has_short_descrip?
+	self.short_descrip && ! self.short_descrip.empty?
+    end
+
     def emblem
 	if ! @emblem && @emblem_id
 	    @emblem = WebFile.new( @emblem_id )
@@ -87,7 +91,7 @@ class Category
 
 	    sql << '( item.qty is null or item.qty > 0 ) ' if ! show_all
 
-	    sql <<  'and item_category.category = ' << db_pk.to_s << ')'
+	    sql <<  'and item_category.category = ' << db_pk.to_s << ') order by present_order asc'
 	    
 	    res = DB.instance.exec( sql )
 	    res.each do | tuple |

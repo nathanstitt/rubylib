@@ -6,19 +6,23 @@ module Util
 
 
     def Util.MoveCollection( collection,obj,up )
-	count=0
-	for is in collection
-	    $stderr.puts "#{is.db_pk} #{obj.db_pk} #{(is == obj).to_s}"
+	previous = nil
+	if up
+	    col = collection
+	else
+	    col = collection.reverse
+	end
+
+	for is in col
 	    if obj == is
-		if up 
-		    obj.present_order = count-2
-		else
-		    obj.present_order = count+2
+		if previous
+		    order=is.present_order
+		    is.present_order = previous.present_order
+		    previous.present_order=order
 		end
-	    else
-		count+=5
-		is.present_order = count;
+		break
 	    end
+	    previous=is
 	end
     end
 
@@ -50,9 +54,6 @@ module Util
 	    if cgi.has_key? method
 		val = cgi[ method ].first
 		val = cgi[ method ].first.read if val.is_a? StringIO
-$stderr.puts method
-$stderr.puts val.empty?
-$stderr.puts obj.send( method ).to_s
 		obj.send( method + '=',  val ) if obj.send( method ).to_s != val
 	    end
 	end
@@ -95,7 +96,7 @@ $stderr.puts obj.send( method ).to_s
     end
     
     def Util.price( sku,user )
-	return sprintf( "%.2f", sku.price1.to_f )
+	return Money.new( sku.price1 )
     end
 
 end

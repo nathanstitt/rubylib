@@ -501,6 +501,7 @@ end
 params
    end # read_multipart
    private :read_multipart
+
    # offline mode. read name=value pairs on standard input.
    def read_from_cmdline
        require "shellwords"

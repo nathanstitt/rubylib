@@ -17,7 +17,7 @@ class Item < ItemBase
 
     DB_TABLE = 'item'
     DB_SEQ = 'item_seq'
-    DB_FIELDS = Array['id', 'title', 'short_descrip', 'long_descrip','qty']
+    DB_FIELDS = Array['id', 'title', 'short_descrip', 'long_descrip','qty', 'present_order' ]
     include DB::Row
 
     alias_method :name, :title
@@ -34,6 +34,10 @@ class Item < ItemBase
     def rm_sku( sku )
 	db_unlink_sku( sku )
 	skus.delete( sku )
+    end
+
+    def has_short_descrip?
+	self.short_descrip && ! self.short_descrip.empty?
     end
 
     def rm_all_skus
@@ -210,6 +214,7 @@ class Item < ItemBase
 	ret
     end
 
+
     def thumbnail
 	for f in self.files
 	    if f.get_type == NAS::WWW::IMG_RGB_THUMBNAIL_T
@@ -232,6 +237,22 @@ class Item < ItemBase
 	end
     end
 
+
+    def values_price_range( user, values )
+	low = Money.new
+	high = Money.new
+	if values.empty?
+	    pskus=self.skus
+	else
+	    pskus=skus_with_values( values )
+	end
+	pskus.each do | sku |
+	    price = user.price_for_sku( sku )
+	    low = price if low > price || low.zero?
+	    high = price if high < price
+	end
+	return Array[ low, high ]
+    end
 
     def emblems
 	if ! @emblems

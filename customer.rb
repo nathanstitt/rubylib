@@ -17,6 +17,11 @@ class Customer
 	initialize_vars( var )
     end
 
+    def address
+	ret=address1
+	ret += "\n" + address2 if address2 && ! address2.empty?
+    end
+
     def Customer.find( code )
 	res =  DB.instance.exec( 'select ' << fields << ' from customers where lower(code) = ' + DB.quote( code.downcase )  )
 	if res.num_tuples > 0

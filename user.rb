@@ -5,13 +5,18 @@ require 'nas/user/option'
 require 'nas/customer'
 
 module NAS
-
 class AnonUser
-    attr_reader :db_pk, :login, :password, :timeout, :company, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon
+    CUSTOMER=Customer.find( 'WWWCAS' )
+
+    attr_reader :db_pk, :login, :password, :timeout, :company, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon, :email
     def initialize
 	@login = "Anonymous User"
 	@db_pk = 0
-	@password = @timeout = @company = @address1 = @address2 = @city = @state = @zip = @phone = @country = @disabled = @createdon = ""
+	@email = @password = @timeout = @company = @address1 = @address2 = @city = @state = @zip = @phone = @country = @disabled = @createdon = ""
+    end
+
+    def customer
+	CUSTOMER
     end
 
     def name
@@ -20,6 +25,10 @@ class AnonUser
 
     def cart
         INV::AnonCart.new( $r.ticket )
+    end
+
+    def address
+	''
     end
 
     def ticket
@@ -73,13 +82,18 @@ class AnonUser
     def rm_role( role )
         nil
     end
+
+    def price_for_sku( sku )
+	return Money.new( sku.price1 )
+    end
+
 end
 
 
 class User
     DB_TABLE = 'users'
     DB_SEQ = 'users_seq'
-    DB_FIELDS = Array[ 'id','login','customer_id','password','ticket','timeout', 'disabled', 'createdon' ]
+    DB_FIELDS = Array[ 'id','login','customer_id','password','ticket','timeout', 'disabled', 'createdon','email' ]
     DEFAULT_TIMEOUT = 1800
     include DB::Row
     ANON_USER =  AnonUser.new
@@ -176,6 +190,12 @@ class User
     def logout
 	DB.instance.exec( 'update users set ticket=null where id=' + db_pk.to_s )
     end
+
+
+    def price_for_sku( sku )
+	return Money.new( sku.price1 )
+    end
+
 
     def User.reset( last_req, ticket )
 	ret = ANON_USER 

@@ -128,7 +128,7 @@ create_from_hash( Table *table, VALUE klass, VALUE val ){
 	stringstream notfound,sql;
 	Comma comma;
  	for ( fields_t::const_iterator f=table->fields.begin(); f != table->fields.end(); ++f ){
-		VALUE v = rb_funcall( val, rb_method_fetch,2, rb_str_new2(f->first.c_str()),Qnil );
+		VALUE v = rb_funcall( val, rb_method_fetch, 2, rb_str_new2(f->first.c_str()),Qnil );
 		if ( ( ! f->second.allow_null ) && Qnil == v ) {
  			notfound << comma << f->first;
  		}

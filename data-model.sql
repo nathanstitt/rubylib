@@ -43,6 +43,7 @@ CREATE TABLE item (
    short_descrip text NOT NULL,
    long_descrip text NOT NULL,
    webonly boolean NULL,
+   present_order int null,
    qty int null
 );
 CREATE INDEX item_index1 ON item(qty);
@@ -376,7 +377,20 @@ CREATE UNIQUE INDEX users_index2 ON users( ticket,last_access );
 insert into users ( login,password,email ) values ( 'nas','FMkkIT6WPZq0Y','nathan@allmed.net' );
 insert into users ( login,password,email ) values ( 'holiday','86xNec5TtlPZo','holiday@allmed.net' );
 
-
+create table drawing (
+  name text not null,
+  email text not null,
+  address text not null,
+  city text not null,
+  state text not null,
+  zip text not null,
+  country text null,
+  visit_interval text not null,
+  promo_email_ok text not null,
+  found_via text null,
+  suggestions text null,
+  ip_address text not null
+);
 
 create sequence sales_seq;
 create table sales (
@@ -585,6 +599,63 @@ create table my_list_collection(
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE
+);
+
+create SEQUENCE corp_accounts_seq;
+create table corp_accounts (
+  id int default nextval('corp_accounts_seq')  primary key,
+  name text not null
+);
+
+
+create table corp_account_admins (
+  corp_id int not null
+	REFERENCES corp_accounts(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+    user_id int not null
+	REFERENCES users(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+
+create table corp_users (
+  corp_id int not null
+	REFERENCES corp_accounts(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  user_id int not null
+	REFERENCES users(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+
+
+
+create table corp_list_collection (
+  corp_id int not null
+	REFERENCES corp_accounts(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  collection_id int not null
+  	REFERENCES sku_collection(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+
+create or replace function can_order_sku (
+  
+
+
+
+
+
 );
 
 

@@ -20,8 +20,8 @@ module WWW
     IMG_STAR_LG          = WebFile.new( 7 )
     IMG_STAR_SM          = WebFile.new( 8 )
 
-    HTML_HEADER = WWW::Template.new( 'default-header.html' )
-    HTML_FOOTER = WWW::Template.new( 'default-footer.html' )
+    HTML_HEADER = WWW::Template.new( 'main-header.html' )
+    HTML_FOOTER = WWW::Template.new( 'main-footer.html' )
 
 end # module WWW
 
