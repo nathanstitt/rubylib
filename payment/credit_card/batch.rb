@@ -56,7 +56,7 @@ class Batch
 		@charging_authorization.used=true
 	    end
 	    true
-	rescue  Exception
+	rescue Exception
 	    msg = ''
 	    for line in $!.backtrace
 		msg += line
