@@ -44,7 +44,7 @@ class Batch
 	    if ! res['error'].empty?
 		self.status='Error: ' + res['error']
 	    else
-		self.status=res['approved'] + ' : ' + res['ordernum']
+		self.status=res['approved']
 		self.charging_authorization_id = @charging_authorization.db_pk
 		@charging_authorization.used=true
 	    end
