@@ -1,6 +1,6 @@
-require 'singleton'
-require 'postgres'
 require 'local_config'
+require 'postgres'
+require 'singleton'
 
 class String
     def to_b
@@ -13,12 +13,9 @@ class String
 end
 
 
-
-
 class DB  < PGconn
     
     include Singleton
-   
 
     attr_reader :last_sql
     NUMERICOID = 1700
