@@ -16,7 +16,7 @@ class ScaleWeight
 
 
     def get_weight
-	str=`#{LocalConfig::NAS_LIB_ROOT}util/scale`
+	str=`#{LocalConfig::NAS_LIB_ROOT}util/scale #{LocalConfig::SCALE_PORT}`
 	sr=ScaleReading.new
 	sr.trust = ( str=~/GR/ )
 	sr.weight=str.to_f
