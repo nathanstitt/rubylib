@@ -130,16 +130,16 @@ class SalesOrderPDF
    def show_totals( pdf, so, pos )
        pdf.setfont(@times_bold, 12)
        make_horizontal_line( pdf,pos+15 )
-       pdf.show_boxed('NonTaxable Subtotal',450,pos,0,0,'right','')
+       pdf.show_boxed('NonTaxable Subtotal',525,pos,0,0,'right','')
        pdf.show_boxed(so.non_tax_subtotal,590,pos,0,0,'right','')
        pos-=LINE_HEIGHT
-       pdf.show_boxed('Taxable Subtotal',450,pos,0,0,'right','')
+       pdf.show_boxed('Taxable Subtotal',525,pos,0,0,'right','')
        pdf.show_boxed(so.taxable_subtotal,590,pos,0,0,'right','')
        pos-=LINE_HEIGHT
-       pdf.show_boxed('Tax',450,pos,0,0,'right','')
+       pdf.show_boxed('Tax',525,pos,0,0,'right','')
        pdf.show_boxed(so.tax_amount,590,pos,0,0,'right','')
        pos-=LINE_HEIGHT
-       pdf.show_boxed('Total Order',450,pos,0,0,'right','')
+       pdf.show_boxed('Total Order',525,pos,0,0,'right','')
        pdf.show_boxed(so.total,590,pos,0,0,'right','')
    end
 
@@ -167,25 +167,30 @@ class SalesOrderPDF
        @template = pdf.begin_template( PDF::LETTER_WIDTH, PDF::LETTER_HEIGHT )
        pdf.place_image(logo_image, 20, pos-50, 0.1)
        pdf.place_image(barcode_image, 480, pos-60, 0.1)
-       if so.reprint?
-	   pdf.setfont(@times_bold, 20)
-	   pdf.show('REPRINT!', 250, pos )
-	   pdf.setfont(@times_bold, 12)
-	   pos-=15
-	   pdf.show_boxed('Print',130,pos,100,12,'center','')
-	   pdf.show_boxed('Pick', 240,pos,100,12,'center','')
-	   pdf.show_boxed('Ship', 350,pos,100,12,'center','')
-	   for oso in so.other_copies
-	       pos -= 15
-	       pdf.show( oso.printed_by.to_s + ' ' + oso.printed_on.strftime("%I:%M %m-%d-%y"), 130,pos )
-	       if oso.picked?
-		   pdf.show( oso.picked_by + '@' + oso.picked_on.strftime("%I:%M %m-%d-%y"), 240, pos )
-	       end
-	       if oso.shipped?
-		   pdf.show( oso.shipped_by + '@' + oso.shipped_on.strftime("%I:%M %m-%d-%y"), 350, pos )
-	       end
-	   end
+puts so.partial
+       if so.partial
+	   pdf.setfont(@times_bold, 16)
+ 	   pdf.show('THIS ORDER HAS PARTIAL SHIPMENT',140,pos-20 )
        end
+#        if so.reprint?
+# 	   pdf.setfont(@times_bold, 20)
+# 	   pdf.show('REPRINT!', 250, pos )
+# 	   pdf.setfont(@times_bold, 12)
+# 	   pos-=15
+# 	   pdf.show_boxed('Print',130,pos,100,12,'center','')
+# 	   pdf.show_boxed('Pick', 240,pos,100,12,'center','')
+# 	   pdf.show_boxed('Ship', 350,pos,100,12,'center','')
+# 	   for oso in so.other_copies
+# 	       pos -= 15
+# 	       pdf.show( oso.printed_by.to_s + ' ' + oso.printed_on.strftime("%I:%M %m-%d-%y"), 130,pos )
+# 	       if oso.picked?
+# 		   pdf.show( oso.picked_by + '@' + oso.picked_on.strftime("%I:%M %m-%d-%y"), 240, pos )
+# 	       end
+# 	       if oso.shipped?
+# 		   pdf.show( oso.shipped_by + '@' + oso.shipped_on.strftime("%I:%M %m-%d-%y"), 350, pos )
+# 	       end
+# 	   end
+#        end
        pos = 670 if pos > 670
        pdf.setfont(@times_bold, 14)
        make_horizontal_line( pdf,pos )
