@@ -17,10 +17,11 @@ class Batch
     include DB::Row
 
     attr_accessor :authorization
-    
+
     def initialize( var )
 	initialize_vars( var )
 	@authorization = Authorization.new( @authorization_id )
+	@authorization.charging_amount=@amount
     end
 
     def Batch.add( auth,amount)

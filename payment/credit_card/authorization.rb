@@ -20,11 +20,15 @@ class Authorization
     def initialize( var )
 	initialize_vars( var )
 	@charge_amount=should_charge
+	@charge_amt=should_charge
+    end
+    
+    def charging_amount=( amt )
+	@charge_amt=amt
     end
 
-  
     def charging_transaction
-	@ch_tran = DB.instance.singleval("select transaction from cc_authorizations where sono = #{DB.quote(@sono)} order by amount desc limit 1") if ! @ch_tran
+	@ch_tran = DB.instance.singleval("select transaction from cc_authorizations where sono = #{DB.quote(@sono)} and amount > #{DB.quote(@charge_amt)} and used='f' order by amount asc limit 1") if ! @ch_tran
 	@ch_tran
     end
 

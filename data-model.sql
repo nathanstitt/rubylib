@@ -684,6 +684,7 @@ create table credit_cards(
 CREATE SEQUENCE cc_authorizations_seq;
 create table cc_authorizations (
 	id int default nextval('cc_authorizations_seq') primary key,
+	used boolean not null default 'f',
 	card_id int null
 		REFERENCES cc_authorizations(id)
 		MATCH FULL
@@ -711,6 +712,7 @@ create table cc_authorizations (
 create unique index cc_authorizations_indx1 on cc_authorizations( id );
 create unique index cc_authorizations_indx2 on cc_authorizations( transaction );
 create index cc_authorizations_indx3 on cc_authorizations( sono );
+create index cc_authorizations_indx4 on cc_authorizations( sono,amount,used );
 
 CREATE SEQUENCE cc_pending_charges_seq;
 create table cc_pending_charges (

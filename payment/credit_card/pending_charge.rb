@@ -22,6 +22,7 @@ class PendingCharge
     def initialize( var )
 	initialize_vars( var )
 	@authorization = Authorization.new( @authorization_id )
+	@authorization.charging_amount=@amount
     end
 
     def PendingCharge.all
