@@ -22,7 +22,7 @@ class CreditCard
     end
 
     def default_account
-	Globals.CreditCardAccount
+	LocalConfig::Accounts.credit_card
     end
 end
 
@@ -43,7 +43,7 @@ class Cash
     end
 
     def default_account
-	Globals.CashAccount
+	LocalConfig::Accounts.cash
     end
 end
 
@@ -62,7 +62,7 @@ class Check
     end
 
     def default_account
-	Globals.CheckAccount
+	LocalConfig::Accounts.check
     end
 
 end

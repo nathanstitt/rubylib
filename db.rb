@@ -1,5 +1,5 @@
-require 'local_config'
 require 'postgres'
+require 'local_config'
 require 'singleton'
 
 class String
