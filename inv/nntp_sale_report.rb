@@ -19,7 +19,7 @@ boundary ='------------060206040805030707000202'
 msgid += '@' + host.chomp + '>'
 
 if ARGV[0]
-    date = Time.new - ARGV[0].to_i
+    date = Time.new - ( 86400 * ARGV[0].to_i )
 else
     date = Time.new - 86400 
 end
