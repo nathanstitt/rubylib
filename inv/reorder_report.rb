@@ -14,7 +14,8 @@ class ReorderReport < NAS::PDF
 
     def ReorderReport.post_to_nntp
 	
-	report = ReorderReport.new( Time.now,Time.now )
+	report = ReorderReport.new( Time.now-(86400*5)  ,Time.now )
+
 
 	from="#{NAS::LocalConfig::LOCATION_NAME} <#{NAS::LocalConfig::LOCATION_EMAIL}>"
 	msg=RMail::Message.new
@@ -42,6 +43,12 @@ class ReorderReport < NAS::PDF
 	end
     end
 
+    def Header
+	SetY( 5 )
+	self.SetLargeFont
+	Cell( 0, 5, "Reorder Report for #{date_str}", 0, 1, 'C' )
+    end
+
     def display
 	file = "/tmp/reorder-#{$$}.pdf"
 	Output( file )
@@ -49,16 +56,37 @@ class ReorderReport < NAS::PDF
 	File.unlink( file )
     end
 
-    def initialize( from,to )
+    def initialize( from=nil,to=nil )
+	from=Time.now if @from.nil?
+	@from=from
+	to=Time.now if @to.nil?
+	@to=to
 	super('P','mm','Letter')
 	SetLeftMargin( 5 )
 	SetFont('helvetica', '', 8);
 	AddPage()
 	header = ['Supp', 'VPart', 'Item', 'Description','U/M','OnHnd','OnOrd','Aloc' ]
- 	@query=NAS::DB.instance.exec("select supplier,vpartno,item,descrip2,unitmeasre,round(onhand),round(onorder),round(aloc) from arinvt where isbn not like '%x%' and ( sbt_date(ldate) = 'yesterday'::abstime-'1 day'::interval or sbt_date(ldate)='yesterday'::abstime) and ( ( (onhand+onorder)-aloc ) < orderpt ) order by supplier")
+	sql=<<-EOS
+	select supplier,vpartno,item,descrip2,unitmeasre,round(onhand),round(onorder),round(aloc) from arinvt where isbn not like '%x%' and 
+	    ( sbt_date(ldate) >= '#{from.strftime('%Y-%m-%d')}' and sbt_date(ldate) <= '#{to.strftime('%Y-%m-%d')}' )
+	     or
+     	    ( sbt_date(lastordr) >= '#{from.strftime('%Y-%m-%d')}' and sbt_date(lastordr) <= '#{to.strftime('%Y-%m-%d')}' )
+	     and
+	     ( ( (onhand+onorder)-aloc ) < orderpt )
+        order by supplier
+        EOS
+ 	@query=NAS::DB.instance.exec( sql )
 	@date=Time.new - 86400
 	DrawTable( header,  [ 15, 25, 25, 95,15,10,10,10 ], @query )
 	@curvend=''
+    end
+
+    def date_str
+	if @from == @to
+	    @from.strftime('%Y-%m-%d')
+	else
+	    @from.strftime('%Y-%m-%d') +' to '+ @to.strftime('%Y-%m-%d')
+	end
     end
 
     def draw_cell( txt, column_num )
