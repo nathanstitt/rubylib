@@ -242,7 +242,7 @@ class User <  Customer
 
 
     def price_sku( sku )
-	return sku.price1
+	sku.price( self )
     end
 
 

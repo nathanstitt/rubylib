@@ -63,8 +63,9 @@ class Role
     USER_ROLES      = Role.new( 8 )
     SKU_CREATE      = Role.new( 9 )
     CORP_MASTER     = Role.new( 10 )
-    MANAGE_DISCOUNT_CODES  = Role.new( 11 )
-    MARK_DISCOUNT_CODES    = Role.new( 12 )
+    MANAGE_DISCOUNT_CODES     = Role.new( 11 )
+    MARK_DISCOUNT_CODES       = Role.new( 12 )
+    CUSTOM_DISCOUNT_CODES     = Role.new( 13 )
 end # class roles
 
 end # class User

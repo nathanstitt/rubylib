@@ -13,6 +13,7 @@ module INV
 	DB_SEQ = 'sku_collection_seq'
 	DB_FIELDS=Array['id','qty','present_order','sku_id','item_id','category_id','extra_info']
 	include DB::Row
+
 	attr_accessor :extra
 
 	def initialize( var )
@@ -59,11 +60,12 @@ module INV
     class SKU_Collection
 	attr_reader :skus, :ticket
 
+	attr_accessor :discount, :per_sku_savings
+
 	def initialize( ticket )
 	    @ticket = ticket
 	    read_skus
 	end
-
 
 	def order_by_code( reverse )
 	    if reverse
@@ -98,9 +100,6 @@ module INV
 	    end
 	end
 
-	def set_discount( disc )
-	    @discount=disc
-	end
 
 	def save_order
 	    cnt = 5
@@ -112,24 +111,24 @@ module INV
 
         def subtotal( user )
             sub = Money.new
-            @skus.each{ | s | sub+= user.price_sku( s.sku ) }
-            sub
+            @skus.each{ | s | sub+=s.sku.price( user ) }
+	    sub
         end
 
-	def discount(user)
+	def total_discount_savings
 	    if @discount
-		return subtotal(user)-@discount.calculate( self, user )
+		@discount
+	    elsif @per_sku_savings
+		@per_sku_savings
 	    else
-		return Money.new
+		Money.new
 	    end
 	end
 
 	def discounted?
-	    @discount
+	    @discount || @per_sku_savings
 	end
-	def discount_obj
-	    @discount
-	end
+
         def handling( user )
 	    if user.has_payment_terms?
 		return Money.new(5) if amount > 75
@@ -175,8 +174,16 @@ module INV
 	    subtotal(user) * 0.0654
         end
 
+	def discount_amount
+	    if @discount
+		@discount
+	    else
+		Money.new
+	    end
+	end
+
         def total(user)
-	    subtotal(user) + handling( user ) + shipping( user ) +  tax( user ) - discount(user)
+	    subtotal(user) + handling( user ) + shipping( user ) +  tax( user ) - discount_amount
         end
 
 	def each

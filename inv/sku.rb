@@ -14,6 +14,8 @@ class SKU
 	'price3', 'level3', 'price4', 'level4', 'price5', 'level5', 'price6', 'level6','isbn']
     include DB::Row
 
+    attr_reader :discount_price
+
     def initialize( var )
 	initialize_vars( var )
 	@attribute_values = Array.new
@@ -25,6 +27,14 @@ class SKU
 
     def returned?
 	false
+    end
+
+    def discount_price=(amt)
+	@discount_price=Money.new(amt)
+    end
+
+    def discounted?
+	@discount_price
     end
 
     def discontinued?
@@ -45,7 +55,9 @@ class SKU
     end
 
     def price( customer=nil )
-	if ( customer )  # DONT EVEN ASK HOW THIS CONVOLUTION OF ASTOUNDING LOGIC CAME TO BE
+	if discounted?
+	    ret=@discount_price
+	elsif ( customer )  # DONT EVEN ASK HOW THIS CONVOLUTION OF ASTOUNDING LOGIC CAME TO BE
 	    priceLevel = customer.pricelevel.to_s
 	    if customer.skulevel != 0
 		levelMethod = self.method( 'level' + customer.skulevel.to_s )
@@ -54,10 +66,11 @@ class SKU
 		    priceLevel = level.to_s
 		end
 	    end
-	    self.method( 'price' + priceLevel ).call
+	    ret=self.method( 'price' + priceLevel ).call
 	else
-	    price1
+	    ret=price1
 	end
+	return ret
     end
 
     def push_attribute_value( av )
@@ -225,18 +238,6 @@ class SKU
 	price( customer )
     end
     
-    def discount
-    	0
-    end
-
-    def undiscounted_price( customer=nil )
-	price( customer )
-    end
-
-    def undiscounted_total( customer=nil )
-	price( customer )
-    end
-
     def SKU.find( code, fuzzy = true )
 	skus = Array.new
 	sqlstmt = 'select ' + fields + ' from ' + DB_TABLE + ' where code '

@@ -29,6 +29,14 @@ class DiscountCode < DBTables::DiscountCode
 	end
     end
 
+    def amount_limit
+	if amount_gt
+	    return amount_gt
+	else
+	    Money.new
+	end
+    end
+
     def start_date
 	if self.begin_date
 	    self.begin_date.to_s
@@ -56,8 +64,13 @@ class DiscountCode < DBTables::DiscountCode
     def used?
 	! uses.empty?
     end
+         
+    def has_custom_logic?
+	custom_logic!=nil
+    end
 
-    def valid?
+    def valid?( cart=nil, user=nil  )
+	return false if user && cart && amount_gt && cart.subtotal( user ) < amount_gt
 	now=Time.now
 	if  ( begin_date && begin_date > now ) || ( end_date && end_date < now ) || ( one_time && used? )
 	    return false
@@ -66,19 +79,33 @@ class DiscountCode < DBTables::DiscountCode
 	end
     end
 
-    def calculate( order, user )
-	if self.percent_of
-	    return order.subtotal(user).discount( amount.to_i )
+    def apply( cart, user )
+	if custom_logic
+	    tot_savings=Money.new
+	    cart.skus.each{ | entry |
+		sku=entry.sku
+		a=sku.price(user)
+		eval( custom_logic, binding )
+		b=sku.price(user)
+		tot_savings+=(a-b)
+	    }
+	    cart.per_sku_savings=tot_savings
 	else
-	    return Money.new( order.subtotal(user) - Money.new( amount ) )
+	    if self.percent_of
+		cart.discount=cart.subtotal(user).discount( amount.to_i )
+	    else
+		amt=Money.new( amount )
+		cart.discount=amt if amt < cart.subtotal(user)
+	    end
 	end
     end
 
     def destroy
 	DB.instance.exec("delete from discount_code where id = #{db_pk}")
     end
+
     def DiscountCode.find( code )
-	mat=DiscountCode.matching( Hash['code'=>code] )
+	mat=DiscountCode.matching_sql( "upper(code) = #{NAS::DB.quote(code.upcase)}" )
 	if mat.empty?
 	    return nil
 	else
@@ -90,8 +117,9 @@ class DiscountCode < DBTables::DiscountCode
 	DiscountCode.matching_sql( "( end_date is null or end_date > now() ) and ( begin_date is null or begin_date < now() ) and ( one_time = 'f' or ( select count(*) from discount_code_use where code_id=discount_code.id ) = 0 )" ){ | dc | yield dc }
     end
 
-    def DiscountCode.create( code, percent, amount, one_time, start=nil, stop=nil )
-	DiscountCode.new( Hash['code'=>code,'percent_of'=>percent, 'amount'=>amount.to_s, 'one_time'=>one_time,'begin_date'=>start,'end_date'=>stop ] )
+    def DiscountCode.create( code, percent, amount, one_time, amount_gt=nil, custom_logic=nil, start=nil, stop=nil )
+	DiscountCode.new( Hash['code'=>code,'percent_of'=>percent, 'amount'=>amount.to_s,
+			     'one_time'=>one_time, 'amount_gt'=>amount_gt, 'begin_date'=>start,'end_date'=>stop,'custom_logic'=>custom_logic ] )
     end
 
 

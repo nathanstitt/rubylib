@@ -486,9 +486,10 @@ copy roles (id,name,description ) from stdin;
 10	CORP_MASTER	Administer Corporate Accounts
 11	MAKE_DISCOUNT_CODES	Create Discount Codes
 12	MARK_DISCOUNT_CODES	Mark Discount Codes as Used
+13	CUSTOM_DISCOUNT_CODES	Create Discount Codes with customized rules
 \.
 
-SELECT pg_catalog.setval ('roles_seq', 10, true);
+SELECT pg_catalog.setval ('roles_seq', 13, true);
 
 
 
@@ -639,11 +640,13 @@ create sequence discount_code_seq;
 create table discount_code (
   id int default nextval('discount_code_seq')  primary key,
   code text not null,
+  amount_gt  numeric null,
   percent_of boolean not null,
   amount text not null,
   one_time boolean not null,
   begin_date date null,
-  end_date date null
+  end_date date null,
+  custom_logic text null,
 );
 create unique index discount_code_indx1 on discount_code(code);
 
