@@ -7,10 +7,11 @@ module NAS
 class DB
 module Update
 
-class UpdateBase
+class Master
+
     RENAME_COLS = Hash.new
 
-    METHODS = [ :get_files, :insert_dbf, :unlink_temp_files, :custom_sql ]
+    METHODS = [ :get_files, :insert_dbf, :unlink_temp_files, :custom_sql, :perform_export ]
 
     def do( *methods )
 	if methods.include? :insert_dbf
@@ -21,7 +22,6 @@ class UpdateBase
 	for meth in methods
 	    method( meth ).call{ | ret | yield ret }
 	end
-
     end 
     
 
@@ -136,14 +136,30 @@ class UpdateBase
 	end
     end
 
+    def perform_export
+	export do | table |
+	    msg="Exporting table #{table} - "
+	    begin
+		DB.instance.exec("drop table #{table}_temp" )
+	    rescue PGError
+	    end
+	    success = true
+	    DB.instance.exec( "create table #{table}_temp as select * from #{table}" )
+	    command="pg_dump -t #{table}_temp #{::NAS::LocalConfig::DB::NAME} | bzip2 > #{::NAS::LocalConfig::DB::DUMPS_LOCATION}/#{table}.sql.bz2"
+	    res = system(command)
+	    if res
+		msg+= "OK\n"
+	    else
+		success = false
+		msg += "Failed.  Command was: #{command}\n"
+	    end
+	    yield [ success,msg ]
+	end
+    end
 
-end # class Base
-
-
-
-    
-
+end # class Master
 
 end # module Update
+
 end # class DB
 end # module NAS

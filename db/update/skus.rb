@@ -4,27 +4,28 @@ require 'nas/db/update'
 
 module NAS
 class DB
+
 module Update
 
-
-    class SKUS < UpdateBase
+    class SKUS < Master
 
 	RENAME_COLS = Hash.new
 
 	FILES = [ 
 	    [  'ardata1/arinvt01.dbf', 'arinvt' ]
 	]
+
 	
 	def rename_dbf_columns
 	    RENAME_COLS
 	end
-	
-	def initialize
-	    super
-	end
 
 	def files
 	    FILES
+	end
+
+	def export
+	    yield 'sku'
 	end
 
 	def sql
@@ -77,15 +78,13 @@ module Update
 
     end # class Customers
     
-
-
 end # module Update
 end # class DB
 end # module NAS
 
 if __FILE__ == $0
     cu = NAS::DB::Update::SKUS.new
-    cu.do { | success,msg | 
+    cu.do( :perform_export ) { | success,msg | 
 	puts msg
     }
 end

@@ -45,7 +45,7 @@ class DB
 			       LocalConfig::DB::PORT,
 			       LocalConfig::DB::OPTIONS,
 			       LocalConfig::DB::TTY,
-			       LocalConfig::DB::DB,
+			       LocalConfig::DB::NAME,
 			       LocalConfig::DB::USER,
 			       LocalConfig::DB::PASS )
 	@in_trans = false
@@ -84,7 +84,6 @@ class DB
     end
 
     def insert( sqlstmt, seq )
-$stderr.puts sqlstmt
 	@conn.exec( sqlstmt )
 	seq_value( seq )
     rescue PGError

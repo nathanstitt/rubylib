@@ -15,6 +15,13 @@ create database allmed;
 \c allmed;
 
 
+create table table_update (
+  id int not null primary key,
+  date_entered timestamp not null default now(),
+  completed bool not null default 'f',
+  commands text not null
+);
+
 
 create sequence payment_types_seq;
 create table payment_types (

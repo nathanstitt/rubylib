@@ -53,6 +53,7 @@ module LocalConfig
 
     TAX_UPDATE_FILE = '/home/nas/code/salestax/flat.txt'
     SBT_SERVER = 'sbt.office.allmed.net'
+    MASTER_DB_SERVER = 'mushroom.office.allmed.net'
     LOCATION_NAME='Nathan\'s Development Computer'
     LOCATION_EMAIL='stittn@allmed.net'
     DISPLAY_POLE_PORT = '/dev/null'
