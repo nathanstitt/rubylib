@@ -70,7 +70,8 @@ class Req < CGI
     end
 
     def has_value?( key )
-	 self[key] && ! self[key].empty?
+$stderr.puts "Has_key? #{key} #{self[key]} #{self[key].first.empty?}"
+	 self[key] && ! self[key].first.empty?
     end
 
     def value( name )
