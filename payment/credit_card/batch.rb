@@ -62,7 +62,10 @@ class Batch
 	end
     end
 
-    def Batch.start
+    def Batch.process_pending
+	NAS::Payment::CreditCard::PendingCharge.all { |pc|
+	    Batch.new( Hash[ 'complete'=>'f', 'authorization_id' => pc.authorization_id, 'status'=>'pending','amount'=>pc.amount,'time_queued'=>Time.new] )
+	}
 $stderr.puts LocalConfig::NAS_LIB_ROOT + 'payment/credit_card/batch-runner.rb&'
 	system( LocalConfig::NAS_LIB_ROOT + 'payment/credit_card/batch-runner.rb&' )
     end
