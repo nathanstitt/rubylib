@@ -6,12 +6,26 @@ module INV
 
 class Barcode < DBTables::Barcode
 
-    def Barcode.create( sku, barcode )
+    def Barcode.get( barcode )
+	h = Hash[ 'value' => barcode ] 
+	barcodes=Barcode.matching( h )
+	if barcodes.empty?
+	    barcodes.first.sku
+	else
+	   nil
+	end
+     end
+
+    def Barcode.set( sku, barcode )
 	bcs = Barcode.matching( Hash['value'=>barcode] )
 	if bcs.empty?
 	    Barcode.new( Hash['value'=>barcode,'sku_id'=>sku.db_pk,'times_tried'=>1] )
 	else
-	    bcs.first
+	    bc=bcs.first
+	    bc.times_tried+=1
+	    if bc.value != barcode 
+		bc.destroy
+	    end
 	end
     end
 
@@ -20,11 +34,10 @@ class Barcode < DBTables::Barcode
     end
     private :initialize
 
-    def sku( inc_try = false )
+    def sku
 	if self.times_tried >= LocalConfig::VENDOR_BARCODE_TRUST_TIMES
 	    SKU.new( sku_id )
 	else
-	    self.times_tried+=1 if inc_try
 	    nil
 	end
     end
@@ -32,18 +45,6 @@ class Barcode < DBTables::Barcode
     def Barcode.remove( sku )
 	DB.instance.exec( 'delete from barcode where sku_id = ' + sku.db_pk )
     end
-
-    def Barcode.find_sku( barcode, inc_try=true )
-	h = Hash[ 'value' => barcode ] 
-	bc=nil
-	Barcode.matching( h ).each{ | b | bc=b }
-	if bc
-	    bc.sku( inc_try )
-	else
-	   nil 
-	end
-     end
-
 
     def destroy
 	DB.instance.exec( 'delete from barcode where value = ' + DB.quote( value ) )

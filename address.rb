@@ -25,7 +25,7 @@ class Address
 	end
 
 	def initialize
-	    city = state = zip = ''
+	    @city = @state = @zip = ''
 	end
 
 	def success?
