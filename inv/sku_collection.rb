@@ -15,10 +15,7 @@ module INV
 
 	def initialize( var )
 	    initialize_vars( var )
-	end
-
-	def present_order=( num )
-	    super(num)
+	    self.present_order=1 if ! self.present_order
 	end
 
 	def sku

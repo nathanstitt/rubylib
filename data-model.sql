@@ -522,7 +522,7 @@ CREATE SEQUENCE sku_collection_seq;
 CREATE TABLE sku_collection (
   id int default nextval('sku_collection_seq') primary key,
   qty int NOT NULL DEFAULT 1,
-  present_order real default 1,
+  present_order int not null default 1,
   sku_id int NOT NULL DEFAULT 1
 	REFERENCES sku(id)
 	MATCH FULL
@@ -776,6 +776,16 @@ create table package_insurance (
 	ON UPDATE CASCADE,
   package_number int not null
 );
+
+CREATE FUNCTION beginning_of_last_month() RETURNS date STABLE AS
+        'SELECT (( now() - ( extract( DAY from  now() )-1 ||'' day'')::interval )::date-''1 month''::interval)::date'
+LANGUAGE 'sql';
+
+CREATE FUNCTION end_of_last_month() RETURNS date STABLE AS
+    'SELECT ( now() - ( extract( DAY from  now() ) ||'' day'')::interval )::date'
+LANGUAGE 'sql';
+
+select number from package_insurace where sales_order_id in ( select a.id from sales_order a, so_proc_step b where a.shipped=b.id )
 
 create sequence ups_packages_seq;
 create table ups_packages (

@@ -67,8 +67,7 @@ class WebFile
 	    ret += 'alt="' + descrip + '" ' 
 	    ret += 'title="' + descrip + '" ' 
 	end
-	ret += 'align="middle">'
-
+	ret += '>'
     end
 
     def get_type
