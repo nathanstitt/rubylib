@@ -8,19 +8,12 @@ module Widgets
 
 class ScaleWeight
 
-    class ScaleReading
-	attr_accessor :weight, :trust
-    end
-
+    
     attr_reader :weight
 
 
     def get_weight
-	str=`#{LocalConfig::NAS_LIB_ROOT}util/scale #{LocalConfig::SCALE_PORT}`
-	sr=ScaleReading.new
-	sr.trust = ( str=~/GR/ )
-	sr.weight=str.to_f
-	sr
+	Util::Scale.new
     end
 
     def update

@@ -17,6 +17,14 @@ module WorldShip
 	sock.shutdown
     end
 
+
+    def WorldShip.set_weight( weight )
+	sock=WorldShip.GetSocket
+	sock.puts "SETWEIGHT" 
+	sock.puts sprintf('%.1f',weight)
+	WorldShip.CloseSocket(sock)
+    end
+
     def WorldShip.set_address( so )
     	begin
 	     customer = Customer.find( so.custno )
