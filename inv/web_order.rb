@@ -51,7 +51,7 @@ class WebOrder <  DBTables::WebOrder
     end
 
     def on_credit_card?
-	! self.latest_authorization.nil?
+	! self.all_authorizations.empty?
     end
 
     def send_message( to, from, subj,message,attach=nil )

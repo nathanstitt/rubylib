@@ -154,7 +154,7 @@ module INV
         def shipping
 	    ret=Money.new
 	    amount=subtotal
-	    if ! @user || ( ! @user.reseller? && ! @user.open_billing? )
+	    if @user.nil? || ( ! @user.reseller? && ! @user.open_billing? )
 		if ( amount < 25 )
 		    ret=Money.new(4.75);
 		elsif (amount < 50)
