@@ -2,7 +2,7 @@
 
 require 'net/smtp'
 require 'base64'
-require 'inv/sales_report'
+require 'nas/inv/sales_report'
 require 'nas/nntp'
 require 'nas/local_config'
 require 'cgi'

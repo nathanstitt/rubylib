@@ -1,7 +1,7 @@
 require 'nas/transaction/simple'
 require 'nas/pdf'
 require 'thread'
-require 'image_size'
+require 'nas/image_size'
 
 require 'nas/pdf/arc4'
 require 'nas/pdf/color'
