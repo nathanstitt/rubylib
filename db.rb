@@ -13,7 +13,7 @@ class String
 end
 
 
-class DB  < PGconn
+class DB 
     
     include Singleton
 
@@ -24,30 +24,27 @@ class DB  < PGconn
     BOOLOID = 16
 
     def initialize
-puts 'DB-Conn to: ' + LocalConfig::PG::HOST
-
-	DB.connect( LocalConfig::PG::HOST,
-		       LocalConfig::PG::PORT,
-		       LocalConfig::PG::OPTIONS,
-		       LocalConfig::PG::TTY,
-		       LocalConfig::PG::DB,
-		       LocalConfig::PG::PASS )
-exec('select * from sku limit 1')
+	@conn = PGconn.connect( LocalConfig::PG::HOST,
+			       LocalConfig::PG::PORT,
+			       LocalConfig::PG::OPTIONS,
+			       LocalConfig::PG::TTY,
+			       LocalConfig::PG::DB,
+			       LocalConfig::PG::PASS )
     end
 
   def seq_value( seq )
-      res = self.exec("select currval(" + DB.quote( seq ) + ")" )
+      res = @conn.exec("select currval(" + DB.quote( seq ) + ")" )
       res.getvalue(0,0).to_i;
   end
 
   def insert( sqlstmt, seq )
-      exec( sqlstmt )
+      @conn.exec( sqlstmt )
       seq_value( seq )
   end
 
   def exec( sql )
       @last_sql = sql
-      super( sql )
+      @conn.exec( sql )
   end
 
   def DB.quote( val,surround=true )
@@ -76,7 +73,7 @@ exec('select * from sku limit 1')
 
   def singleval( sqlstmt )
       @last_sql = sqlstmt
-      res = self.exec( sqlstmt )
+      res = @conn.exec( sqlstmt )
       if res.num_tuples > 0
 	  res.getvalue( 0, 0 ).send( DB.type( 0 ) )
       else
@@ -86,7 +83,7 @@ exec('select * from sku limit 1')
 
 
   def dump( sqlstmt )
-      res = self.exec( sqlstmt )
+      res = @conn.exec( sqlstmt )
       printf("\n%s rows\n",res.num_tuples )
       for fld in res.fields
 	  printf("%-15s",fld)
