@@ -38,6 +38,7 @@ class Role
 	res.each do | tuple |
 	    ret[ tuple.first.to_i ] = Role.new( Util.DB2Hash( res, tuple ) )
 	end
+	ret
     end
 
 end # class roles

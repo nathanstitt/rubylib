@@ -157,21 +157,16 @@ module INV
 		$stderr.puts 'Testing: ' + obj.db_pk.to_s + ' == ' + is.db_pk.to_s + ' : ' + is.present_order.to_s
 		
 		if obj.db_pk == is.db_pk
-$stderr.puts 'Found'
 		    if last
-$stderr.puts 'have last'
 			if next_last
-$stderr.puts 'have next_last ' + next_last.to_s + ' : ' + last.to_s
 			    val = (next_last-last).to_f
 			    val = (val/2)
 			    val += last
 			else
-$stderr.puts 'no have last_next'
 			    val = last - 0.01
 			end
 		    end
 		    obj.present_order = val;
-$stderr.puts val
 		    read_skus
 		    break
 		end

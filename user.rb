@@ -58,7 +58,6 @@ class User
     ANON_USER =  AnonUser.new
 
 
-
     def initialize( var )
 	initialize_vars( var )
 	@roles = Role.get( self )
@@ -86,8 +85,8 @@ class User
 	@roles.values
     end
 
-    def has_role?( role )
-	@roles.has_key? role
+    def has_role?( role_id )
+	@roles.has_key? role_id
     end
 
     def password=( pass )
@@ -98,12 +97,6 @@ class User
 	    salt << char
 	end
 	super( pass.crypt( salt ) )
-    end
-
-    def roles
-	ret = Array.new
-	@roles.each_value {| role | ret.push( role ) }
-	ret
     end
 
     def logged_in?
@@ -130,17 +123,19 @@ class User
     end
 
     def User.login( user, passwd, ticket )
+$stderr.puts 'login w/ ' << user << passwd << ticket 
 	ret = ANON_USER
 	res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and login = ' <<  DB.quote( user ) )
 	if ! res.result.empty?
+$stderr.puts 'found user'
 	    fields = res.result.first
 	    passwd = passwd.crypt( fields[2] )
 	    if passwd == fields[2]
+$stderr.puts ' pass match'
 		hash = Util.DB2Hash( res, fields )
-		ret = new( hash )
-		if ret.ticket !=  ticket
-		    ret.ticket = ticket
-		end
+		ret = User.new( hash )
+$stderr.puts ret.to_s
+		ret.ticket = ticket
 	    end
 	end
 	ret
