@@ -12,13 +12,13 @@ class Barcode < DBTables::Barcode
 
     def Barcode.set( sku, barcode )
 	bc = Barcode.find_one_matching( Hash['value'=>barcode] )
-	if bc.empty?
-	    Barcode.new( Hash['value'=>barcode,'sku_id'=>sku.db_pk,'times_tried'=>1] )
-	else
+	if bc
 	    bc.times_tried+=1
 	    if bc.sku_id != sku.db_pk
 		bc.destroy
 	    end
+	else
+	    Barcode.new( Hash['value'=>barcode,'sku_id'=>sku.db_pk,'times_tried'=>1] )
 	end
     end
 
