@@ -35,7 +35,7 @@ class Batch
 	where
 	    time_queued > to_date('#{first.strftime('%d%m%Y')}', 'DDMMYYYY') 
 	and
-	    time_queued < to_date('#{last.strftime('%d%m%Y')}', 'DDMMYYYY')
+	    time_queued < to_date('#{last.strftime('%d%m%Y')}', 'DDMMYYYY') +  + interval '1 day'
 	and
 	    complete='t'
 	EOS
