@@ -154,6 +154,6 @@ end # module NAS
 if __FILE__ == $0
     cu = NAS::DB::UpdateSlave.new
     cu.do { | success,msg | 
-	puts msg if ! success
+	puts msg #if ! success
     }
 end
