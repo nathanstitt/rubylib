@@ -82,7 +82,7 @@ module LocalConfig
     UPS_WORLDSHIP_IP           = '192.168.1.125'
     UPS_WORLDSHIP_PORT         = 4130
     PICKLIST_PRINTER_COMMAND   = 'lp -d printer'
-    PACKLIST_PRINTER_COMMAND   = 'lp -d printer'
+    PACKSLIP_PRINTER_COMMAND   = 'lp -d printer'
     SCALE_PORT                 = '/dev/ttyS0'
 
     module SEARCH

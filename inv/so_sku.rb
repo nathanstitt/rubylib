@@ -10,6 +10,7 @@ class SOSKU < DBTables::SoSku
 
     def initialize( var )
 	super( var )
+	self.qty_shipped=0
     end
 
     def shipped_complete?

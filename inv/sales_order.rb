@@ -55,6 +55,8 @@ class SalesOrder < DBTables::SalesOrder
 	@packages.push( skus )
     end
 
+
+
     def printed?
     	nil != printed
     end
@@ -153,19 +155,33 @@ class SalesOrder < DBTables::SalesOrder
 	nil
     end
 
+    def sku_packed_qty(code)
+	qty=0
+	@packages.each{ |p| p.each{ | sku | qty+=sku.qty_shipped if sku.code == code } }
+	qty
+    end
+
     def skus
-	ret = Array.new
-	sql = "select #{SOSKU.fields} from #{SOSKU.table},so_sku_xref  where so_sku_xref.sales_sku_id=so_sku.id and so_sku_xref.sales_order_id=#{pk} order by bin"
-	res=DB.instance.exec( sql )
-	res.each do | tuple |
-	    sku = SOSKU.new( Util.DB2Hash( res, tuple ) ) 
-	    ret.push( sku )
-	    sql="select  processor, #{DB.epoch('occured')} from so_proc_step where exists ( select 1 from so_sku_shipment where so_sku_shipment.shipped=so_proc_step.id and so_sku_shipment.so_sku_id=#{tuple.first})"
-	    ship_rec = DB.instance.exec(sql)
-	    sku.shipped_on = Time.at( ship_rec[0].to_i )
-	    sku.qty_shipped = ship_rec[1]
+	if ! @skus
+	    @skus = Array.new
+	    sql = "select #{SOSKU.fields} from #{SOSKU.table},so_sku_xref  where so_sku_xref.sales_sku_id=so_sku.id and so_sku_xref.sales_order_id=#{pk} order by bin"
+	    res=DB.instance.exec( sql )
+	    res.each do | tuple |
+		sku = SOSKU.new( Util.DB2Hash( res, tuple ) )
+		@skus.push( sku )
+		sql="select  processor, #{DB.epoch('occured')} from so_proc_step where exists ( select 1 from so_sku_shipment where so_sku_shipment.shipped=so_proc_step.id and so_sku_shipment.so_sku_id=#{tuple.first})"
+		ship_rec = DB.instance.exec(sql)
+		if ship_rec.num_tuples > 0
+		    sku.shipped_on = Time.at( ship_rec[0].to_i )
+		    sku.qty_shipped = ship_rec[1]
+		end
+	    end
 	end
-	ret
+	@skus.each{ | sku |
+	    pending_qty = sku_packed_qty( sku.code )
+	    sku.qty_shipped=pending_qty if pending_qty > 0
+	}
+	@skus
     end
 end
 

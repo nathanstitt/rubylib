@@ -9,12 +9,12 @@ module INV
 module WorldShip
 
     def WorldShip.GetSocket
-	TCPSocket.new( LocalConfig::UPS_WORLDSHIP_IP, LocalConfig::UPS_WORLDSHIP_PORT )
-#	return $stderr
+#	TCPSocket.new( LocalConfig::UPS_WORLDSHIP_IP, LocalConfig::UPS_WORLDSHIP_PORT )
+	return $stderr
     end
 
     def WorldShip.CloseSocket(sock)
-	sock.shutdown
+#	sock.shutdown
     end
 
     def WorldShip.set_address( so )
