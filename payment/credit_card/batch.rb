@@ -67,6 +67,18 @@ class Batch
 	Batch.new( Hash[ 'complete'=>'f', 'authorization_id' => auth.db_pk, 'status'=>'pending','amount'=>amount,'time_queued'=>Time.new] )
     end
     
+    def Batch.with_sono( sono )
+	sql=<<-EOS
+	    select 
+	#{fields} 
+	from #{DB_TABLE}, #{Authorization::DB_TABLE} where #{DB_TABLE}.id = #{Authorization::DB_TABLE}.card_id and #{Authorization::DB_TABLE}.sono=#{DB.quote(sono)}
+	EOS
+	res = DB.instance.exec( sql )
+	res.each do| row |
+	    yield Batch.new( Util.DB2Hash( res, row ) )
+	end
+    end
+
     def Batch.between_dates( first, last )
 	sql=<<-EOS
 	    select 
