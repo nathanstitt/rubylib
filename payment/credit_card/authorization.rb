@@ -62,9 +62,8 @@ class Authorization
     end
 
     def Authorization.with_sono( sono, approved )
-	sql="select #{fields} from #{DB_TABLE} where sono = #{DB.quote( sono )} and used='f' and approved = #{DB.quote( approved )}"
+	sql="select #{fields} from #{DB_TABLE} where sono = #{DB.quote( sono )} and used='f' and allmed_approved = #{DB.quote( approved )}"
 	res = DB.instance.exec(sql)
-
 	res.each do| row |
 	    yield Authorization.new( Util.DB2Hash( res, row ) )
 	end
