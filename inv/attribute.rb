@@ -18,7 +18,7 @@ class Attribute
     end
 
     def <=>( a )
-	if self.present_order && av.present_order
+	if self.present_order && a.present_order
 	    self.present_order <=> a.present_order
 	else
 	    0
