@@ -27,7 +27,7 @@ class AnonUser
     end
 
     def has_role?( role )
-	true
+	false
     end
 
     def logged_in?
@@ -59,7 +59,7 @@ class AnonUser
     end
 
     def has_any_roles?
-        true
+        false
     end
 
     def add_role( role )
