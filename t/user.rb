@@ -21,7 +21,7 @@ class USER_test < Test::Unit::TestCase
     end
 
     def test_user
-	u = NAS::User.new( 1 )
+	u = NAS::User.load( 1 )
 	assert_equal( 1, u.db_pk )
 	
 
@@ -29,12 +29,12 @@ class USER_test < Test::Unit::TestCase
 
 
     def test_users_roles
-	u = NAS::User.new( 1 )
+	u = NAS::User.load( 1 )
 	assert_equal( 0, u.roles.length )
 
-	r = NAS::User::Role.new( Hash[ 'name','foo','description','a foo foo birdy' ] )
+	r = NAS::User::Role.load( Hash[ 'name','foo','description','a foo foo birdy' ] )
 	u.add_role( r )
-	u2 = NAS::User.new( 1 )
+	u2 = NAS::User.load( 1 )
 	assert_equal( 1, u2.roles.length )
 
     end
@@ -42,7 +42,7 @@ class USER_test < Test::Unit::TestCase
 
 
     def test_password 
-	u = NAS::User.new( 1 )
+	u = NAS::User.load( 1 )
 	u.password = 'foo'
 
 	u2 = NAS::User.login( u.login,u.password,'arandomstring')

@@ -17,6 +17,7 @@ module Util
 	    if obj == is
 		if previous
 		    order=is.present_order
+		    order += 1 if order == previous.present_order
 		    is.present_order = previous.present_order
 		    previous.present_order=order
 		end

@@ -123,7 +123,6 @@ class DB
 	    f = self.class::DB_FIELDS.first
 	    @f=val
 	end
-	private :db_pk=
 	
 	def ==( o )
 	    if o && o.is_a?( self.class ) && ( db_pk == o.db_pk )
@@ -183,7 +182,7 @@ class DB
 	    sqlstmt = 'select ' + fields(true) + ' from ' + self.class::DB_TABLE + ' where ' + db_pk_name + ' = ' + DB.quote( id )
 	    res = DB.instance.exec( sqlstmt )
 	    if res.status != PGresult::TUPLES_OK || res.num_tuples == 0
-		raise Error.new('Database Query Failed',sqlstmt )
+		raise NAS::Error::Std.new('Database Query Failed',sqlstmt )
 	    else
 		row=res.result.first
 		i=0

@@ -13,6 +13,7 @@ module INV
 	DB_SEQ = 'sku_collection_seq'
 	DB_FIELDS=Array['id','qty','present_order','sku_id','item_id','category_id','extra_info']
 	include DB::Row
+	attr_accessor :extra
 
 	def initialize( var )
 	    initialize_vars( var )
@@ -147,7 +148,7 @@ module INV
 	def sqlstmt
 	    'select ' << IndivSKU::fields << ' from ' << IndivSKU::DB_TABLE << ' where exists( ' << \
 	    'select sku_collection.id from ' << table << ' where ' << table << '.collection_id = sku_collection.id and ' << table << '.' << field_name << ' = ' << \
-	    DB.quote( @ticket.to_s ) + ') order by sku_collection.present_order desc, sku_collection.id desc'
+	    DB.quote( @ticket.to_s ) + ') order by sku_collection.present_order desc'
 	end
 
 	def read_skus
@@ -218,8 +219,6 @@ module INV
 
     end # class SKU_Collection
 
-
-
     class AnonCart < SKU_Collection
 	TABLE = 'anon_cart_collection'
 	FIELD_NAME = 'ticket'
@@ -261,9 +260,17 @@ module INV
 
 
     class CorpList < SKU_Collection
+	Info = Struct.new("CorpListInfo", :only_state, :max_qty, :interval )
 
 	TABLE = 'corp_list_collection'
 	FIELD_NAME = 'corp_id'
+
+
+	def CorpList.set_extra(s, info )
+sql="update corp_list_collection set only_state=#{DB.quote( info.only_state )},max_qty=#{info.max_qty.to_i},interval=#{info.interval.to_i} where collection_id=#{DB.quote(s.to_s)}"
+	    res = DB.instance.exec( sql )
+$stderr.puts sql
+	end
 
 	def table
 	    TABLE
@@ -271,6 +278,18 @@ module INV
 	def field_name
 	    FIELD_NAME
 	end
+
+	def read_skus
+	    @skus = Array.new
+	    res = DB.instance.exec( "select #{IndivSKU::fields},cl.only_state,cl.max_qty,cl.interval from #{IndivSKU::DB_TABLE},corp_list_collection cl where cl.collection_id =  sku_collection.id and cl.corp_id = #{DB.quote( @ticket.to_s )} order by sku_collection.present_order desc" )
+	    sz=IndivSKU::DB_FIELDS.size
+	    res.each do | tuple |
+		is=IndivSKU.new( Util.DB2Hash( res, tuple ) )
+		is.extra=Info.new( tuple[sz], tuple[sz+1].to_i, tuple[sz+2].to_i )
+		@skus.push( is )
+	    end
+	end
+
 
     end
 

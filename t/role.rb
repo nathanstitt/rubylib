@@ -27,16 +27,16 @@ class Role_test < Test::Unit::TestCase
 
 
     def test_users_roles
-	u = NAS::User.new( 1 )
+	u = NAS::User.load( 1 )
 	assert_equal( 0, u.roles.length )
 
 	r = NAS::User::Role.new( Hash[ 'name','foo','description','a foo foo birdy' ] )
 	u.add_role( r )
 
-	u2 = NAS::User.new( 1 )
+	u2 = NAS::User.load( 1 )
 	assert_equal( 1, u2.roles.length )
 	u.rm_role( r )
-	u3 = NAS::User.new( 1 )
+	u3 = NAS::User.load( 1 )
 	assert_equal( 0, u3.roles.length )
     end
    

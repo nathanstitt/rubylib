@@ -17,13 +17,20 @@ class CorpAccount
 	initialize_vars( var )
     end
 
-
-
     def admins
 	ret = Array.new
-	res =  DB.instance.exec( 'select users.id from users,corp_account_admins where users.id = corp_account_admins.user_id and corp_account_admins.corp_id  = ' << db_pk.to_s )
+	res =  DB.instance.exec( 'select corp_account_admins.user_id from corp_account_admins where corp_account_admins.corp_id  = ' << db_pk.to_s )
 	res.each do | tuple |
-	    ret.push( User.new( tuple.first ) )
+	    ret.push( User.load( tuple.first ) )
+	end
+	ret
+    end
+
+    def members
+	ret = Array.new
+	res =  DB.instance.exec( 'select corp_users.user_id from corp_users where corp_users.corp_id  = ' << db_pk.to_s )
+	res.each do | tuple |
+	    ret.push( User.load( tuple.first ) )
 	end
 	ret
     end

@@ -19,9 +19,9 @@ class Role
 
     def users_having
 	ret = Array.new
-	res =  DB.instance.exec( 'select ' << USER.fields << ' from users,users_roles where users.id = users_roles.user_id and users_roles.role_id  = ' << db_pk.to_s )
+	res =  DB.instance.exec( 'select users_roles.user_id from users_roles where users_roles.role_id  = ' << db_pk.to_s )
 	res.each do | tuple |
-	    ret.push( User.new( Util.DB2Hash( res, tuple ) ) )
+	    ret.push( User.load( tuple.first ) )
 	end
 	ret
     end
@@ -42,6 +42,11 @@ class Role
 	    ret.push( Role.new( Util.DB2Hash( res, tuple ) ) )
 	end
         ret
+    end
+
+
+    def to_s
+	@name
     end
 
     # various default administration roles

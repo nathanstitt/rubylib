@@ -23,6 +23,8 @@ create table table_update (
 );
 
 
+
+
 create sequence payment_types_seq;
 create table payment_types (
   id int default nextval('payment_types_seq') primary key,
@@ -619,7 +621,6 @@ create table corp_users (
 );
 
 
-
 create table corp_list_collection (
   corp_id int not null
 	REFERENCES corp_accounts(id)
@@ -630,14 +631,10 @@ create table corp_list_collection (
   	REFERENCES sku_collection(id)
 	MATCH FULL
 	ON DELETE CASCADE
-	ON UPDATE CASCADE
-);
-
-create or replace function can_order_sku (
-  
-
-
-
+	ON UPDATE CASCADE,
+  only_state text null,
+  max_qty int,
+  interval int
 );
 
 

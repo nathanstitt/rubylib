@@ -106,6 +106,8 @@ class User
     include DB::Row
     ANON_USER =  AnonUser.new
 
+    attr_reader :corp_admin_accts, :corp_member_accts
+
     SQL =<<-EOS
 	select 
 	   #{User.fields},
@@ -120,26 +122,15 @@ class User
         where
     EOS
 
-    attr_reader :corp_admin
 
-    def initialize( var )
+    def initialize
 	@roles=Array.new
 	@corp_member_accts=Array.new
 	@corp_admin_accts=Array.new
-
-	if var.is_a? Hash
-	    initialize_vars( var )
-	    res = DB.instance.exec( SQL+"users.id=#{db_pk}" )
-	    User.set_up_user( res,self )
-	else
-	    res = DB.instance.exec( SQL+"users.id=#{var}" )
-	    initialize_vars( Util.DB2Hash( res, res.result.first.slice( 0..DB_FIELDS.size ) ) )
-	    User.set_up_user( res,self ) if ! res.result.empty?
-	end
     end
 
     def corp_admin?
-	@corp_admin.empty?
+	! @corp_admin_accts.empty?
     end
 
     def customer
@@ -201,25 +192,32 @@ class User
     end
 
     def rm_role( role )
-        if @roles.include?( role )
-            DB.instance.exec( 'delete from users_roles where user_id = ' << db_pk.to_s << ' and role_id = ' << role.db_pk.to_s )
-            @roles.delete( role )
-        end
+	DB.instance.exec( 'delete from users_roles where user_id = ' << db_pk.to_s << ' and role_id = ' << role.db_pk.to_s )
+	@roles.delete( role )
     end
 
     def administer_corp_account( acct )
-        if ! @corp_member_accts.include? acct
+        if ! @corp_admin_accts.include? acct
             DB.instance.exec( "insert into corp_account_admins ( corp_id,     user_id ) values ( #{acct.db_pk}, #{db_pk} )" )
-	    @corp_member_accts.push( acct )
+	    @corp_admin_accts.push( acct )
         end
     end
 
     def remove_from_corp_account_admin( acct )
-$stderr.puts "RM AC: " + acct.db_pk.to_s + " : " + ( @corp_member_accts.include? acct ).to_s + " : " + @corp_member_accts.to_s
-        if @corp_member_accts.include? acct
-            DB.instance.exec( "delete from corp_account_admins where corp_id = #{acct.db_pk} and user_id = #{self.db_pk}" )
-	    corp_member_accts.delete( acct )
+	DB.instance.exec( "delete from corp_account_admins where corp_id = #{acct.db_pk} and user_id = #{db_pk}" )
+	@corp_admin_accts.delete( acct )
+    end
+
+    def add_to_corp_account( acct )
+        if ! @corp_member_accts.include? acct
+            DB.instance.exec( "insert into corp_users ( corp_id,     user_id ) values ( #{acct.db_pk}, #{db_pk} )" )
+	    @corp_member_accts.push( acct )
         end
+    end
+
+    def remove_from_corp_account( acct )
+	DB.instance.exec( "delete from corp_users where corp_id = #{acct.db_pk} and user_id = #{db_pk}" )
+	@corp_member_accts.delete( acct )
     end
 
 
@@ -263,14 +261,12 @@ $stderr.puts "RM AC: " + acct.db_pk.to_s + " : " + ( @corp_member_accts.include?
 	@corp_admin_accts.push( acct ) if ! @corp_admin_accts.include? acct
     end
 
+    public :hash_initialize
 
-    def User.set_up_user( res,user=nil )
-
-
-	h = Util.DB2Hash( res, res.result.first.slice( 0..DB_FIELDS.size-1 ) )
-
-	user = User.new( h ) if ! user
-
+    def User.initialize_user( res )
+	user = User.new
+	user.hash_initialize( Util.DB2Hash( res, res.result.first.slice( 0..DB_FIELDS.size-1 ) ) )
+	user.db_pk = res.result.first.first.to_i
 	res.each do | tuple |
 	    pos=User::DB_FIELDS.size
 	    if tuple[pos] && ! tuple[pos].empty?
@@ -284,35 +280,44 @@ $stderr.puts "RM AC: " + acct.db_pk.to_s + " : " + ( @corp_member_accts.include?
 	    if tuple[pos] && ! tuple[pos].empty?
 		user.corp_admin_add( CorpAccount.new( Hash[ 'id'=> tuple[pos].to_i, 'name' => tuple[pos+1] ] ) )
 	    end
-
 	end
 	return user
     end
 
+
+    def User.load( id )
+	if id.is_a? Hash
+	    res =  DB.instance.exec( SQL + "users.id = #{DB.quote( id['id'] )}" )
+	else
+	    res =  DB.instance.exec( SQL + "users.id = #{DB.quote( id )}" )
+	end
+	   if res.num_tuples > 0
+	       return User.initialize_user( res )
+	   else
+	       return nil
+	   end
+    end
+
     def User.reset( last_req, ticket )
-	ret = ANON_USER 
         res =  DB.instance.exec( SQL + "users.ticket = #{DB.quote( ticket )}" )
         if res.num_tuples > 0
             user_timeout = res.result.first.at( DB_FIELDS.index('timeout') ).to_i
 	    if ( ( user_timeout != 0 ) && ( last_req > user_timeout ) ) || ( last_req > DEFAULT_TIMEOUT )
 		return ANON_USER
 	    end
-	    ret=User.set_up_user( res )
+	    return User.initialize_user( res )
         end
-	ret
+	return ANON_USER
     end
 
     def User.login( user, passwd, ticket )
 	ret = ANON_USER
 	res =  DB.instance.exec( SQL+"lower(login) = #{ DB.quote( user.downcase ) }" )
-$stderr.puts SQL+"lower(login) = #{ DB.quote( user.downcase ) }" 
 	if ! res.result.empty?
 	    fields = res.result.first
 	    crypted_pass = fields.at( DB_FIELDS.index('password') )
-$stderr.puts crypted_pass
 	    if crypted_pass == passwd.crypt( crypted_pass )
-$stderr.puts passwd
-		ret = User.set_up_user( res )
+		ret = User.initialize_user( res )
 		if ret
 		    ret.ticket = ticket
 		end
@@ -325,9 +330,7 @@ $stderr.puts passwd
 	ret = Array.new
 	res =  DB.instance.exec( SQL+"lower(login) = #{DB.quote( login.downcase )}" )
 	if ! res.result.empty?
-$stderr.puts 'User.find: ' + login + "\n" + res.result.first.to_s
-
-	    return User.set_up_user( res )
+	    return User.initialize_user( res )
 	else
 	    return nil
 	end
