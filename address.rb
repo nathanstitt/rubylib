@@ -21,7 +21,7 @@ class Address <  DBTables::Address
     end
 
     def cityStateZip
-	return unparsable if ! unparsable.empty?
+	return unparsable if unparsable && ! unparsable.empty?
 	ret=''
 	if city && ! city.empty?
 	    ret = city
