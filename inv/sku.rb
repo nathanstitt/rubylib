@@ -13,7 +13,7 @@ def INV::Price( sku, customer=nil )
     elsif ( customer )  # DONT EVEN ASK HOW THIS CONVOLUTION OF ASTOUNDING LOGIC CAME TO BE
 	if customer.skulevel > 0
 	    level = sku.method( 'level' + customer.skulevel.to_s ).call
-	    if level && level.to_i > 0
+	    if level && level > 0
 		priceLevel = level.to_s
 	    else
 		priceLevel = customer.pricelevel.to_s
@@ -25,11 +25,13 @@ def INV::Price( sku, customer=nil )
     else
 	ret=sku.price1
     end
-    ret=Money.new if ! ret
-    if customer
-	NAS::Error::Log('0 PRICE',"#{sku.code} (#{sku.db_pk}), has 0 for price for customer #{customer.login}" )
-    else
-	NAS::Error::Log('0 PRICE',"#{sku.code} (#{sku.db_pk}), has 0 for price for no customer caller is: #{caller}" )
+    if ! ret
+	ret=Money.new
+	if customer
+	    NAS::Error::Log('0 PRICE',"#{sku.code} (#{sku.db_pk}), has 0 for price for customer #{customer.login}" )
+	else
+	    NAS::Error::Log('0 PRICE',"#{sku.code} (#{sku.db_pk}), has 0 for price for no customer caller is: #{caller}" )
+	end
     end
     return ret
 end
