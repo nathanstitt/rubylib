@@ -103,7 +103,6 @@ class Item < ItemBase
 		new_sku.price1=new_price
 		db_unlink_sku( s )
 		db_add_sku( new_sku )
-
 	    end
 	end
 	refresh_skus();

@@ -48,6 +48,7 @@ module LocalConfig
     DISPLAY_POLE_PORT = '/dev/null'
     CASH_DRAWER_PORT = '/dev/null'
 
+    SITE_ADDRESS         = 'http://nas:8080/'
     SITE_ROOT            = '/home/nas/code/allmedweb'
     TAX_UPDATE_FILE = SITE_ROOT + '/salestax/flat.txt'
    
@@ -74,6 +75,24 @@ module LocalConfig
     OP_HIDE_IMG          = 1
 
     NNTP_REPORTS_SERVER = '192.168.1.1'
+
+
+    module SEARCH
+	CONFIG             = SITE_CONF + 'htdig.conf'
+	DB_PATH            = SITE_ROOT + '/search/'
+	ALGORITHMS         = 'synonyms endings metaphone'
+	DIG_START          = SITE_ADDRESS + 'search/dig'
+	DIG_BIN            = "/usr/bin/htdig -i -c #{CONFIG}"
+	FUZZY_BIN          = "/usr/bin/htdig -c #{CONFIG} -v #{ALGORITHMS}"
+	EXACT_WEIGHT       = 1.0
+	ENDINGS_WEIGHT     = 0.8
+	SYNONYMS_WEIGHT    = 0.5
+	LONG_TEMPLATE      = SITE_CONF + 'htdig_long.tmpl'
+	SHORT_TEMPLATE     = SITE_CONF + 'htdig_short.tmpl'
+	HEADER_TEMPLATE    = SITE_CONF + 'htdig_header.tmpl'
+	FOOTER_TEMPLATE    = SITE_CONF + 'htdig_footer.tmpl'
+	NOTFOUND_TEMPLATE  = SITE_CONF + 'htdig_notfound.tmpl'
+    end
 
     module DB
 	DUMPS_LOCATION   = SITE_ROOT + '/db-dumps'
