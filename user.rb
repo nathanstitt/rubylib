@@ -1,7 +1,7 @@
 
 require 'db/row'
 require 'user/role'
-
+require 'user/option'
 
 class AnonUser
     attr_reader :db_pk, :login, :password, :timeout, :company, :name, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon
@@ -12,7 +12,7 @@ class AnonUser
     end
 
     def ticket
-	$r.env_table['BBCOOKIE']
+	$r.ticket
     end
 
     def roles
@@ -20,10 +20,14 @@ class AnonUser
     end
 
     def has_role?( role )
-	true
+	false
     end
 
     def logged_in?
+	false
+    end
+
+    def lite_display?
 	false
     end
 
@@ -31,6 +35,17 @@ class AnonUser
 	true
     end
 
+    def options
+	Array.new
+    end
+    
+    def set_option?( option_id,value )
+	false
+    end
+
+    def get_option( option_id )
+	nil
+    end
 end
 
 
@@ -42,63 +57,37 @@ class User
     include DB::Row
     ANON_USER =  AnonUser.new
 
-    def User.reset
-	$u = ANON_USER
-	last_req = $r.env_table['LAST_REQUEST'].to_i
-	if last_req > 0
-	    ticket = $r.env_table['BBCOOKIE']
-	    res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and ticket = ' <<  DB.quote( ticket ) )
-	    if res.result.size > 0
-		user_timeout = res.result.at( 4 ).to_i
-		return ANON_USER if ( ( user_timeout != 0 ) && ( last_req > user_timeout ) ) || ( last_req > DEFAULT_TIMEOUT )
-		hash = Util.DB2Hash( res, res.result.first )
-		$u = new( hash )
-	    end
-	end
-	$u
-    end
-
-    def User.login( user, passwd )
-	$u = ANON_USER
-	res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and login = ' <<  DB.quote( user ) )
-	if ! res.result.empty?
-	    fields = res.result.first
-	    passwd = passwd.crypt( fields[2] )
-	    if passwd == fields[2]
-		hash = Util.DB2Hash( res, fields )
-		$u = new( hash )
-		$u.ticket = $r.env_table['BBCOOKIE']
-	    end
-	end
-	$u
-    end
-
-    def logout
-	DB.instance.exec( 'update users set ticket=null where ticket = ' << DB.quote( $r.env_table['BBCOOKIE'] ) )
-	$u = ANON_USER
-    end
-
-    def User.has_role?( role )
-	$u.has_role?( role )
-    end
 
 
     def initialize( var )
 	initialize_vars( var )
+	@roles = Role.get( self )
+	@options = Option.get( self )
+    end
 
-	@roles = Hash.new
-	res = DB.instance.exec( 'select ' << User::Role.fields << ' from roles,users_roles where roles.id = users_roles.role_id and users_roles.user_id = ' << db_pk.to_s );
-	res.each do | tuple |
-	    @roles[ tuple.first.to_i ] = User::Role.new( Util.DB2Hash( res, tuple ) )
+    def set_option( option_id, value=true )
+	opt = get_option( option_id ) 
+	if opt
+	    opt.value = value
+	else
+	    @options[ option_id ] = User.Option.add( self, option_id, value )
 	end
     end
 
+    def get_option( option_id )
+	@options[ option_id ]
+    end
+
+    def options
+	@options.values
+    end
+
+    def roles
+	@roles.values
+    end
+
     def has_role?( role )
-	if @roles.has_key? role
-	    true
-	else
-	    false
-	end
+	@roles.has_key? role
     end
 
     def password=( pass )
@@ -120,5 +109,43 @@ class User
     def logged_in?
 	true
     end
+
+    def logout
+	DB.instance.exec( 'update users set ticket=null where id=' + db_pk.to_s )
+    end
+
+
+    def User.reset( last_req, ticket )
+	ret = ANON_USER 
+	if last_req > 0
+	    res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and ticket = ' <<  DB.quote( ticket ) )
+	    if res.num_tuples > 0
+		user_timeout = res.result.at( 4 ).to_i
+		return ANON_USER if ( ( user_timeout != 0 ) && ( last_req > user_timeout ) ) || ( last_req > DEFAULT_TIMEOUT )
+		hash = Util.DB2Hash( res, res.result.first )
+		ret = User.new( hash )
+	    end
+	end
+	ret
+    end
+
+    def User.login( user, passwd, ticket )
+	ret = ANON_USER
+	res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and login = ' <<  DB.quote( user ) )
+	if ! res.result.empty?
+	    fields = res.result.first
+	    passwd = passwd.crypt( fields[2] )
+	    if passwd == fields[2]
+		hash = Util.DB2Hash( res, fields )
+		ret = new( hash )
+		if ret.ticket !=  ticket
+		    ret.ticket = ticket
+		end
+	    end
+	end
+	ret
+    end
+
+
 end
 

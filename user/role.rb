@@ -14,6 +14,7 @@ class Role
 	initialize_vars( var )
     end
 
+
     def add_user( usr )
 	DB.instance.exec( 'insert into users_roles (user_id, role_id ) values ( ' << usr.db_pk.to_s << ',' << db_pk.to_s << ')' )
     end
@@ -29,6 +30,14 @@ class Role
 	    ret.push( User.new( Util.DB2Hash( res, tuple ) ) )
 	end
 	ret
+    end
+
+    def Role.get( user )
+	ret = Hash.new
+	res = DB.instance.exec( 'select ' << fields << ' from roles,users_roles where roles.id = users_roles.role_id and users_roles.user_id = ' << user.db_pk.to_s );
+	res.each do | tuple |
+	    ret[ tuple.first.to_i ] = Role.new( Util.DB2Hash( res, tuple ) )
+	end
     end
 
 end # class roles

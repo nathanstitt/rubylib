@@ -41,4 +41,7 @@ class DEF
     ROLE_CATEGORY_MODIFY = 4
     ROLE_ATTR_MODIFY     = 5
     ROLE_USER_MODIFY     = 6
+
+    OP_HIDE_IMG          = 1
+
 end

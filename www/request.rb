@@ -28,6 +28,14 @@ class Req < CGI
 	@uri.gsub!(/\?.*$/,'')
     end
 
+    def ticket
+	env_table['BB_COOKIE']
+    end
+
+    def last_req
+	env_table['LAST_REQUEST'].to_i
+    end
+
     def env_table
 	@request.env
     end

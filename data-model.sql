@@ -40,7 +40,7 @@ CREATE TABLE web_file (
 	bytes int not null,
 	height int null,
 	width int null,
-	present_order int default 0
+	present_order  numeric(2,1) default 0
 );
 CREATE INDEX web_file_index1 ON web_file(file_type);
 CREATE INDEX web_file_index2 ON web_file(descrip);
@@ -200,7 +200,7 @@ CREATE TABLE item_attributes (
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-   present_order int default 0
+   present_order numeric(2,1) default 0
 );
 CREATE INDEX item_attributes_index1 ON item_attributes( item_id );
 
@@ -285,9 +285,37 @@ CREATE UNIQUE INDEX users_index2 ON users( ticket,disabled );
 CREATE UNIQUE INDEX users_index3 ON users( login,password );
 
 copy users (id,login,password,ticket,company,name,address1,address2,city,state,zip,phone,country,disabled ) from stdin;
-1	nas	$1$YVLI8WRS$ncMLcRpp0q9ysRXq2QuS11	\N	Alliance Medical	Nathan Stitt	35227 Blank Rd	\N	Russellville	MO	65074	(573) 782-3466	US	\N
+1	nas	FMkkIT6WPZq0Y	\N	Alliance Medical	Nathan Stitt	35227 Blank Rd	\N	Russellville	MO	65074	(573) 782-3466	US	\N
+2	holiday	86xNec5TtlPZo	\N	Alliance Medical	Holly Stitt	35227 Blank Rd	\N	Russellville	MO	65074	(573) 782-3466	US	\N
 \.
-SELECT pg_catalog.setval ('users_seq', 1, true);
+SELECT pg_catalog.setval ('users_seq', 2, true);
+
+CREATE SEQUENCE options_seq;
+create table options (
+  id int default nextval('options_seq')  primary key,
+  name text not null,
+  description text not null,
+  convertor text not null
+);
+
+
+
+CREATE SEQUENCE user_options_seq;
+create table user_options (
+   id int default nextval('user_options_seq')  primary key,
+   value text not null,
+   option_id int not null
+	REFERENCES options(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+   user_id int not null
+	REFERENCES users(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+
 
 CREATE SEQUENCE roles_seq;
 CREATE TABLE roles (

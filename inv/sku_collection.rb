@@ -98,15 +98,14 @@ module INV
 	end
 	private :move
 
-	def add( sku, item=nil, category=nil )
+	def add( sku, qty, item=nil, category=nil )
 	    ret = nil
 	    found = false
 	    @skus.each_index { |x| 
 		s=@skus[x]
 		if s.sku.db_pk == sku.db_pk
-		    s.qty += 1
+		    s.qty += qty
 		    @skus.delete_at( x )
-		    @skus.unshift( s )
 		    ret = s
 		    break
 		end
@@ -114,11 +113,13 @@ module INV
 	    if ! ret
 		item_id = item ? item.db_pk : nil
 		category_id = category ? category.db_pk : nil
-		ret = IndivSKU.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> 1, 'item_id' => item_id, 'category_id' => category_id ] )
+		ret = IndivSKU.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item_id, 'category_id' => category_id ] )
 		DB.instance.exec( 'insert into ' << table << ' ( collection_id, ' <<  field_name << ' ) values ( ' << ret.db_pk.to_s << ',' <<  DB.quote( @ticket.to_s ) << ')' )
-		@skus.unshift( ret )
-
 	    end
+	    if ! @skus.empty?
+		ret.present_order = @skus.first.present_order - 0.01
+	    end
+	    @skus.unshift( ret )
 	    ret
 	end
 
@@ -133,11 +134,10 @@ module INV
 	    nil
 	end
 
-	def rm( sku )
+	def rm( is )
 	    @skus.each_index { |x| 
 		s=@skus[x]
-		$stderr.puts 'Testing ' + s.db_pk.to_s + ' : ' + sku.db_pk.to_s
-		if s.db_pk == sku.db_pk
+		if s.db_pk == is.db_pk
 		    s.destroy
 		    @skus.delete_at( x )
 		end
@@ -216,6 +216,13 @@ $stderr.puts val
 	def field_name
 	    FIELD_NAME
 	end
+
+	def merge( cart )
+	    for is in cart.skus
+		self.add( is.sku, is.qty, is.item, is.category )
+	    end
+	end
+
     end # class UserCart
 
 

@@ -163,10 +163,10 @@ class DB
 	    end
 	    sqlstmt << ' from ' << self.type::DB_TABLE << ' where ' << db_pk_name << ' = ' << DB.quote( id )
 	    res = DB.instance.exec( sqlstmt )
-	    if res.status != PGresult::TUPLES_OK && res.result.num_tuples > 0
+	    if res.status != PGresult::TUPLES_OK || res.num_tuples == 0
 		raise Error.new('Database Query Failed',sqlstmt )
 	    else
-		row=res.result[0]
+		row=res.result.first
 		i=0
 		for field in self.type::DB_FIELDS.slice(1..self.type::DB_FIELDS.length)
 		    if  row[i] != nil

@@ -13,19 +13,25 @@
 # require 'www/request'
 # require 'bdb'
 
+	salt = ''
+	2.times do
+	    char = ''
+	    char = (rand 255).chr until /[a-zA-Z0-9\.]/ =~ char
+	    salt << char
+	end
 
-class Foo
-    TESTER = Foo.lala 
-
-    def Foo.lala
-
-	puts 'test'
-	Array.new
+class String
+    def to_b
+	puts to_s[0]
+	if to_s[0] == 116
+	    true
+	else
+	    false
+	end
     end
 end
 
-
-
+puts true.to_s.to_b
 
 __END__
 

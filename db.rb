@@ -3,7 +3,7 @@ require 'postgres'
 
 class String
     def to_b
-	if to_s.downcase == 't'
+	if to_s[0] == 116
 	    true
 	else
 	    false
@@ -45,7 +45,7 @@ class DB  < PGconn
   end
 
   def DB.quote( val )
-      if  val.kind_of? Fixnum
+      if  val.kind_of? Numeric   	
 	  val.to_s
       else
 	  '\''+val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )+'\''
