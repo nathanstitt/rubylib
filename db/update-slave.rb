@@ -46,6 +46,7 @@ class UpdateSlave
 	    begin
 		ftp = Net::FTP.new( LocalConfig::DB::MASTER_SERVER )
 		ftp.login( LocalConfig::DB::MASTER_USER, LocalConfig::DB::MASTER_PASS,1 )
+		ftp.passive=true
 		passes=0
 		ftp.getbinaryfile( "#{LocalConfig::DB::DUMPS_LOCATION}/#{name}.sql.bz2", location, 4096 ) do | data |
 		    passes += 1
