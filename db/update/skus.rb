@@ -45,7 +45,7 @@ module Update
 		level3 = arinvt.glevel3, 
 		price4 = arinvt.price4, 
 		level4 = arinvt.glevel4, 
-		price5 = arinvt.glevel5, 
+		price5 = arinvt.price5,
 		level5 = arinvt.level5, 
 		price6 = arinvt.price6, 
 		level6 = arinvt.glevel6,
