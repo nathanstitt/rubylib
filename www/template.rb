@@ -85,6 +85,8 @@ class Template
 	end
 	$stdout=oldout
 	file.rewind
+$stderr.puts 'FILE: '
+$stderr.puts  file
 	@compiled_file = COMPILER.compile_file( file )
     end
 
