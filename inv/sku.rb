@@ -70,7 +70,7 @@ class SKU
     DB_TABLE = 'sku'
     DB_SEQ = 'sku_seq'
     DB_FIELDS=Array['id','webonly', 'code', 'descrip', 'um', 'price1', 'level1', 'price2', 'level2', \
-	'price3', 'level3', 'price4', 'level4', 'price5', 'level5', 'price6', 'level6','isbn']
+	'price3', 'level3', 'price4', 'level4', 'price5', 'level5', 'price6', 'level6','isbn','on_hand']
     include DB::Row
 
     attr_reader :discount_price
@@ -136,7 +136,6 @@ class SKU
 	    h['code'] = new_code
 	    h['on_hand'] = 0
 	    s=SKU.new( h )
-
 	    s.clone_attributes( self )
 	    s
 	else

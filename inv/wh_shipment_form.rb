@@ -64,7 +64,7 @@ class WHShipmentForm < NAS::PDF
     end
 
     def print
-	file=Tempfile.new('ship-form-print-')
+	file=Tempfile.new( "wh#{@so.db_pk}.#{@so.number}." )
 	self.Output( file )
 	file.flush
 	`#{print_command} #{file.path}`
