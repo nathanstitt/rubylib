@@ -81,8 +81,11 @@ class Authorization
 
 	appr='f'
 	if results['status']=='APPROVED'
+	    proc_appr=true
 	    avs=results['avs'][0..1]
 	    appr='t' if avs == "YY" || avs == "YN"
+	else
+	    proc_appr=false
 	end
 	trans=results['ordernum']
 	if ! trans || trans.empty?
@@ -108,7 +111,7 @@ class Authorization
 				     'charged_by' => 'WWW',
 				     'used' => false,
 				     'status'=>results['status'],
-				     'proccessor_approved'=>results['approved']
+				     'processor_approved'=>proc_appr,
 				 ] )
     end
 
