@@ -18,7 +18,11 @@ class Attribute
     end
 
     def <=>( a )
-	self.present_order <=> a.present_order
+	if self.present_order && av.present_order
+	    self.present_order <=> a.present_order
+	else
+	    0
+	end
     end
 
     def to_s

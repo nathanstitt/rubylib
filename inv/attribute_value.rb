@@ -21,7 +21,11 @@ class AttributeValue
     end
 
     def <=>( av )
-	self.present_order <=> av.present_order
+	if self.present_order && av.present_order
+	    self.present_order <=> av.present_order
+	else
+	    0
+	end
     end
 
     def to_s

@@ -49,7 +49,7 @@ module Update
 		level5 = arinvt.level5, 
 		price6 = arinvt.price6, 
 		level6 = arinvt.level6,
-		isbn   = arinvt.isbn,
+		isbn   = arinvt.isbn
 	    where
 	        sku.code = arinvt.item
 	    EOS
