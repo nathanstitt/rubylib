@@ -1,0 +1,32 @@
+require 'db/row'
+require 'user.rb'
+
+class Role
+
+	DB_TABLE = 'roles'
+	DB_SEQ = 'roles_seq'
+	DB_FIELDS = Array[ 'id','name','description' ]
+	include DB::Row
+
+    def initialize( var )
+	initialize_vars( var )
+    end
+
+    def add_user( usr )
+	DB.instance.exec( 'insert into users_roles (user_id, role_id ) values ( ' << usr.db_pk.to_s << ',' << db_pk.to_s << ')' )
+    end
+
+    def rm_user( usr )
+	DB.instance.exec( 'delete from users_roles where user_id = ' << usr.db_pk.to_s << ' and role_id = ' << db_pk.to_s )
+    end
+
+    def users_having
+	ret = Array.new
+	res =  DB.instance.exec( 'select ' << USER.fields << ' from users,users_roles where users.id = users_roles.user_id and users_roles.role_id  = ' << db_pk.to_s )
+	res.each do | tuple |
+	    ret.push( ID::User.new( Util.DB2Hash( res, tuple ) ) )
+	end
+	ret
+    end
+
+end # class roles
