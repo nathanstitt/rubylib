@@ -47,7 +47,7 @@ class Weight < DBTables::SkuWeight
 	obj=Weight.find_one_matching( h )
 	if obj
 	    obj.times_tried+=1
-	    if ( weight >= obj.weight+0.5 ) || ( weight <= ojb.weight-0.5 )
+	    if ( weight >= obj.weight+0.5 ) || ( weight <= obj.weight-0.5 )
 		obj.destroy
 		return nil
 	    end
