@@ -22,6 +22,12 @@ class Authorization
 	@charge_amount=should_charge
     end
 
+    def transaction
+	@tran = DB.instance.singleval("select transaction from cc_authorizations where sono = #{@sono} order by amount desc limit 1") if ! @tran
+	@tran
+    end
+    
+
     def avs_explanation
 	avs=@avs_code[ 0...2 ]
 	case avs
