@@ -42,6 +42,13 @@ class AnonUser
     def reseller?
 	false
     end
+    def tax_exempt?
+	false
+    end
+    
+    def open_billing?
+	false
+    end
     def pricelevel
 	1
     end
