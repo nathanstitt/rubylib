@@ -67,7 +67,7 @@ class Role
     MARK_DISCOUNT_CODES       = Role.new( 12 )
     CUSTOM_DISCOUNT_CODES     = Role.new( 13 )
     LITATURE_REQ  = Role.new( 14 )
-
+    ORDER_PROC    = Role.new( 15 )
 end # class roles
 
 end # class User

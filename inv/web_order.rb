@@ -1,6 +1,8 @@
 require 'nas/address'
 require 'nas/dbtables/dbtables'
 require 'nas/inv/web_order_sku'
+require 'nas/inv/web_order_category'
+require 'nas/util'
 
 module NAS
 module INV
@@ -15,8 +17,17 @@ class WebOrder <  DBTables::WebOrder
 	if ! var.is_a? Hash
 	    res=DB.instance.exec( "select #{WebOrderSku.fields} from #{WebOrderSku.table} where web_order_id=#{pk.to_i}" )
 	    res.each do | tuple |
-		@skus.push( WebOrderSku.new( Util.DB2Hash( res, tuple ) ) )
+		@skus.push( WebOrderSku.new( NAS::Util.DB2Hash( res, tuple ) ) )
 	    end
+	end
+    end
+
+    def cust_code
+	user=self.user
+	if user
+	    return user.code
+	else
+	    return NAS::User::ANON_USER.real_acct.code
 	end
     end
 
@@ -39,9 +50,10 @@ class WebOrder <  DBTables::WebOrder
 	    'user_id'=>user.db_pk,
 	    'bill_addr_id'=>bill_address.pk,
 	    'received_on'=>Time.now,
-	    'tax_charged'=>cart.tax,
-	    'shipping_charged'=>cart.shipping,
-	    'handling_charged'=>cart.handling,
+	    'tax_charged'=>cart.tax(user),
+	    'shipping_charged'=>cart.shipping(user),
+	    'handling_charged'=>cart.handling(user),
+	    'discount_amount'=>cart.total_discount_savings,
 	    'contact'=>name,
 	    'email'=>email,
 	    'phone'=>phone 
@@ -60,6 +72,14 @@ class WebOrder <  DBTables::WebOrder
 	    order.add_sku( sk )
 	}
 	return order
+    end
+
+    def WebOrder.new_orders
+	NAS::INV::WebOrder.matching_sql('category is null')
+    end
+
+    def WebOrder.in_category( category )
+	WebOrder.matching_sql("category_id = #{category.db_pk}")
     end
 
     def user

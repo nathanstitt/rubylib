@@ -16,6 +16,10 @@ class Address <  DBTables::Address
 	super( var )
     end
 
+    def country
+	@country ? @country : ''
+    end
+
     def cityStateZip
 	ret=''
 	if city && ! city.empty?

@@ -513,6 +513,7 @@ DBTable_create( const std::string &name ){
 	rb_define_singleton_method(obj, "pk_name", RB_METHOD(DBTable_singleton_pk_name),0);
 	rb_define_singleton_method(obj, "matching", RB_METHOD(DBTable_matching),1);
 	rb_define_singleton_method(obj, "all", RB_METHOD(DBTable_all),0);
+	rb_define_singleton_method(obj, "each", RB_METHOD(DBTable_all),0);
 	rb_define_singleton_method(obj, "matching_sql", RB_METHOD(DBTable_matching_sql),1);
 	rb_define_singleton_method(obj, "comparison_field=", RB_METHOD(DBTable_set_comparison_field),1);
 	rb_define_singleton_method(obj, "num_fields", RB_METHOD(DBTable_num_fields),0);

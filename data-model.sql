@@ -678,9 +678,21 @@ create table so_proc_step (
 CREATE index so_proc_step_indx1 on so_proc_step(id,occured);
 CREATE index so_proc_step_indx2 on so_proc_step(occured);
 
+
+create sequence web_order_category_seq;
+create table web_order_category (
+   id int default nextval('web_order_category_seq')  primary key,
+   name text not null
+);
+
 create sequence web_order_seq;
 create table web_order (
   id int default nextval('web_order_seq')  primary key,
+  category_id int null
+	REFERENCES web_order_category(id)
+	MATCH FULL
+	ON DELETE SET NULL
+	ON UPDATE CASCADE,
   user_id int not null
 	REFERENCES users(id)
 	MATCH FULL
@@ -711,6 +723,7 @@ create table web_order (
   handling_charged numeric(7,2) not null
 );
 
+create index web_order_indx1 on web_order( category_id );
 
 create sequence web_order_sku_seq;
 create table web_order_sku(
