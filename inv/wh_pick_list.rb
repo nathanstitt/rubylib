@@ -27,7 +27,7 @@ class WHPickList < WHShipmentForm
    def add_barcode( so )
        barcode_image = "/tmp/barcode#{$$}.png"
        `barcode -g1140x800 -E -b #{so.pk.to_s} | convert  - #{barcode_image}`
-       Image( barcode_image, 160,8,50 )
+       Image( barcode_image, 180,self.addr_y_position, 30 )
        File.unlink( barcode_image )
    end
 

@@ -9,6 +9,7 @@ module INV
 class WHShipmentForm < NAS::PDF
 
     LINE_HEIGHT=15
+    attr_accessor :addr_y_position
 
     def initialize( so )
 	super()
@@ -111,7 +112,7 @@ class WHShipmentForm < NAS::PDF
        210
    end
    def top_margin
-       50
+       15
    end
    def add_so_details( so )
        SetXY( 10, self.top_margin )
@@ -132,8 +133,9 @@ class WHShipmentForm < NAS::PDF
        Cell( 100, 4, addr.cityStateZip, 0, 1 )
    end
 
+
    def add_billing_address( addr )
-       @addr_y_pos=self.GetY
+       @addr_y_position=self.GetY
        SetX( 20 )
        self.SetLargeFont
        Cell( 100, 6, 'Billing', 0, 2 )
@@ -142,7 +144,7 @@ class WHShipmentForm < NAS::PDF
    end
 
    def add_shipping_address( addr )
-       SetXY( 120,@addr_y_pos )
+       SetXY( 100,addr_y_position )
        self.SetLargeFont
        Cell( 100, 6, 'Shipping', 0, 2 )
        self.SetStdFont
@@ -164,11 +166,11 @@ class WHShipmentForm < NAS::PDF
        super(orient)
        add_footer
        add_logo
-       add_barcode( @so )
        add_partial_warning( @so )
        add_so_details( @so )
        add_billing_address( @so.bill_addr )
        add_shipping_address( @so.ship_addr )
+       add_barcode( @so )
        add_sku_header
    end
 end

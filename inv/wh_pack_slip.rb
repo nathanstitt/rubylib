@@ -8,17 +8,6 @@ module INV
 
 class WHPackSlip < WHShipmentForm
 
-   SKUWIDTHS=[15,10,10,50,110 ]
-   def add_sku_header
-       return if @suppress_headings
-       self.SetLargeFont
-       Cell( SKUWIDTHS[0], 5, "Req", 'B', 0 )
-       Cell( SKUWIDTHS[1], 5, "Ship", 'B', 0 )
-       Cell( SKUWIDTHS[2], 5, "Back", 'B', 0 )
-       Cell( SKUWIDTHS[3], 5, "Item", 'B', 0,'C' )
-       Cell( SKUWIDTHS[4], 5, "Description", 'B', 1 )
-       self.SetStdFont
-   end
 
    def initialize( so, skus )
        @skus = skus
@@ -33,14 +22,7 @@ class WHPackSlip < WHShipmentForm
        30
    end
 
-   def add_sku( sku )
-       self.SetFixedFont
-       Cell( SKUWIDTHS[0], 5, sku.req.to_s, 0, 0, 'C' )
-       Cell( SKUWIDTHS[1], 4, sku.qty_shipped.to_s, 0, 0, 'L' )
-       Cell( SKUWIDTHS[2], 4, sku.back_ordered.to_s, 0, 0, 'C' )
-       Cell( SKUWIDTHS[3], 5, sku.code, 0, 0, 'C' )
-       Cell( SKUWIDTHS[4], 5, sku.descrip, 0, 1, 'L' )
-   end
+
 
    def add_totals(x)
        SetX(x)
@@ -198,17 +180,98 @@ end
 
 
 class WHCompletePackSlip < WHPackSlip
+    SKUWIDTHS=[15,10,10,50,110 ]
+
     def add_type
 	super( 'COMPLETE order packing slip', '( lists all the items shipped in this shipment )' )
     end
+
+   def add_sku_header
+       return if @suppress_headings
+       self.SetLargeFont
+       Cell( SKUWIDTHS[0], 5, 'Req', 'B', 0 )
+       Cell( SKUWIDTHS[1], 5, 'Ship', 'B', 0 )
+       Cell( SKUWIDTHS[2], 5, 'Back', 'B', 0 )
+       Cell( SKUWIDTHS[3], 5, 'Item', 'B', 0,'C' )
+       Cell( SKUWIDTHS[4], 5, 'Description', 'B', 1 )
+       self.SetStdFont
+   end
+
+
+   def add_sku( sku )
+       self.SetFixedFont
+       Cell( SKUWIDTHS[0], 5, sku.req.to_s, 0, 0, 'C' )
+       Cell( SKUWIDTHS[1], 4, sku.qty_shipped.to_s, 0, 0, 'L' )
+       Cell( SKUWIDTHS[2], 4, sku.back_ordered.to_s, 0, 0, 'C' )
+       Cell( SKUWIDTHS[3], 5, sku.code, 0, 0, 'C' )
+       Cell( SKUWIDTHS[4], 5, sku.descrip, 0, 1, 'L' )
+   end
 end
 
 
 class WHPackagePackSlip < WHPackSlip
+    SKUWIDTHS=[ 35,50,110 ]
+
     def add_type
 	super( 'PACKAGE ONLY packing slip','( lists ONLY items in the attached mixed-contents package )' )
     end
+
+   def add_sku_header
+       return if @suppress_headings
+       self.SetLargeFont
+       Cell( SKUWIDTHS[0], 5, 'Number in Package', 'B', 0, 'C' )
+       Cell( SKUWIDTHS[1], 5, 'Item', 'B', 0,'C' )
+       Cell( SKUWIDTHS[2], 5, 'Description', 'B', 1 )
+       self.SetStdFont
+   end
+
+
+   def add_sku( sku )
+       return if sku.qty_shipped == 0
+       self.SetFixedFont
+       Cell( SKUWIDTHS[0], 5, sku.qty_shipped.to_s, 0, 0, 'C' )
+       Cell( SKUWIDTHS[1], 5, sku.code, 0, 0, 'C' )
+       Cell( SKUWIDTHS[2], 5, sku.descrip, 0, 1, 'L' )
+   end
+
 end
+
+
+
+class WHHandPrintPackSlip < WHPackSlip
+    SKUWIDTHS=[ 15,3,15,50,110 ]
+
+    def add_type
+	super( 'COMPLETE order packing slip', '( lists all the items shipped in this shipment )' )
+    end
+
+   def add_sku_header
+       return if @suppress_headings
+       self.SetLargeFont
+       Cell( SKUWIDTHS[0], 5, 'Req', 'B', 0,'C' )
+       Cell( SKUWIDTHS[1], 5, '',    'B', 0)
+       Cell( SKUWIDTHS[2], 5, 'Ship', 'B', 0,'C' )
+       Cell( SKUWIDTHS[3], 5, 'Item', 'B', 0,'C' )
+       Cell( SKUWIDTHS[4], 5, 'Description', 'B', 1 )
+       self.SetStdFont
+   end
+
+
+   def add_sku( sku )
+       self.SetFixedFont
+       Cell( SKUWIDTHS[0], 8, '', 'B', 0, 'C' )
+       Cell( SKUWIDTHS[1], 8, '', 0, 0, 'C' )
+       Cell( SKUWIDTHS[0], 8, '', 'B', 0, 'C' )
+       Cell( SKUWIDTHS[2], 8, sku.code, 0, 0, 'C' )
+       Cell( SKUWIDTHS[3], 8, sku.descrip, 0, 1, 'L' )
+   end
+
+end
+
+
+
+
+
 
 end
 
