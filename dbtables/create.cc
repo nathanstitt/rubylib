@@ -171,12 +171,18 @@ Init_dbtables(){
 VALUE
 make_date( char *value ){
 	stringstream s;
-	s << "if '" << value << "'=~/\\D/\n"
-	  << "   d=ParseDate::parsedate( '" << value << "',true )\n"
-	  << "   Time.local( d[0],d[1], d[2], d[3], d[4], d[5] )\n"
-	  << "else\n"
-	  << "   Time.at(" << value << ")\n"
-	  << "end";
+	bool time=true;
+	for ( unsigned int x = 0; x < strlen(value); ++x ){
+		if ( value[x] < 48 || value[x] > 57 ){
+			s << "   d=ParseDate::parsedate( '" << value << "',true )\n"
+			  << "   Time.local( d[0],d[1], d[2], d[3], d[4], d[5] )";
+			time=false;
+			break;
+		}
+	}
+	if ( time ){
+		s << "   Time.at(" << value << ")";
+	}
 	return rb_eval_string(s.str().c_str());
 }
 
