@@ -187,6 +187,7 @@ class WHCompletePackSlip < WHPackSlip
     end
 
    def add_sku_header
+       super
        return if @suppress_headings
        self.SetLargeFont
        Cell( SKUWIDTHS[0], 5, 'Req', 'B', 0 )
@@ -217,6 +218,7 @@ class WHPackagePackSlip < WHPackSlip
     end
 
    def add_sku_header
+       super
        return if @suppress_headings
        self.SetLargeFont
        Cell( SKUWIDTHS[0], 5, 'Number in Package', 'B', 0, 'C' )
@@ -238,7 +240,7 @@ end
 
 
 class WHHandPrintPackSlip < WHPackSlip
-    SKUWIDTHS=[ 15,3,15,50,110 ]
+    SKUWIDTHS=[ 15,3,15,3,15,50,110 ]
 
     def initialize( so )
 	super( so, so.skus )
@@ -249,24 +251,30 @@ class WHHandPrintPackSlip < WHPackSlip
     end
 
    def add_sku_header
+       super
        return if @suppress_headings
        self.SetLargeFont
        Cell( SKUWIDTHS[0], 5, 'Req', 'B', 0,'C' )
        Cell( SKUWIDTHS[1], 5, '',    'B', 0)
        Cell( SKUWIDTHS[2], 5, 'Ship', 'B', 0,'C' )
-       Cell( SKUWIDTHS[3], 5, 'Item', 'B', 0,'C' )
-       Cell( SKUWIDTHS[4], 5, 'Description', 'B', 1 )
+       Cell( SKUWIDTHS[3], 5, '',    'B', 0)
+       Cell( SKUWIDTHS[4], 5, 'Back', 'B', 0,'C' )
+       Cell( SKUWIDTHS[5], 5, 'Item', 'B', 0,'C' )
+       Cell( SKUWIDTHS[6], 5, 'Description', 'B', 1 )
        self.SetStdFont
+       self.SetY( self.GetY+3 )
    end
 
 
    def add_sku( sku )
        self.SetFixedFont
-       Cell( SKUWIDTHS[0], 8, '', 'B', 0, 'C' )
+       Cell( SKUWIDTHS[0], 5, '', 'B', 0, 'C' )
        Cell( SKUWIDTHS[1], 8, '', 0, 0, 'C' )
-       Cell( SKUWIDTHS[2], 8, '', 'B', 0, 'C' )
-       Cell( SKUWIDTHS[3], 8, sku.code, 0, 0, 'C' )
-       Cell( SKUWIDTHS[4], 8, sku.descrip, 0, 1, 'L' )
+       Cell( SKUWIDTHS[2], 5, '', 'B', 0, 'C' )
+       Cell( SKUWIDTHS[3], 8, '', 0, 0, 'C' )
+       Cell( SKUWIDTHS[4], 5, '', 'B', 0, 'C' )
+       Cell( SKUWIDTHS[5], 8, sku.code, 0, 0, 'C' )
+       Cell( SKUWIDTHS[6], 8, sku.descrip, 0, 1, 'L' )
    end
 
 end

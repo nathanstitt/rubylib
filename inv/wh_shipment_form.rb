@@ -9,7 +9,7 @@ module INV
 class WHShipmentForm < NAS::PDF
 
     LINE_HEIGHT=15
-    attr_accessor :addr_y_position
+    attr_reader  :addr_start_y_position, :addr_end_y_position
 
     def initialize( so )
 	super()
@@ -75,6 +75,7 @@ class WHShipmentForm < NAS::PDF
    def add_history
    end
    def add_sku_header
+       self.SetY( self.addr_end_y_position )
    end
    def add_sku( sku )
    end
@@ -136,25 +137,28 @@ class WHShipmentForm < NAS::PDF
 
 
    def add_billing_address( addr )
-       @addr_y_position=self.GetY
+       @addr_start_y_position=self.GetY
        SetX( 20 )
        self.SetLargeFont
        Cell( 100, 6, 'Billing', 0, 2 )
        self.SetStdFont
        add_address( addr )
+       @addr_end_y_position=self.GetY-5
+
    end
 
    def add_shipping_address( addr )
-       SetXY( 100,addr_y_position )
+       SetXY( 130,addr_start_y_position )
        self.SetLargeFont
        Cell( 100, 6, 'Shipping', 0, 2 )
        self.SetStdFont
        add_address( addr )
+       @addr_end_y_position=self.GetY-5 if self.GetY-5 > @addr_end_y_position
    end
 
    def add_footer
        self.SetXLargeFont
-       SetXY( 0, 268 )
+       SetXY( 10, 268 )
        Cell( 0, 6, "Page #{self.PageNo}/{nb}", 'T', 0,'C' )
        self.SetStdFont
    end

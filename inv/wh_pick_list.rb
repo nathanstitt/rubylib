@@ -11,6 +11,7 @@ class WHPickList < WHShipmentForm
 
    SKUWIDTHS=[15,15,10,10,30,70,25,25 ]
    def add_sku_header
+       super
        return if @suppress_headings
        self.SetLargeFont
        Cell( SKUWIDTHS[0], 5, "Loc", 'B', 0 )
@@ -27,7 +28,7 @@ class WHPickList < WHShipmentForm
    def add_barcode( so )
        barcode_image = "/tmp/barcode#{$$}.png"
        `barcode -g1140x800 -E -b #{so.pk.to_s} | convert  - #{barcode_image}`
-       Image( barcode_image, 180, self.addr_y_position, 25 )
+       Image( barcode_image, 90, self.addr_start_y_position, 25 )
        File.unlink( barcode_image )
    end
 
@@ -47,10 +48,10 @@ class WHPickList < WHShipmentForm
    def add_totals(x)
        self.SetLargeFont
        SetX(x)
-       Cell( 45, 5, 'NonTaxable Subtotal:', 'T', 0, 'R' )
+       Cell( 45, 5, 'NonTaxable Sub:', 'T', 0, 'R' )
        Cell( 25, 5, @so.non_tax_subtotal, 'T', 1, 'R' )
        SetX(x)
-       Cell( 45, 5, 'Taxable Subtotal:', 0, 0, 'R' )
+       Cell( 45, 5, 'Taxable Sub:', 0, 0, 'R' )
        Cell( 25, 5, @so.taxable_subtotal, 0, 1, 'R' )
        SetX(x)
        Cell( 45, 5, 'Tax:', 0, 0, 'R' )
@@ -62,6 +63,21 @@ class WHPickList < WHShipmentForm
 
    def printer_command
        LocalConfig::PICKLIST_PRINTER_COMMAND
+   end
+
+   def add_footer
+       super
+       self.SetY(268)
+       self.SetLargeFont
+       if @so.shipped?
+	   self.SetX(10)
+	   Cell( 0, 6, sprintf("Picked by: %s - %s %s",@so.picked_by, @so.picked_on.strftime("%m/%d/%Y") , @so.picked_on.strftime("%I:%M%p") ), 0, TO_RIGHT,ALIGN_LEFT )
+       end
+       if @so.picked?
+	   self.SetX(100)
+	   Cell( 0, 6, sprintf("Shipped by: %s - %s %s",@so.shipped_by, @so.shipped_on.strftime("%m/%d/%Y") , @so.shipped_on.strftime("%I:%M%p") ), 0, TO_RIGHT, ALIGN_RIGHT )
+       end
+       self.SetStdFont
    end
 
 
