@@ -61,6 +61,49 @@ module INV
 	    read_skus
 	end
 
+
+	def order_by_code( reverse )
+	    if reverse
+		@skus.sort!{ | a, b | b.sku.code <=> a.sku.code }
+	    else
+		@skus.sort!{ | a, b | a.sku.code <=> b.sku.code }
+	    end
+	end
+
+
+	def order_by_desc( reverse )
+	    if reverse
+		@skus.sort!{ | a, b | b.sku.descrip.upcase <=> a.sku.descrip.upcase }
+	    else
+		@skus.sort!{ | a, b | a.sku.descrip.upcase <=> b.sku.descrip.upcase }
+	    end
+	end
+
+	def order_by_um( reverse )
+	    if reverse
+		@skus.sort!{ | a, b | b.sku.um.upcase <=> a.sku.um.upcase }
+	    else
+		@skus.sort!{ | a, b | a.sku.um.upcase <=> b.sku.um.upcase }
+	    end
+	end
+
+	def order_by_price( reverse,customer )
+	    if reverse
+		@skus.sort!{ | a, b | b.sku.price( customer ) <=> a.sku.price( customer ) }
+	    else
+		@skus.sort!{ | a, b | a.sku.price( customer ) <=> b.sku.price( customer ) }
+	    end
+	end
+
+
+	def save_order
+	    cnt = 5
+	    @skus.reverse.each{ | s |
+		s.present_order = cnt
+		cnt+=5
+	    }
+	end
+
         def subtotal( user )
             sub = Money.new
             @skus.each{ | s | sub+=Util.price( s.sku,user ) }

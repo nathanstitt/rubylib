@@ -44,7 +44,7 @@ class Item < ItemBase
     end
 
     def present_order=( new_order )
-	if @present_order
+	if @cur_cat
 	    $stderr.puts "update item_category set present_order=#{new_order.to_i} where category=#{@cur_cat.db_pk} and item=#{self.db_pk}"
 	    DB.instance.exec("update item_category set present_order=#{new_order.to_i} where category=#{@cur_cat.db_pk} and item=#{self.db_pk}")
 	end

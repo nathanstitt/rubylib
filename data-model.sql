@@ -637,8 +637,6 @@ create or replace function can_order_sku (
 
 
 
-
-
 );
 
 

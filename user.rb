@@ -29,6 +29,10 @@ class AnonUser
         INV::AnonCart.new( $r.ticket )
     end
 
+    def corp_admin?
+	false
+    end
+
     def address
 	''
     end
@@ -99,11 +103,16 @@ class User
     DEFAULT_TIMEOUT = 1800
     include DB::Row
     ANON_USER =  AnonUser.new
+    attr_reader :corp_admin
 
     def initialize( var )
 	initialize_vars( var )
 	@roles = Role.get( self )
 	@options = Option.get( self )
+    end
+
+    def corp_admin?
+	@corp_admin
     end
 
     def customer
