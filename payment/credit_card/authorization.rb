@@ -83,19 +83,18 @@ class Authorization
 
     def Authorization.CreateFromWeb( results, order,card )
 
-	if ! results.has_key? 'error'
-	    desc=AVS_Explain( results['avs'][0..2] )
-	else
+	if results.has_key? 'error' && ! results['error'].empty?
 	    desc=results['error']
+	else
+	    desc=AVS_Explain( results['avs'][0..1] )
 	end
 f=File.open("/tmp/weblog","w")
-f.puts results
 results.each{ |k,v| f.puts "#{k}\t#{v}" }
 f.close
 	appr='f'
-	if results['status']=='APPROVED'
+	if results['approved']=='APPROVED'
 	    proc_appr='t'
-	    avs=results['avs'][0..2]
+	    avs=results['avs'][0..1]
 	    appr='t' if avs == "YY" || avs == "YN"
 	else
 	    proc_appr='f'
