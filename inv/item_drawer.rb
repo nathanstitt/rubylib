@@ -1,5 +1,6 @@
 require 'nas/inv/item_attribute'
 require 'nas/inv/category'
+require 'nas/dbtables/dbtables'
 require 'nas/inv/attribute'
 require 'nas/inv/attribute_value'
 require 'nas/inv/sku'
