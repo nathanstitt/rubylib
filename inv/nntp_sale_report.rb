@@ -69,5 +69,5 @@ if ARGV[0]
     f.close
 end
 
-s.post( msg )
+puts s.post( msg )
 
