@@ -83,7 +83,7 @@ module LocalConfig
 	MASTER_EXPORTS   = [
 	    [ 'table_update','id' ],
 	    [ 'sku','code'],
-	    [ 'customers','id'],
+	    [ 'customers','code'],
 	]
 
 	HOST = ''
