@@ -13,7 +13,7 @@ class PendingCharge
 
     DB_TABLE = 'cc_pending_charges'
     DB_SEQ = 'cc_pending_charges_seq'
-    DB_FIELDS = Array[ 'id','authorization_id' ]
+    DB_FIELDS = Array[ 'id','authorization_id','amount' ]
 
     include DB::Row
     

@@ -24,8 +24,6 @@ class Authorization
 
     def avs_explanation
 	avs=@avs_code[ 0...2 ]
-$stderr.puts avs
-
 	case avs
 	when 'YY'
 	    'Name/Address matches, zip code matches'
