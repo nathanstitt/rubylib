@@ -21,7 +21,7 @@ class SkuFindDialog
 	@dialog.vbox.pack_start( Gtk::Label.new(msg),false,true,0  )
 	@sku_finder=NAS::Widgets::SkuFinder.new( self )
 	@dialog.vbox.pack_start( @sku_finder )
-	@dialog.add_button("OK", Gtk::Dialog::RESPONSE_OK)
+	@dialog.add_button(Gtk::Stock::OK, Gtk::Dialog::RESPONSE_OK)
 	@dialog.add_button(Gtk::Stock::CANCEL, Gtk::Dialog::RESPONSE_CANCEL)
 	@dialog.set_default_response(Gtk::Dialog::RESPONSE_CANCEL)
 	@dialog.signal_connect("response") do |widget, response|
