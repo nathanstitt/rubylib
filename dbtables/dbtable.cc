@@ -67,17 +67,21 @@ DBTable_has_pk( VALUE klass ){
 
 VALUE
 DBTable_compare( VALUE klass, VALUE other ){
-	if (  rb_obj_is_kind_of( other, rb_cDBTable ) ){
+	if ( Qtrue == rb_obj_is_kind_of( other, rb_cDBTable ) ){
 		Table *us, *them;
 		Data_Get_Struct( klass, Table, us );
 		Data_Get_Struct( klass, Table, them );
 		if ( us->class_name == them->class_name ){
-			VALUE our_pk = rb_iv_get( klass, us->comparison_field.c_str() );
-			VALUE thier_pk = rb_iv_get( other, us->comparison_field.c_str() );
-			return rb_funcall(  our_pk, rb_method_cmp, 1, thier_pk );
+			int our_pk = FIX2INT(  rb_iv_get( klass, "pk" ) );
+			int thier_pk = FIX2INT( rb_iv_get( other, "pk" ) );
+			if ( our_pk == thier_pk ) {
+				return Qtrue;
+			} else {
+				return Qfalse;
+			}
 		}
 	}
-	return INT2FIX(-1);
+	return Qfalse;
 }
 
 VALUE
@@ -227,10 +231,15 @@ exec_query( VALUE klass, Table *table, string sql ){
 }
 
 VALUE
-DBTable_all( VALUE klass ){
+DBTable_all(  int argc, VALUE *argv, VALUE klass ){
  	stringstream sql;
 	Table *table = get_table( klass );
+	VALUE orderby;
 	sql << "select " << field_str( table, true ) << " from " << table->db_name;
+	rb_scan_args(argc, argv, "01", &orderby);
+	if (argc != 0 ){
+		sql << " order by " <<  STR2CSTR( orderby );
+	}
 	return exec_query( klass, table, sql.str() );
 }
 
@@ -452,12 +461,6 @@ DBTable_field_index( VALUE klass, VALUE field ){
 }
 
 
-VALUE
-DBTable_set_comparison_field( VALUE klass, VALUE field ){
-	Table *table = get_table( klass );
-	table->comparison_field=STR2CSTR( field );
-	return Qnil;
-}
 
 
 VALUE
@@ -512,10 +515,9 @@ DBTable_create( const std::string &name ){
 	rb_define_singleton_method(obj, "table", RB_METHOD(DBTable_singleton_table),0);
 	rb_define_singleton_method(obj, "pk_name", RB_METHOD(DBTable_singleton_pk_name),0);
 	rb_define_singleton_method(obj, "matching", RB_METHOD(DBTable_matching),1);
-	rb_define_singleton_method(obj, "all", RB_METHOD(DBTable_all),0);
-	rb_define_singleton_method(obj, "each", RB_METHOD(DBTable_all),0);
+	rb_define_singleton_method(obj, "all", RB_METHOD(DBTable_all),-1);
+	rb_define_singleton_method(obj, "each", RB_METHOD(DBTable_all),-1);
 	rb_define_singleton_method(obj, "matching_sql", RB_METHOD(DBTable_matching_sql),1);
-	rb_define_singleton_method(obj, "comparison_field=", RB_METHOD(DBTable_set_comparison_field),1);
 	rb_define_singleton_method(obj, "num_fields", RB_METHOD(DBTable_num_fields),0);
 	rb_define_singleton_method(obj, "field_index", RB_METHOD(DBTable_field_index),1);
 
@@ -527,14 +529,13 @@ DBTable_create( const std::string &name ){
 	rb_define_method(obj, "pk", RB_METHOD(DBTable_pk), 0);
 	rb_define_method(obj, "has_pk?", RB_METHOD(DBTable_has_pk), 0);
 	rb_define_method(obj, "pk_name", RB_METHOD(DBTable_pk_name), 0);
-	rb_define_method(obj, "<=>", RB_METHOD(DBTable_compare), 1);
+	rb_define_method(obj, "==", RB_METHOD(DBTable_compare), 1);
 	rb_define_method(obj, "fields_str", RB_METHOD(DBTable_fields_str), -1 );
 
 	rb_define_alias(obj, "db_pk", "pk");
 
 	rb_include_module( obj,rb_mComparable );
 	rb_include_module( obj, rb_mEnumerable );
-
 
 	return obj;
 }

@@ -31,6 +31,10 @@ class WebOrder <  DBTables::WebOrder
 	end
     end
 
+    def catgory
+	WebOrderCategory.new( category_id )
+    end
+
     def billing_address
 	@bill_addr=Address.new( bill_addr_id ) if ! @bill_addr
 	@bill_addr

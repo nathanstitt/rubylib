@@ -11,6 +11,10 @@ class WebOrderCategory <  DBTables::WebOrderCategory
 	super( var )
     end
 
+    def is_default?
+	db_pk == NEW_ORDER_CATEGORY_ID
+    end
+
     def WebOrderCategory::Default
 	WebOrderCategory.new( Array[ 1, 'New Orders' ] )
     end

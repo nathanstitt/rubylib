@@ -49,7 +49,7 @@ struct Field {
 typedef gnu::hash_map<std::string,Field,strhash> fields_t;
 
 struct Table {
-	Table( const std::string &n ) : comparison_field("db_pk"), db_name( n ), class_name( n ){
+	Table( const std::string &n ) : db_name( n ), class_name( n ){
 		class_name[0] = toupper( class_name[0] );
 		std::string::size_type pos = 0;
 		while ( pos != std::string::npos ){
@@ -64,7 +64,6 @@ struct Table {
 	std::string pk;
 	std::string pk_type;
 	std::string pk_seq;
-	std::string comparison_field;
 	std::string db_name;
 	std::string class_name;
 	fields_t fields;

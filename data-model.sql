@@ -685,6 +685,13 @@ create table web_order_category (
    name text not null
 );
 
+create sequence web_order_msgs_seq;
+create table web_order_msgs (
+   id int default nextval('web_order_msgs_seq')  primary key,
+   name text not null,
+   message text not null
+);
+
 create sequence web_order_seq;
 create table web_order (
   id int default nextval('web_order_seq')  primary key,
