@@ -1,4 +1,5 @@
 require 'www/cgi'
+require 'tempfile'
 
 class << CGI
     def remove_params

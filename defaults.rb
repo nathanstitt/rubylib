@@ -6,7 +6,7 @@ class DEF
     MANAGED_FILES_URL = '/mngd/'
     TEMPLATE_ROOT = '/home/nas/code/allmedweb/tmpl/'
     ACCESS_DENY_TEMPLATE = '/home/nas/code/allmedweb/tmpl/access_deny.html'
-
+    ITEM_IMG_PATH = '/home/nas/code/allmedweb/www/img/mngd/items/'
     HELP_EMAIL = 'help@allmed.net'
 
     HTTP_OK = 200

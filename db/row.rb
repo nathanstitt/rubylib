@@ -123,7 +123,7 @@ module Row
 	protected :hash_initialize
 
 	def id_initialize( id )
-	    self.send( "db_pk=", id)
+	    self.send( "db_pk=", id.to_i )
 	    sqlstmt = String.new( 'select ' )
 	    comma = DB::Comma.new
 	    for field in self.db_fields

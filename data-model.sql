@@ -38,7 +38,8 @@ CREATE TABLE web_file (
 	location text not null,
 	bytes int not null,
 	height int null,
-	width int null
+	width int null,
+	present_order int default 0
 );
 CREATE INDEX web_file_index1 ON web_file(file_type);
 CREATE INDEX web_file_index2 ON web_file(descrip);

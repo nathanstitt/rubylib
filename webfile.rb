@@ -40,14 +40,13 @@ class WebFile
     extend DB::Row
     DB_TABLE = 'web_file'
     DB_SEQ = 'web_file_seq'
-    DB_COLUMN_SPEC = 'web_file.id,web_file.file_type,web_file.descrip,web_file.location,web_file.bytes,web_file.height,web_file.width'
+    DB_COLUMN_SPEC = 'web_file.id,web_file.file_type,web_file.descrip,web_file.location,web_file.bytes,web_file.height,web_file.width,web_file.present_order'
 
     db_pk :id
-    db_rows :file_type, :descrip, :location, :bytes, :height, :width
+    db_rows :file_type, :descrip, :location, :bytes, :height, :width, :present_order
 
     def initialize( var,type = nil, descrip = nil, orig_name = nil )
-
-	if var.kind_of?( StringIO ) || var.kind_of?( File )
+	if var.kind_of?( StringIO ) || var.kind_of?( File )  || var.kind_of?( Tempfile )
 	    var = handle_new_file( var,type,descrip,orig_name )
 	end
 

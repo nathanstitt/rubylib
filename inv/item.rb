@@ -33,9 +33,9 @@ class Item
 	@categories
     end
 
-    def add_attribute( var)
+    def add_attribute( attr )
 	ia = Item_Attribute.new( DB.instance.insert \
-			   ('insert into item_attributes ( item, attribute, present_order ) values ( ' + db_pk.to_s + ',' + var.db_pk.to_s + ',0)', \
+			   ('insert into item_attributes ( item, attribute, present_order ) values ( ' + db_pk.to_s + ',' + attr.db_pk.to_s + ',0)', \
 			    INV::Item_Attribute::DB_SEQ ) \
 			   );
 	if  @attributes != nil
@@ -44,10 +44,10 @@ class Item
 	ia
     end
 
-    def rm_attribute( var )
-	DB.instance.exec( 'delete from item_attributes where item = ' + db_pk.to_s + ' and id = ' + var.db_pk.to_s );	
+    def rm_attribute( attr )
+	DB.instance.exec( 'delete from item_attributes where item = ' + db_pk.to_s + ' and id = ' + attr.db_pk.to_s );	
 	if  @attributes != nil
-	    @attributes.delete_if { |x| x.db_pk == var.db_pk }
+	    @attributes.delete_if { |x| x.db_pk == attr.db_pk }
 	end
     end
 
@@ -101,12 +101,55 @@ class Item
 	ret
     end
 
+    def move_file_up( file )
+	last = 0
+	for f in self.files
+	    $stderr.puts f.db_pk.to_s + " : " + file.db_pk.to_s + " : " + last.to_s
+	    if file.db_pk == f.db_pk
+		if last != 0
+		    DB.instance.exec( 'update web_file set present_order = ' + (last-1 ).to_s + ' where id=' + file.db_pk.to_s )
+		    $stderr.puts 'update web_file set present_order = ' + (last-1 ).to_s + ' where id=' + file.db_pk.to_s 
+		    self.read_files
+		    break
+		end
+	    end
+	    last = f.db_pk.to_i
+	end
+    end
+
+    def move_file_down( file )
+	last = 0
+	for f in self.files.reverse
+	    $stderr.puts f.db_pk.to_s + " : " + file.db_pk.to_s
+	    if file.db_pk == f.db_pk
+		if last != 0
+		    DB.instance.exec( 'update web_file set present_order = ' + (last+1 ).to_s + ' where id=' + file.db_pk.to_s )
+		    $stderr.puts 'update web_file set present_order = ' + (last+1 ).to_s + ' where id=' + file.db_pk.to_s 
+		    self.read_files
+		    break
+		end
+	    end
+	    last = f.db_pk.to_i
+	end
+    end
+
     def add_file( file )
 	DB.instance.exec( 'insert into item_file( web_file,item ) values ( ' + file.db_pk.to_s + ',' + db_pk.to_s + ' )' )
 	if @files != nil
 	    @files.push( file )
 	end
     end
+
+    def read_files
+	@files = Array.new
+	res = DB.instance.exec( 'select ' + WebFile::DB_COLUMN_SPEC + ' from ' + WebFile::DB_TABLE + ' where exists ( ' + \
+			       'select item_file.web_file from item_file where item_file.web_file = web_file.id and item_file.item = ' + \
+			       db_pk.to_s + ') order by web_file.present_order' );
+	res.each do | tuple |
+	    @files.push( WebFile.new( Util.DB2Hash( res, tuple ) ) )
+	end
+    end
+    protected :read_files
 
     def rm_file( file )
 	DB.instance.exec( 'delete from item_file where web_file = ' + file.db_pk.to_s + ' and item = ' + db_pk.to_s  )
@@ -117,17 +160,15 @@ class Item
 
     def files
 	if @files == nil
-	    @files = Array.new
-	    res = DB.instance.exec( 'select ' + WebFile::DB_COLUMN_SPEC + ' from ' + WebFile::DB_TABLE + ' where exists ( ' + \
-			     'select item_file.web_file from item_file where item_file.web_file = web_file.id and item_file.item = ' + db_pk.to_s + ')' );
-	    res.each do | tuple |
-		@files.push( WebFile.new( Util.DB2Hash( res, tuple ) ) )
-	    end
+	    read_files
 	end
 	@files
     end
 
     def destroy
+	for f in files
+	    f.destroy
+	end
 	DB.instance.exec( 'delete from item where id = ' + db_pk.to_s )
     end
 end

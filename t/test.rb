@@ -1,8 +1,9 @@
 #!/usr/bin/ruby -I/home/nas/code/allmedweb/lib -I/home/nas/code/allmedweb/ -C/home/nas/code/allmedweb
 
 require 'db'
+require 'defaults'
 
-srand
+
 
 #require 'test/unit'
 #require 'test/db'
@@ -14,6 +15,7 @@ srand
 #require 'test/inv_category'
 
 #require 'test/webfile.rb'
+
 
 
 
