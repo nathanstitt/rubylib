@@ -62,7 +62,7 @@ module Update
 		comments = arcust.comment,
 		tax_rate = arcust.tax,
 		salesman = arcust.salesmn,
-		tax_cert_expiration=sbt_date((arcust.texpdate)
+		tax_cert_expiration=sbt_date(arcust.texpdate)
 	    where
 	        users.code = arcust.custno and users.web_only = 'f'
 	    EOS
