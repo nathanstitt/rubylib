@@ -59,7 +59,7 @@ class CorpListDenied < Std
 	@user=user
     end
 end
-
+ 
 
 end # module Error
 
