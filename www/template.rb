@@ -52,6 +52,14 @@ class Template
 	end
     end
 
+    def output_all( http_header=true )
+	$r.std_header if http_header
+	header
+	output
+	footer
+        NAS::LocalConfig::HTTP_OK
+    end
+
     def compiled_contents
 	@compiled_file
     end

@@ -13,7 +13,7 @@ class Batch
     DB_TABLE = 'cc_batch'
     DB_SEQ = 'cc_batch_seq'
     DB_FIELDS = Array[ 'id','status','authorization_id','amount','TIMEtime_queued','complete','charging_authorization_id' ]
-
+    APPROVED = 'APPROVED'
     include DB::Row
 
     attr_accessor :authorization, :charging_authorization
@@ -30,7 +30,7 @@ class Batch
     end
 
     def approved?
-	self.status == 'APPROVED'
+	self.status == APPROVED
     end
 
     def charging_transaction

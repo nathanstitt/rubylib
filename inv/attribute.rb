@@ -45,11 +45,11 @@ class Attribute
 	    id = h['type_id'].to_i
 	end
 	case id
-	when DEF::ATTR_MULTI_CHOICE
+	when LocalConfig::ATTR_MULTI_CHOICE
 	    MultiChoiceAttribute.new( h )
-	when DEF::ATTR_NUM_PROMPT
+	when LocalConfig::ATTR_NUM_PROMPT
 	    NumberPromptAttribute.new( h )
-	when DEF::ATTR_TEXT_PROMPT
+	when LocalConfig::ATTR_TEXT_PROMPT
 	    TextPromptAttribute.new( h )
 	else
 	    nil
