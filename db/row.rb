@@ -92,16 +92,12 @@ module Row
 	    sqlstmt = String.new ( 'insert into ' + DB_TABLE + ' ( ' )
 	    comma = DB::Comma.new
 	    for field in self.db_fields
-		if self.send( field ).to_s.length > 0 
-		    sqlstmt += comma + field
-		end
+		sqlstmt += comma + field
 	    end
 	    comma.reset
 	    sqlstmt += " ) values ( "
 	    for field in self.db_fields
-		if self.send( field ).to_s.length > 0 
-		    sqlstmt += comma + DB.quote( self.send( field ) )
-		end
+		sqlstmt += comma + DB.quote( self.send( field ) )
 	    end
 	    sqlstmt += ' )'
 #	    puts sqlstmt
