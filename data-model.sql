@@ -59,6 +59,8 @@ CREATE TABLE item_file (
 create index item_file_indx1 on item_file(item);
 create unique index item_file_indx2 on item_file(web_file,item);
 
+
+
 CREATE SEQUENCE category_seq;
 CREATE TABLE category (
    id int default nextval('category_seq') primary key,
@@ -68,6 +70,7 @@ CREATE TABLE category (
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
    name text NOT NULL,
+   emblem_id int NULL REFERENCES web_file(id),
    short_descrip text NULL,
    long_descrip text NULL,
    present_order int default 0
@@ -129,28 +132,29 @@ CREATE INDEX sku_items_index2 ON sku_items(sku);
 CREATE INDEX sku_items_index3 ON sku_items(item);
 
 
+CREATE TABLE attribute_type (
+   id int not null  primary key,
+   name text NOT NULL
+);
+CREATE UNIQUE INDEX attribute_type_indx1 ON attribute_type(name);
+
+insert into attribute_type ( id,name ) values ( 1,'BOOL' );
+insert into attribute_type ( id,name ) values ( 2,'Multiple Choice' );
+insert into attribute_type ( id,name ) values ( 3,'Numberic Entry' );
+insert into attribute_type ( id,name ) values ( 4,'Textual Entry' );
+
 CREATE SEQUENCE attribute_seq;
 CREATE TABLE attribute (
    id int default nextval('attribute_seq')  primary key,
-   name text NOT NULL
-);
-
-
-
-CREATE SEQUENCE item_attributes_seq;
-CREATE TABLE item_attributes (
-   id int default nextval('item_attributes_seq')  primary key,
-   item int NOT NULL
-	REFERENCES item(id)
+   type_id int NOT NULL
+	REFERENCES attribute_type(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-   attribute int NOT NULL,
-   present_order int NOT NULL
+   name text NOT NULL
 );
-CREATE INDEX item_attributes_index1 ON item_attributes(item);
-CREATE UNIQUE INDEX item_attributes_index2 ON item_attributes(item,attribute);
-
+CREATE INDEX attribute_indx1 ON attribute(name);
+CREATE UNIQUE INDEX attribute_indx2 ON attribute(name,type);
 
 
 CREATE SEQUENCE attribute_value_seq;
@@ -165,6 +169,25 @@ CREATE TABLE attribute_value (
 );
 CREATE INDEX attribute_value_index1 ON attribute_value(attribute);
 CREATE UNIQUE INDEX attribute_value_index2 ON attribute_value(attribute,value);
+
+
+CREATE SEQUENCE item_attributes_seq;
+CREATE TABLE item_attributes (
+   id int default nextval('item_attributes_seq')  primary key,
+   item_id int NOT NULL
+	REFERENCES item(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+   attribute_id int NOT NULL,
+	REFERENCES attribute(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+   present_order int NOT NULL
+);
+CREATE INDEX item_attributes_index1 ON item_attributes( item_id );
+
 
 CREATE TABLE sku_attribute_value (
    sku int NOT NULL

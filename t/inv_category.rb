@@ -26,7 +26,8 @@ class INV_Category_test < Test::Unit::TestCase
 
     def test_parent
 	c = INV::Category.new( cat_hash )
-	assert_equal( c.parent, nil )
+	p = INV::Category.new( 0 )
+	assert_equal( c.parent.db_pk, p.db_pk )
     end
 
 
@@ -49,6 +50,28 @@ class INV_Category_test < Test::Unit::TestCase
 	assert_equal( cc1.parent.db_pk, cc2.db_pk )
     end
 
+    def test_emblem
+	c = INV::Category.new( cat_hash )
+	res = DB.instance.exec( 'select id,name from file_type limit 1' )
+	id = res.getvalue( 0,0 ).to_i
+	name = res.getvalue( 0,1 )
+	io = File.open("/home/nas/code/allmedweb/www/img/roses.jpg", "r")
+	ft = FileType.find( 'RGB Medium' )
+	assert_not_equal( ft, nil )
+	wf = WebFile.new( io,ft,'Roses','temp.jpg' )
+	i = INV::Item.new( item_hash );
+	c = INV::Category.new( cat_hash )
+	c.add_item( i )
+	assert_equal( c.items.length, 1 )
+	assert_equal( c.items[0].db_pk, i.db_pk )
+
+	c.emblem = wf
+	assert( wf.db_pk, c.emblem.db_pk )
+	ems = i.emblems
+	assert ( 1 , ems.length )
+	assert( wf.db_pk, ems.at(0).db_pk )
+    end
+
 
     def test_breadcrumb
 	c = INV::Category.new( cat_hash )
@@ -69,7 +92,7 @@ class INV_Category_test < Test::Unit::TestCase
 	assert_equal( cc1.parent.db_pk, cc2.db_pk )
 
 	crumbs = cc1.breadcrumb
-	assert_equal( 2, crumbs.length )
+	assert_equal( 3, crumbs.length )
 	
     end
 
@@ -102,7 +125,8 @@ class INV_Category_test < Test::Unit::TestCase
 
     def cat_hash
 	Hash[ \
-	    "name","General Merchandise" \
+	    "name","General Merchandise", \
+	    'parent_id',0 \
 	]
     end
     

@@ -101,6 +101,24 @@ class Item
 	ret
     end
 
+    def emblems
+	if @emblems == nil
+	    @emblems = Array.new
+	    for c in self.categories
+		e = c.emblem
+		@emblems.push( e ) if e != nil
+		p = c.parent
+		while p != nil
+		    e = c.emblem
+		    emblems.push( e ) if e != nil
+		    p = p.parent
+		end
+	    end
+	end
+	@emblems
+    end
+
+
     def move_file_up( file )
 	last = 0
 	for f in self.files

@@ -4,21 +4,30 @@ require 'delegate'
 
 module INV
 
-class Item_Attribute <  DelegateClass( Attribute )
-
+class ItemAttribute
     extend DB::Row
     DB_TABLE = 'item_attributes'
     DB_SEQ = 'item_attributes_seq'
+    DB_COLUMN_SPEC = 'item_attributes.item_id, item_attributes.attribute_id, item_attributes.present_order'
     db_pk :id
-    db_rows :present_order, :item, :attribute
-
-    def db_fields
-	Array['present_order','item','attribute']
-    end
+    db_rows :present_order, :item_id, :attribute_id, :value
 
     def initialize( var )
 	initialize_vars( var )
-	super( Attribute.new( attribute ) )
+	@attrib = Attribute.new( @attribute_id )
+
+    end
+
+    def attribute
+	@attrib
+    end
+
+    def name
+	@attrib.name
+    end
+
+    def type
+	@attrib.attr_type
     end
 
 end

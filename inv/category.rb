@@ -9,9 +9,9 @@ class Category
     extend DB::Row
     DB_TABLE = 'category'
     DB_SEQ = 'category_seq'
-    DB_COLUMN_SPEC = 'category.id, category.parent_id, category.name, category.present_order, category.short_descrip, category.long_descrip'
+    DB_COLUMN_SPEC = 'category.id, category.parent_id, category.name, category.emblem_id, category.present_order, category.short_descrip, category.long_descrip'
     db_pk :id
-    db_rows :parent_id, :name, :present_order, :short_descrip, :long_descrip
+    db_rows :parent_id, :name, :emblem_id, :present_order, :short_descrip, :long_descrip
 
     def initialize( var )
 	initialize_vars( var )
@@ -37,6 +37,26 @@ class Category
 	end
 	@breadcrumbs
     end
+
+    def emblem
+	if @emblem == nil && @emblem_id != nil
+	    @emblem = WebFile.new( @emblem_id )
+	end
+	@emblem
+    end
+
+    def emblem=( e )
+	@emblem = e
+	self.send( "emblem_id=", e.db_pk )
+    end
+
+    def rm_emble
+	@emblem = nil
+	@emblem_id = nil
+	DB.instance.exec( 'update catalog set emblem_id = null where id = ' + db_pk.to_s )
+    end
+
+
 
     def move_up
 	sqlstmt = 'SELECT present_order-1 from category where parent_id = ' + @parent_id.to_s + ' and present_order < ' + @present_order.to_s + ' limit 1 '

@@ -12,27 +12,12 @@ require 'defaults'
 #require 'test/inv_attribute'
 #require 'test/inv_attribute_value'
 #require 'test/inv_sku'
-#require 'test/inv_category'
-
-#require 'test/webfile.rb'
-
+require 'test/webfile.rb'
+require 'test/inv_category'
 
 
 
-class Foo
-    FFF = Hash[ \
-	'Home' => '/index.hms', \
-	'Catalog' => '/catalog.hms' ]
-	
-end
 
-class Tem < Foo
-    FFF = Foo::FFF
-
-    
-end
-
-puts Tem::FFF.keys
 
 __END__
 
