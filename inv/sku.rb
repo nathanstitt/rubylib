@@ -27,7 +27,7 @@ def INV::Price( sku, customer=nil )
     end
     ret=Money.new if ! ret
     if customer
-	NAS::Error::Log('0 PRICE',"#{sku.code} (#{sku.db_pk}), has 0 for price for customer #{customer.code}" )
+	NAS::Error::Log('0 PRICE',"#{sku.code} (#{sku.db_pk}), has 0 for price for customer #{customer.login}" )
     else
 	NAS::Error::Log('0 PRICE',"#{sku.code} (#{sku.db_pk}), has 0 for price for no customer caller is: #{caller}" )
     end
