@@ -18,7 +18,8 @@ class SalesOrderPDF
     end
 
     def print
-	`pdf2ps #{@filename} - | lp -h mushroom -d lexmark-up`
+	`pdf2ps #{@filename} - > /dev/lp0`
+	#| lp -h mushroom -d lexmark-up`
     end
 
     def display
@@ -90,7 +91,7 @@ class SalesOrderPDF
 	   if sku.shipped?
 #	       ship = 
 	   end
-	   show_sku_line(pdf,pos, sku.bin, sku.req,'_____  ' ,sku.code,sku.descrip,sku.unit_price,sku.ext_price)
+	   show_sku_line(pdf,pos, sku.bin, sku.req,'_____  ' ,sku.num,sku.descrip,sku.unit_price,sku.ext_price)
 	   if pos < 85
 	       pos = continued_new_page(pdf,so)
 	       show_sku_header(pdf,pos )
