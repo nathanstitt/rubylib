@@ -691,11 +691,12 @@ create table cc_authorizations (
 	name text not null,
 	avs text not null,
 	descrip text not null,
+	code text not null,
 	allmed_approved boolean not null,
 	charged_by text not null,
 	charged_from text not null,
 	date_recorded timestamp not null,
-	comments text null
+	comments text null,
 	card_id int null
 		REFERENCES cc_authorizations(id)
 		MATCH FULL
