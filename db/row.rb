@@ -1,7 +1,7 @@
 require 'db'
 require 'db/comma'
 require 'error'
-
+require 'www/request'
 
 class DB
 

@@ -4,7 +4,6 @@ require 'inv/attribute'
 
 class INV_SKU_test < Test::Unit::TestCase
 
-
     def setup
 	DB.instance.exec('delete from item');
 	DB.instance.exec("select setval('item_seq',1)");
@@ -28,8 +27,7 @@ class INV_SKU_test < Test::Unit::TestCase
 
 	s = INV::SKU.new( sku_hash )
 	assert_equal( s.db_pk, 2 )
-	
-	assert_equal( s.item,sku_hash['item'] )
+
 	assert_equal( s.code,sku_hash['code'] )
 	assert_equal( s.descrip,sku_hash['descrip'] )
 	assert_equal( s.um,sku_hash['um'] )
@@ -59,23 +57,22 @@ class INV_SKU_test < Test::Unit::TestCase
 
     def sku_hash
 	Hash[ \
-	    'item',2, \
 	    'code','0002', \
 	    'descrip','flashlight, black, white beam, w/90 flash per minute', \
-	    'um','each',
-	    'price1',1.85,
-	    'level1',1,
-	    'price2',1.75,
-	    'level2',2,
-	    'price3',1.65,
-	    'level3',3,
-	    'price4',1.55,
-	    'level4',4,
-	    'price5',1.45,
-	    'level5',5,
-	    'price6',1.35,
-	    'level6',6
-	]
+	    'um','each', \
+	    'price1',1.85, \
+	    'level1',1, \
+	    'price2',1.75, \
+	    'level2',2, \
+	    'price3',1.65, \
+	    'level3',3, \
+	    'price4',1.55, \
+	    'level4',4, \
+	    'price5',1.45, \
+	    'level5',5, \
+	    'price6',1.35, \
+	    'level6',6 \
+	];
     end
 
     def item_hash

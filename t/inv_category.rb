@@ -12,6 +12,12 @@ class INV_Category_test < Test::Unit::TestCase
 	DB.instance.exec("select setval('category_seq',1)");
     end
 
+    def teardown
+	DB.instance.exec('delete from category where parent_id is not null');
+	DB.instance.exec('delete from item_category');
+	DB.instance.exec('delete from item');
+	DB.instance.exec("select setval('category_seq',1)")
+    end
 
     def test_new_category
 	c = INV::Category.new( cat_hash )
@@ -41,6 +47,30 @@ class INV_Category_test < Test::Unit::TestCase
 	assert_equal( c.children.length, 0 )
 
 	assert_equal( cc1.parent.db_pk, cc2.db_pk )
+    end
+
+
+    def test_breadcrumb
+	c = INV::Category.new( cat_hash )
+
+	cc1 = INV::Category.new( cat_hash )
+
+	cc1.set_parent( c )
+
+	assert_equal( cc1.parent.db_pk, c.db_pk )
+
+	assert_equal( c.children.length, 1 )
+
+	cc2 = INV::Category.new( cat_hash )
+
+	cc1.set_parent( cc2 )
+	assert_equal( c.children.length, 0 )
+
+	assert_equal( cc1.parent.db_pk, cc2.db_pk )
+
+	crumbs = cc1.breadcrumb
+	assert_equal( 2, crumbs.length )
+	
     end
 
     def test_top_level_cats

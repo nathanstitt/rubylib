@@ -26,6 +26,18 @@ class Category
 	cats
     end
 
+    def breadcrumb
+	if @breadcrumbs == nil
+	    @breadcrumbs = Array.new
+	    c = self
+	    while c != nil
+		@breadcrumbs.push( c )
+		c = c.parent
+	    end
+	end
+	@breadcrumbs
+    end
+
     def move_up
 	sqlstmt = 'SELECT present_order-1 from category where parent_id = ' + @parent_id.to_s + ' and present_order < ' + @present_order.to_s + ' limit 1 '
 	neworder = DB.instance.singleval( sqlstmt )

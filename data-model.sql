@@ -16,6 +16,48 @@ CREATE TABLE item (
 );
 CREATE UNIQUE INDEX item_index1 ON item(code);
 
+CREATE SEQUENCE file_type_seq;
+CREATE TABLE file_type (
+	id int default nextval('item_seq') primary key,
+	name text NOT NULL
+);
+CREATE UNIQUE INDEX file_type_index1 ON file_type(name);
+
+insert into file_type(name) values ( 'RGB Thumbnail' );
+insert into file_type(name) values ( 'RGB Medium' );
+
+CREATE SEQUENCE web_file_seq;
+CREATE TABLE web_file (
+	id int default nextval('web_file_seq') primary key,
+	file_type int NOT NULL
+		REFERENCES file_type(id)
+		MATCH FULL
+		ON DELETE CASCADE
+		ON UPDATE CASCADE,
+	name text null,
+	location text not null,
+	bytes int not null,
+	height int null,
+	width int null
+);
+CREATE UNIQUE INDEX web_file_index1 ON web_file(file_type);
+
+CREATE SEQUENCE item_file_seq;
+CREATE TABLE item_file (
+  id int default nextval('item_file_seq') primary key,
+  web_file int not null
+    REFERENCES web_file(id)
+    MATCH FULL
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  item int NOT NULL
+    REFERENCES item(id)
+    MATCH FULL
+    ON DELETE CASCADE
+    ON UPDATE CASCADE	
+);
+create index item_file_indx1 on item_file(item);
+
 CREATE SEQUENCE category_seq;
 CREATE TABLE category (
    id int default nextval('category_seq') primary key,
@@ -68,7 +110,6 @@ CREATE TABLE sku (
    level6 int NOT NULL
 );
 CREATE UNIQUE INDEX sku_index1 ON sku(code);
-CREATE UNIQUE INDEX sku_index2 ON sku(item);
 
 CREATE TABLE sku_items (
    sku int NOT NULL

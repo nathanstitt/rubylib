@@ -13,6 +13,7 @@ class INV_Item_test < Test::Unit::TestCase
     def teardown
 	DB.instance.exec('delete from item');
 	DB.instance.exec("select setval('item_seq',1)");
+	DB.instance.exec('delete from category where parent_id is not null');
     end
 
     def item_hash
@@ -23,6 +24,7 @@ class INV_Item_test < Test::Unit::TestCase
 	    "long_descrip", "Gear-driven unit delivers 90 flashes per minute with the bulb mounted base down for longer life. Flash enhanced by a highly polished reflector. Complete with a 10-foot coiled cord with cigarette lighter plug, mounting plate and vinyl backview shield. Available in amber, blue or red."
 	]
     end
+
 
     def test_newitem
 
