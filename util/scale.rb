@@ -13,7 +13,7 @@ class Scale
     end
 
     def read
-	str=`#{LocalConfig::NAS_LIB_ROOT}util/scale #{LocalConfig::SCALE_PORT}`
+	str=`#{LocalConfig::NAS_LIB_ROOT}util/scale-prog #{LocalConfig::SCALE_PORT}`
 	@trust = ( str=~/GR/ )
 	@weight=str.to_f
     end

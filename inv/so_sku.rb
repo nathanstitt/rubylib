@@ -17,6 +17,10 @@ class SOSKU < DBTables::SoSku
 	qty_shipped.to_i == req.to_i
     end
 
+    def original
+    	SKU.find_one( code )
+    end
+
     def shipped?
 	nil == shipped_on
     end

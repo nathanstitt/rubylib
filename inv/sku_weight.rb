@@ -8,7 +8,7 @@ class SKU
 
 class Weight < DBTables::SkuWeight
 
-
+      BAD_CODES = ['MISC']
 
     def initialize( var )
 	super( var )
@@ -42,8 +42,9 @@ class Weight < DBTables::SkuWeight
 
 
     def Weight.set( sku, weight )
-	return nil if ! sku
-    	h= Hash['sku_id'=>sku.db_pk ]
+	return nil if ( ( ! sku ) || ( ! weight ) || ( weight <= 0.01 ) )
+	return nil if BAD_CODES.include?( sku.code.upcase )
+	h= Hash['sku_id'=>sku.db_pk ]
 	ws=Weight.matching( h )
 	if ws.empty?
 	   h['times_tried']=1
@@ -52,7 +53,7 @@ class Weight < DBTables::SkuWeight
 	else
 	    w=ws.first
 	    w.times_tried+=1
-	    if ( w.weight <= weight+1 ) && ( w.weight >= weight-1 )
+	    if ( weight >= w.weight+0.5 ) || ( weight <= w.weight-0.5 )
 		w.destroy
 	    end
 	end 

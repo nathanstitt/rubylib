@@ -239,6 +239,15 @@ class SKU
 	skus
     end
 
+    def SKU.find_one( code )
+    	ret=SKU.find( code,false )
+	if ret.empty?
+	   nil
+	 else
+	     ret.first
+	 end
+    end
+    
     def SKU.webonly
 	skus = Array.new
 	res = DB.instance.exec('select ' + fields + ' from ' + DB_TABLE + ' where webonly = \'t\'' )
