@@ -40,6 +40,7 @@ class Batch
 	    time_queued < to_date('#{last.strftime('%d%m%Y')}', 'DDMMYYYY') + interval '1 day'
 	and
 	    complete='t'
+	order by time_queued
 	EOS
 	res = DB.instance.exec( sql )
 	res.each do| row |
