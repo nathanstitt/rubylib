@@ -742,6 +742,19 @@ create table web_order (
 create index web_order_indx1 on web_order( category_id );
 create unique index web_order_indx2 on web_order( dupskilla,category_id );
 
+create table pending_authorizations (
+ pid int not null,
+ web_order_id int not null
+	REFERENCES web_order(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  ok boolean null,
+  message null text
+);
+
+
+
 create sequence web_order_sku_seq;
 create table web_order_sku(
   id int default nextval('sales_order_seq')  primary key,

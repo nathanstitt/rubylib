@@ -8,7 +8,7 @@ class Payment
 
 class CreditCard <  DBTables::CreditCards
 
-
+    attr_accessor :authorization
 
     def initialize(var)
 	super(var)
