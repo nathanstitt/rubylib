@@ -71,7 +71,6 @@ class SalesOrderPDF
    def make_pdf( so, filename )
 
        pdf = PDF.open( filename )
-   
 
        @times_roman = pdf.findfont("Times-Roman", "host", false)
        @times_bold = pdf.findfont("Times-Bold", "host", false)
@@ -167,6 +166,7 @@ class SalesOrderPDF
        @template = pdf.begin_template( PDF::LETTER_WIDTH, PDF::LETTER_HEIGHT )
        pdf.place_image(logo_image, 20, pos-50, 0.1)
        pdf.place_image(barcode_image, 480, pos-60, 0.1)
+
        if so.partial
 	   pdf.setfont(@times_bold, 16)
  	   pdf.show('THIS ORDER HAS PARTIAL SHIPMENT',140,pos-20 )
@@ -194,14 +194,14 @@ class SalesOrderPDF
        pdf.setfont(@times_bold, 14)
        make_horizontal_line( pdf,pos )
        pos -= 15
-       pdf.show('SO: ' + so.number, 20, pos).to_s
+       pdf.show("#{so.custno} #{so.number}", 20, pos).to_s
        pdf.show('Ship: ' + so.ship_method.to_s, 150, pos)
-       pdf.show('Terms: ' + so.payment_terms.to_s, 280, pos)
+       pdf.show('Terms: ' + so.payment_terms.to_s, 250, pos)
        pdf.show('Ordered: ' + so.taken_on.strftime("%m/%d/%Y"), 470, pos)
        pos -= 10
        make_horizontal_line( pdf,pos )
        pos -= 20
-       pdf.show( 'Billing: '+so.custno,50,pos )
+       pdf.show( 'Billing',50,pos )
        pdf.show( 'Shipping',400,pos )
 
        pdf.setfont(@times_roman, 12)

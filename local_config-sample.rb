@@ -81,6 +81,7 @@ module LocalConfig
     UPS_WORLDSHIP_IP           = '192.168.1.125'
     UPS_WORLDSHIP_PORT         = 4130
     PICKLIST_PRINTER_COMMAND   = 'lp -d printer'
+    PACKLIST_PRINTER_COMMAND   = 'lp -d printer'
 
     module SEARCH
 	CONFIG             = SITE_CONF + 'htdig.conf'
