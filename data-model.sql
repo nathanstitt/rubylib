@@ -246,10 +246,12 @@ CREATE TABLE attribute_value (
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-   value text NOT NULL
+   value text NOT NULL,
+   present_order int,
 );
 CREATE INDEX attribute_value_index1 ON attribute_value( attribute_id );
 CREATE UNIQUE INDEX attribute_value_index2 ON attribute_value( attribute_id,value );
+
 
 
 CREATE SEQUENCE item_attributes_seq;
@@ -283,6 +285,7 @@ CREATE TABLE sku_attribute_value (
 	ON UPDATE CASCADE
 );
 CREATE UNIQUE INDEX sku_attribute_value_index1 ON sku_attribute_value( sku, attribute_value );
+
 
 
 CREATE TABLE attribute_order (

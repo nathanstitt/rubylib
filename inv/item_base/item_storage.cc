@@ -29,7 +29,7 @@ static char sql[] = "select " \
 "sku.price5, sku.level5," \
 "sku.price6, sku.level6," \
 "attribute.name,  attribute.type_id, " \
-"attribute_value.attribute_id, attribute_value.value, " \
+"attribute_value.attribute_id, attribute_value.value, attribute_value.present_order," \
 "attribute_order.display_order as order " \
 "from "  \
 "attribute_order right join ( " \
@@ -354,6 +354,7 @@ item_storage::read_skus()
 	VALUE 	attribute_id = rb_str_new2("attribute_id");
 	VALUE 	value	     = rb_str_new2("value");
 
+
 	this->skus = rb_ary_new();
 
 	VALUE db = rb_eval_string("NAS::DB.instance.conn");
@@ -375,20 +376,20 @@ item_storage::read_skus()
 	bool end = false;
  	for ( i=0; i<10; ++i ){
  		if ( ! end && dest[i] != '\0' ) {
- 			sql[566+i] = dest[i];
+ 			sql[597+i] = dest[i];
 		} else {
 			end = true;
- 			sql[566+i] = ' ';
+ 			sql[597+i] = ' ';
 		}
  	}
 
 	end = false;
  	for ( i=0; i<10; ++i ){
  		if ( ! end && dest[i] != '\0' )
- 			sql[812+i] = dest[i];
+ 			sql[843+i] = dest[i];
  		else {
 			end = true;
- 			sql[812+i] = ' ';
+ 			sql[843+i] = ' ';
 		}
  	}
 
@@ -481,13 +482,18 @@ item_storage::read_skus()
 
 			if ( attribute_values.end() == attr_v_it ){
 
+				// if this attribute_value has an order associated with it
+				// add it to hash
+				if ( ! PQgetisnull( res,row,23 ) ) {
+					rb_hash_aset( hash, rb_str_new2("present_order"), INT2FIX( atoi( PQgetvalue(res,row,23 ) ) ) );
+				}
+
 				rb_hash_aset( hash,db_pk, INT2FIX( avid ) );
 
 				av = rb_funcall( attr_val, new_method,1,hash );	
 
 				attribute_values.insert( gnu::hash_map<int,VALUE>::value_type( avid,av ) );
 			} else {
-
 				av = attr_v_it->second;
 			}
 
@@ -512,8 +518,8 @@ item_storage::read_skus()
 				// if it does not then we default to one
 				unsigned int element=1;
 				// yes it does so reset our element varible to the proper order
-				if ( ! PQgetisnull( res,row,23 ) ) {
-					element = atoi( PQgetvalue(res,row,23 ) );
+				if ( ! PQgetisnull( res,row,24 ) ) {
+					element = atoi( PQgetvalue(res,row,24 ) );
 				}
 				// check and see if we need to enlarge our attr_order vector
 				if ( this->attr_order->size() <= element ) {

@@ -45,7 +45,7 @@ class Address
 	match = /.*(\d{5}-*\d*)\s*$/.match(line)
 	if match
 	    results.zip=match[1]
-	    match = /.*(\w{2})\W+/.match( line[ 0, match.begin(1) ] )
+	    match = /.*\s(\w+)\W+/.match( line[ 0, match.begin(1) ] )
 	    if match
 		results.state=match[1]
 		match =/\s*([\.|\w|\s]+)\W+/.match( line[ 0, match.begin(1) ] )

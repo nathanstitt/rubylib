@@ -9,11 +9,23 @@ module INV
 class AttributeValue
     DB_TABLE = 'attribute_value'
     DB_SEQ = 'attribute_value_seq'
-    DB_FIELDS = Array[ 'id','attribute_id', 'value']
+    DB_FIELDS = Array[ 'id','attribute_id', 'value', 'present_order' ]
+
+    attr_reader :present_order
+    attr_writer :ordered_item
+
     include DB::Row
 
     def initialize( var )
 	initialize_vars( var )
+    end
+
+    def present_order=( order )
+	if @ordered_item
+#	    DB.instance.exec(
+
+
+	end
     end
 
     def <=>( av )
