@@ -370,7 +370,6 @@ CREATE TABLE users (
   country text null,
   pricelevel int not null default 1,
   skulevel int not null default 0,
-  taxrate numeric(7,2) not null,
   credit_limit numeric(7,2) not null default '0',
   acct_balance numeric(7,2) not null default '0',
   payment_terms text not null default 'Immediate',

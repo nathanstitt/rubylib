@@ -39,10 +39,10 @@ class User <  Customer
     private :initialize
 
     def tax_rate
-	return taxrate if taxrate
-	return @tax_rate if @tax_rate
-	@tax_rate=NAS::SalesTax.get_rate( self.zip )
+	return self.tax_rate if self.tax_rate
+	return self.tax_rate = NAS::SalesTax.get_rate( self.zip )
     end
+
     def corp_member_acct
 	corp_member_accts.first
     end
