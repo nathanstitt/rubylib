@@ -70,6 +70,20 @@ class Category
 	@emblem_id = nil
     end
 
+    def set_items_category
+	if @items
+	    @items.each{ | item | item.current_category=self }
+	end
+    end
+
+    def move_item_up( item )
+	NAS::Util.MoveCollection( self.items, item, true )
+    end
+
+    def move_item_down( item )
+	NAS::Util.MoveCollection( self.items, item, false )
+    end
+
     def move_up
 	Util.MoveCollection( self.parent.children, self, true )
     end
@@ -86,18 +100,25 @@ class Category
 	if  ! @items
 	    @items = Array.new
 
-	    sql = 'select ' << Item.fields << ' from ' << Item::DB_TABLE << ' where exists( ' <<
-                  'select item.id from item_category where item_category.item = item.id and ' 
+	    sql = "select ic.present_order, #{Item.fields} from item_category ic, #{Item::DB_TABLE} where ic.item=item.id and ic.category=#{db_pk.to_s} "
+	    sql << 'and ( item.qty is null or item.qty > 0 ) ' if ! show_all
+	    sql <<  'and ic.category = ' << db_pk.to_s << ' order by ic.present_order asc'
 
-	    sql << '( item.qty is null or item.qty > 0 ) ' if ! show_all
 
-	    sql <<  'and item_category.category = ' << db_pk.to_s << ') order by present_order asc'
+
+# 	    sql = 'select ' << Item.fields << ' from ' << Item::DB_TABLE << ' where exists ( ' <<
+#                   'select item.id from item_category where item_category.item = item.id and ' 
+# 	    sql << '( item.qty is null or item.qty > 0 ) ' if ! show_all
+# 	    sql <<  'and item_category.category = ' << db_pk.to_s << ' order by item_category.present_order asc)'
 	    
 	    res = DB.instance.exec( sql )
 	    res.each do | tuple |
-		@items.push( INV::Item.new( Util.DB2Hash( res, tuple ) ) )
+		itm=INV::Item.new( Util.DB2Hash( res, tuple ) )
+		@items.push( itm )
+		itm.present_order=tuple.first.to_i
 	    end
 	end
+	set_items_category
 	@items
     end
 

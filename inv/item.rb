@@ -17,7 +17,7 @@ class Item < ItemBase
 
     DB_TABLE = 'item'
     DB_SEQ = 'item_seq'
-    DB_FIELDS = Array['id', 'title', 'short_descrip', 'long_descrip','qty', 'present_order' ]
+    DB_FIELDS = Array['id', 'title', 'short_descrip', 'long_descrip','qty']
     include DB::Row
 
     alias_method :name, :title
@@ -38,6 +38,22 @@ class Item < ItemBase
 
     def has_short_descrip?
 	self.short_descrip && ! self.short_descrip.empty?
+    end
+
+    def current_category=( cat )
+	@cur_cat=cat
+    end
+
+    def present_order=( new_order )
+	if @present_order
+	    $stderr.puts "update item_category set present_order=#{new_order.to_i} where category=#{@cur_cat.db_pk} and item=#{self.db_pk}"
+	    DB.instance.exec("update item_category set present_order=#{new_order.to_i} where category=#{@cur_cat.db_pk} and item=#{self.db_pk}")
+	end
+	@present_order = new_order
+    end
+
+    def present_order
+	@present_order
     end
 
     def rm_all_skus

@@ -43,7 +43,6 @@ CREATE TABLE item (
    short_descrip text NOT NULL,
    long_descrip text NOT NULL,
    webonly boolean NULL,
-   present_order int null,
    qty int null
 );
 CREATE INDEX item_index1 ON item(qty);
@@ -136,7 +135,8 @@ CREATE TABLE item_category (
 	REFERENCES category(id)
 	MATCH FULL
 	ON DELETE CASCADE
-	ON UPDATE CASCADE
+	ON UPDATE CASCADE,
+   present_order int null
 );
 CREATE INDEX item_category_index1 ON item_category(item);
 CREATE INDEX item_category_index2 ON item_category(category);
