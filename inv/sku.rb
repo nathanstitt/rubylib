@@ -8,7 +8,7 @@ class SKU
     DB_TABLE = 'sku'
     DB_SEQ = 'sku_seq'
     DB_FIELDS=Array['id','webonly', 'code', 'descrip', 'um', 'price1', 'level1', 'price2', 'level2', \
-	'price3', 'level3', 'price4', 'level4', 'price5', 'level5', 'price6', 'level6']
+	'price3', 'level3', 'price4', 'level4', 'price5', 'level5', 'price6', 'level6','discount']
     include DB::Row
 
     def initialize( var )
@@ -18,6 +18,10 @@ class SKU
 
     def qty
 	1
+    end
+
+    def returned?
+	false
     end
 
     def price( customer=nil )
@@ -200,6 +204,38 @@ class SKU
 	@items
     end
 
+    def total( customer=nil )
+	price( customer )
+    end
+
+    def formated_price( customer=nil )
+	sprintf( "%0.2f",price( customer ) )
+    end
+
+    def formated_total( customer=nil )
+	formated_price( customer )
+    end
+
+    def formated_undiscounted_price( customer=nil )
+	formated_price( customer )
+    end
+
+
+    def undiscounted_price( customer=nil )
+	price( customer )
+    end
+
+    def undiscounted_total( customer=nil )
+	price( customer )
+    end
+
+    def formated_undiscounted_total( customer=nil )
+	formated_price( customer )
+    end
+
+    def formated_discount
+	'0%'
+    end
 
     def SKU.find( code, fuzzy = true )
 	skus = Array.new

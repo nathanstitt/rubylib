@@ -11,7 +11,7 @@ class PendingSale
     end
 
     def add_sku( sku )
-	@skus.push(  sku  )
+	@skus.push(  INV::SaleSKU.new( self, sku )  )
     end
 
     def formated_subtotal
@@ -19,10 +19,9 @@ class PendingSale
     end
 
     def subtotal
-	
 	tot = 0.0
 	for s in @skus
-	    tot += s.subtotal
+	    tot += s.total
 	end
 	tot
     end
@@ -50,22 +49,15 @@ class PendingSale
 	throw 'Order already stored' if @stored
 	@stored = true
 	sale = ::INV::Sale.new( Hash[
-	    'customer_id' => customer.db_pk,
-	    'payment_id' => payment.db_pk,
-	    'subtotal' => subtotal,
-	    'tax' => tax,
-	] )
+				   'customer_id' => customer.db_pk,
+				   'payment_id' => payment.db_pk,
+				   'subtotal' => subtotal,
+				   'tax' => tax,
+				   'occured' => Time.new,
+			       ] )
 
 	for sku in @skus
-	    sql = 'insert into sale_skus ' + SaleSKU.fields + ' values ( ' +
-		sale.db_pk.to_s + ',' + 
-		DB.quote( sku.code ) + ',' + 
-		DB.quote( sku.descrip ) + ',' + 
-		DB.quote( sku.um ) + ',' +
-		sku.price.to_s + ',' +
-		sku.qty.to_s + ',' +
-		sku.discount.to_s + ')'
-	    DB.instance.exec( sql )
+	    sku.record( sale )
 	end
 	sale
     end

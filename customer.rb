@@ -12,6 +12,7 @@ class Customer
 
     def initialize( var )
 	initialize_vars( var )
+#puts 'New Customer: ' + var.to_s + ' : ' + company.to_s
     end
 
     def Customer.find( code )

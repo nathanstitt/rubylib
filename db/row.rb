@@ -9,16 +9,18 @@ class DB
 
 	def Row.append_features( obj )
 	    for field in obj::DB_FIELDS.slice(1..obj::DB_FIELDS.length)
-	
+		if field=~/TIME/
+		    field = field.gsub(/TIME/,'')
+		end
 		module_eval <<-"end_eval"
-		
+
 		def #{field}
 		    @#{field}
 		end
 
 		def #{field}=(val)
 		    @#{field}=val
-		    DB.instance.exec( 'update ' << table << ' set #{field}  = ' << DB.quote( val ) << ' where ' << db_pk_name << ' = ' <<  DB.quote( db_pk )  )
+		    DB.instance.exec( 'update ' + table + ' set #{field}  = ' + DB.quote( val ) + ' where ' + db_pk_name + ' = ' +  DB.quote( db_pk )  )
 		end
 
 
@@ -34,19 +36,22 @@ class DB
 	    module_eval <<-"end_eval"
 
 	    def obj.fields( skip_first=false )
-		first = true
-		s = String.new("")
+		comma = Comma.new
+		sqlstmt = String.new
 		for field in #{obj}::DB_FIELDS
-		    if first
-			first=false
-			if ! skip_first
-			    s << #{obj}::DB_TABLE << '.' << field 
-			end
+
+		    if field=~/TIME/
+			field = DB.epoch( field.gsub(/TIME/,'') )
 		    else
-			s << ',' << #{obj}::DB_TABLE << '.' << field 
+			field = #{obj}::DB_TABLE + '.' + field
+		    end
+		    if ( ! comma.printed? ) && ( skip_first )
+			skip_first = false
+		    else
+			sqlstmt += comma.to_s + field
 		    end
 		end
-		s
+		sqlstmt
 	    end
 
 	    end_eval
@@ -59,23 +64,11 @@ class DB
 	end
 
 	def fields( skip_first=false )
-	    first = true
-	    s = String.new("")
-	    for field in self.class::DB_FIELDS
-		if first
-		    first=false
-		    if ! skip_first
-			s << self.class::DB_TABLE << '.' << field 
-		    end
-		else
-		    s << ',' << self.class::DB_TABLE << '.' << field 
-		end
-	    end
-	    s
+	    self.class.fields( skip_first )
 	end
 
 	def destroy
-	    DB.instance.exec( 'delete from  ' << self.class::DB_TABLE << ' where ' << db_pk_name << ' = ' << db_pk.to_s )
+	    DB.instance.exec( 'delete from  ' + self.class::DB_TABLE + ' where ' + db_pk_name + ' = ' + db_pk.to_s )
 	end
 	protected :destroy
 
@@ -123,11 +116,17 @@ class DB
 	    sqlstmt = String.new( 'insert into ' + self.class::DB_TABLE + ' ( ' )
 	    comma = DB::Comma.new
 	    for field in self.class::DB_FIELDS
+		if field=~/TIME/
+		    field = field.gsub(/TIME/,'')
+		end
 		sqlstmt += comma + field if h.has_key?( field ) && self.send( field )
 	    end
 	    comma.reset
 	    sqlstmt += " ) values ( "
 	    for field in self.class::DB_FIELDS
+		if field=~/TIME/
+		    field = field.gsub(/TIME/,'')
+		end
 		sqlstmt += comma + DB.quote( self.send( field ) ) if h.has_key?( field ) && self.send( field )
 	    end
 	    sqlstmt += ' )'
@@ -137,12 +136,16 @@ class DB
 
 	def hash_initialize( h )
 	    found_all = true
+
 	    for field in self.class::DB_FIELDS.slice(1..self.class::DB_FIELDS.length)
+		if field=~/TIME/
+		    field = field.gsub(/TIME/,'')
+		end
 		if h.has_key?( field )
 		    if  h[ field ].kind_of? Array
 			self.send( "set_db_"+field, h[ field ].first )
 		    else
-			self.send( "set_db_"<<field, h[ field ] )
+			self.send( "set_db_"+field, h[ field ] )
 		    end
 		else
 		    found_all = false
@@ -153,15 +156,9 @@ class DB
 	protected :hash_initialize
 
 
-
 	def id_initialize( id )
 	    self.send( "db_pk=", id.to_i )
-	    sqlstmt = String.new( 'select ' )
-	    comma = DB::Comma.new
-	    for field in self.class::DB_FIELDS.slice(1..self.class::DB_FIELDS.length)
-		sqlstmt << comma.to_s << self.class::DB_TABLE << '.' << field
-	    end
-	    sqlstmt << ' from ' << self.class::DB_TABLE << ' where ' << db_pk_name << ' = ' << DB.quote( id )
+	    sqlstmt = 'select ' + fields(true) + ' from ' + self.class::DB_TABLE + ' where ' + db_pk_name + ' = ' + DB.quote( id )
 	    res = DB.instance.exec( sqlstmt )
 	    if res.status != PGresult::TUPLES_OK || res.num_tuples == 0
 		raise Error.new('Database Query Failed',sqlstmt )
@@ -169,8 +166,11 @@ class DB
 		row=res.result.first
 		i=0
 		for field in self.class::DB_FIELDS.slice(1..self.class::DB_FIELDS.length)
+		    if field=~/TIME/
+			field = field.gsub(/TIME/,'')
+		    end
 		    if  row[i] != nil
-			self.send( "set_db_" + field, row[ i ].send( DB.type( res.type( i ) ) )  )
+			self.send( "set_db_" + field, DB.convert( res.type( i ), row[ i ] ) )
 		    end
 		    i+=1
 		end

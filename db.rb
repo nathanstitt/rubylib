@@ -2,15 +2,6 @@ require 'postgres'
 require 'local_config'
 require 'singleton'
 
-class String
-    def to_b
-	if downcase[0] == 102
-	    false
-	else
-	    true
-	end
-    end
-end
 
 
 class DB 
@@ -18,10 +9,30 @@ class DB
     include Singleton
 
     attr_reader :last_sql
-    NUMERICOID = 1700
-    INT4OID = 23
-    TEXTOID = 25
-    BOOLOID = 16
+    NUMB_OID = 1700
+    INT4_OID = 23
+    TEXT_OID = 25
+    BOOL_OID = 16
+    TIME_OID = 701
+    DATE_OID = 1082
+    STRG_OID = 25
+
+    module Conv
+	def Conv.to_b( str )
+	    if str[0] == 102
+		false
+	    else
+		true
+	    end
+	end
+
+	def Conv.to_t( str )
+	    Time.at( str.to_i )
+	end
+
+
+    end
+
 
     def initialize
 	@conn = PGconn.connect( LocalConfig::DB::HOST,
@@ -31,73 +42,132 @@ class DB
 			       LocalConfig::DB::DB,
 			       LocalConfig::DB::USER,
 			       LocalConfig::DB::PASS )
+	@in_trans = false
     end
 
-  def seq_value( seq )
-      res = @conn.exec("select currval(" + DB.quote( seq ) + ")" )
-      res.getvalue(0,0).to_i;
-  end
+    def begin_transaction
+	if ! @in_trans
+	    @conn.exec( 'begin transaction' )
+	else
+	    raise 'Transaction already started'
+	end
+	@in_trans=true
+    end
 
-  def insert( sqlstmt, seq )
-      @conn.exec( sqlstmt )
-      seq_value( seq )
-  end
+    def commit_transaction
+	if @in_trans
+	    @conn.exec( 'commit transaction' )
+	else
+	    raise 'Transaction not started'
+	end
+	@in_trans=false
+    end
 
-  def exec( sql )
-      @last_sql = sql
-      @conn.exec( sql )
-  end
+    def abort_transaction
+	if @in_trans
+	    @conn.exec( 'abort transaction' )
+	else
+	    raise 'Transaction not started'
+	end
+	@in_trans=false
+    end
 
-  def DB.quote( val,surround=true )
-      if  val.kind_of? Numeric   	
-	  val.to_s
-      else
-	  if surround
-	      '\''+val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )+'\''
-	  else
-	      val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )
-	  end
-      end
-  end
+    def seq_value( seq )
+	res = @conn.exec("select currval(" + DB.quote( seq ) + ")" )
+	res.getvalue(0,0).to_i;
+    end
 
-  def DB.type( key )
-      if key == NUMERICOID
-	  'to_f'
-      elsif key == INT4OID
-	  'to_i'
-      elsif key == BOOLOID
-	  'to_b'
-      else
-	  'to_s'
-      end
-  end
+    def insert( sqlstmt, seq )
+	@conn.exec( sqlstmt )
+	seq_value( seq )
+    rescue PGError
+	@conn.exec( 'abort transaction' ) if @in_trans
+	raise $!
+    end
 
-  def singleval( sqlstmt )
-      @last_sql = sqlstmt
-      res = @conn.exec( sqlstmt )
-      if res.num_tuples > 0
-	  res.getvalue( 0, 0 ).send( DB.type( 0 ) )
-      else
-	  nil
-      end
-  end
+    def exec( sql )
+	@last_sql = sql
+	@conn.exec( sql )
+    rescue PGError
+	@conn.exec( 'abort transaction' ) if @in_trans
+	raise $!
+    end
+
+    def DB.quote( val,surround=true )
+	if  val.kind_of? Numeric   	
+	    val.to_s
+	else
+	    if surround
+		'\''+val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )+'\''
+	    else
+		val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )
+	    end
+	end
+    end
+
+    def DB.date_trunc( type, field )
+	'date_trunc(\'' + type + '\',' + field + ')'
+    end
+    
+    def DB.epoch( field )
+	'extract(epoch from ' + field + ') as ' + field
+    end
+
+    def DB.convert( oid_type, value )
+	case oid_type
+	when STRG_OID
+	    value
+	when INT4_OID
+	    value.to_i
+	when NUMB_OID
+	    value.to_f
+	when BOOL_OID
+	    if value[0] == 102
+		false
+	    else
+		true
+	    end
+	when TIME_OID
+	    Time.at( value.to_i )
+	when DATE_OID
+	    Time.at( value.to_i )
+	else
+	    value
+	end
+    end
+
+    def singleval( sqlstmt )
+	@last_sql = sqlstmt
+	res = @conn.exec( sqlstmt )
+	if res.num_tuples > 0
+	    DB.convert( res.type( 0 ), res.getvalue( 0, 0 ) )
+	else
+	    nil
+	end
+    rescue PGError
+	@conn.exec( 'abort transaction' ) if @in_trans
+	raise $!
+    end
 
 
-  def dump( sqlstmt )
-      res = @conn.exec( sqlstmt )
-      printf("\n%s rows\n",res.num_tuples )
-      for fld in res.fields
-	  printf("%-15s",fld)
-      end
-      printf("\n")
-      
-      res.result.each do |tupl|
-	  tupl.each do |fld|
-	      printf("%-15s",fld)
-	  end
-	  printf("\n")
-      end
-  end
+    def dump( sqlstmt )
+	res = @conn.exec( sqlstmt )
+	printf("\n%s rows\n",res.num_tuples )
+	for fld in res.fields
+	    printf("%-15s",fld)
+	end
+	printf("\n")
+	
+	res.result.each do |tupl|
+	    tupl.each do |fld|
+		printf("%-15s",fld)
+	    end
+	    printf("\n")
+	end
+    rescue PGError
+	@conn.exec( 'abort transaction' ) if @in_trans
+	raise $!
+    end
 
 end
 
