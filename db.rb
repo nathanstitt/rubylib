@@ -96,6 +96,7 @@ class DB
 	@conn.exec( sql )
     rescue PGError
 	@conn.exec( 'abort transaction' ) if @in_trans
+puts sql
 	raise $!
     end
 

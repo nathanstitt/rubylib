@@ -1,21 +1,15 @@
-require 'nas/db'
-require 'nas/db/row'
+require 'nas/dbtables/dbtables'
 
 module NAS
 
 module INV
 
-class SOSKU
-    DB_TABLE = 'so_sku'
-    DB_SEQ = 'so_sku_seq'
-    DB_FIELDS=Array['id','bin', 'req', 'num', 'descrip', 'unit_price', 'ext_price' ]
-    include DB::Row
+class SOSKU < DBTables::SoSku
 
     attr_accessor :shipped_on, :qty_shipped
 
-
     def initialize( var )
-	initialize_vars( var )
+	super( var )
     end
 
     def shipped_complete?

@@ -154,7 +154,7 @@ class SalesOrderPDF
        pos = 740
        logo_image = pdf.open_image_file('png','/home/nas/code/wh_upgrade/logo.png')
        tf = "/tmp/barcode#{$$}.png"
-       `barcode -g1140x800 -E -b #{so.db_pk.to_s} | convert  - #{tf}`
+       `barcode -g1140x800 -E -b #{so.pk.to_s} | convert  - #{tf}`
        barcode_image = pdf.open_image_file('png',tf)
        File.unlink( tf )
        @template = pdf.begin_template( PDF::LETTER_WIDTH, PDF::LETTER_HEIGHT )

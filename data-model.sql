@@ -594,9 +594,9 @@ create table sales_order (
 	MATCH FULL
 	ON DELETE SET NULL
 	ON UPDATE SET NULL,
-  taken_on date not null,
-  ship_method text not null,
-  payment_terms text not null,
+  taken_on date null,
+  ship_method text null,
+  payment_terms text null,
   ponum text null,
   sales_territory text null,
   non_tax_subtotal text null,
@@ -630,19 +630,12 @@ create table so_sku (
   unit_price text NULL,
   ext_price text NULL
 );
-
 create unique index so_sku_indx1 on so_sku(bin,req,num,descrip,unit_price,ext_price);
 
 
-create SEQUENCE so_sku_shipment_seq;
-create table so_sku_shipment (
-  id int default nextval('so_sku_shipment_seq') primary key,
-  occured timestamp null,
-  qty_shipped int null
-);
-
-
+create sequence so_sku_xref_seq;
 create table so_sku_xref(
+  id int default nextval('so_sku_xref_seq') primary key,
   sales_order_id int null
 	REFERENCES sales_order(id)
 	MATCH FULL
@@ -652,15 +645,22 @@ create table so_sku_xref(
 	REFERENCES so_sku(id)
 	MATCH FULL
 	ON DELETE CASCADE
-	ON UPDATE CASCADE,
-  shipped int null
-  	REFERENCES so_address(id)
-	MATCH FULL
-	ON DELETE SET NULL
-	ON UPDATE SET NULL
+	ON UPDATE CASCADE
 );
-
 CREATE INDEX so_sku_xref_indx1 ON so_sku_xref(sales_order_id,sales_sku_id);
+
+
+create table so_sku_shipment (
+  so_sku_id int not null
+	REFERENCES so_sku_xref(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  shipped int not null
+	references so_proc_step(id)
+	on update set null
+	on delete set null
+);
 
 
 create sequence credit_cards_seq;
