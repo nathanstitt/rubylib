@@ -1,13 +1,14 @@
 
 
 class DEF
-
-    MANAGED_FILES_PATH 	 = '/home/nas/code/allmedweb/www/mngd/'
+    
+    SITE_ROOT            = '/home/nas/code/allmedweb'
+    MANAGED_FILES_PATH 	 = SITE_ROOT + '/www/mngd/'
     MANAGED_FILES_URL 	 = '/mngd/'
-    TEMPLATE_ROOT 	 = '/home/nas/code/allmedweb/tmpl/'
-    ACCESS_DENY_TEMPLATE = '/home/nas/code/allmedweb/tmpl/access_deny.html'
-    ITEM_IMG_PATH 	 = '/home/nas/code/allmedweb/www/img/mngd/items/'
+    TEMPLATE_ROOT 	 = SITE_ROOT + '/tmpl/'
+    ACCESS_DENY_TEMPLATE = TEMPLATE_ROOT + 'access_deny.html'
     HELP_EMAIL 		 = 'help@allmed.net'
+    HTDOCS_ROOT          =  SITE_ROOT + '/www'
 
     HTTP_OK     = 200
     HTTP_404 	= 404
@@ -25,4 +26,5 @@ class DEF
     ROLE_SKU_MODIFY      = 3
     ROLE_CATEGORY_MODIFY = 4
     ROLE_ATTR_MODIFY     = 5
+    ROLE_USER_MODIFY     = 6
 end

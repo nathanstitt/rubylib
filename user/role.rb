@@ -1,12 +1,14 @@
 require 'db/row'
 require 'user.rb'
 
+class User
+
 class Role
 
-	DB_TABLE = 'roles'
-	DB_SEQ = 'roles_seq'
-	DB_FIELDS = Array[ 'id','name','description' ]
-	include DB::Row
+    DB_TABLE = 'roles'
+    DB_SEQ = 'roles_seq'
+    DB_FIELDS = Array[ 'id','name','description' ]
+    include DB::Row
 
     def initialize( var )
 	initialize_vars( var )
@@ -24,9 +26,11 @@ class Role
 	ret = Array.new
 	res =  DB.instance.exec( 'select ' << USER.fields << ' from users,users_roles where users.id = users_roles.user_id and users_roles.role_id  = ' << db_pk.to_s )
 	res.each do | tuple |
-	    ret.push( ID::User.new( Util.DB2Hash( res, tuple ) ) )
+	    ret.push( User.new( Util.DB2Hash( res, tuple ) ) )
 	end
 	ret
     end
 
 end # class roles
+
+end # class User

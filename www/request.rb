@@ -17,6 +17,7 @@ module WWW
 
 class Req < CGI
     attr_reader :header_sent, :uri
+    attr_writer :edit
 
     def initialize( r )
 	CGI.remove_params
@@ -39,6 +40,9 @@ class Req < CGI
 	@request.out
     end
 
+    def is_edit?
+	@edit
+    end
 
     def std_header
 	print "Content-Type: text/html\r\n\r\n" if  ! @header_sent 

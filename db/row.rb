@@ -110,7 +110,6 @@ class DB
 	private :db_pk=
 	
 	def ==( o )
-	    puts 'Comparing: ' << o.type.to_s << ' to ' << self.type.to_s << ' ' << db_pk.to_s << ' == ' << o.db_pk.to_s 	    if ( o )
 	    if o && o.is_a?( self.type ) && ( db_pk == o.db_pk )
 		true
 	    else
@@ -163,7 +162,7 @@ class DB
 	    end
 	    sqlstmt << ' from ' << self.type::DB_TABLE << ' where ' << db_pk_name << ' = ' << DB.quote( id )
 	    res = DB.instance.exec( sqlstmt )
-	    if res.status != DB::TUPLES_OK
+	    if res.status != PGresult::TUPLES_OK
 		raise Error.new('Database Query Failed',sqlstmt )
 	    else
 		row=res.result[0]
