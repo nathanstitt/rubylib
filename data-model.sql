@@ -192,7 +192,7 @@ CREATE TABLE sku_weight (
   times_tried int not null default 1
 );
 
-CREATE INDEX sku_weight_index1 ON barcode(sku_id);
+CREATE UNIQUE INDEX sku_weight_index1 ON sku_weight(sku_id);
 
 
 
@@ -588,38 +588,6 @@ create table my_list_collection(
 );
 
 
-create sequence ups_shipment_seq;
-create table ups_shipment(
-  id int default nextval('ups_shipment_seq') primary key,
-  print_id int not null,
-  sono char(35) not null,
-  custocde char(6) not null,
-  to_name char(35) not null,
-  is_residential char(1) not null,
-  to_street char(35) not null,
-  to_country char(50) not null default 'United States',
-  to_zip char(10) not null,
-  to_city char(30) not null,
-  to_state char(5) not null,
-  void_indicator char(1) not null default 'n',
-  service char(22) not null,
-  billing char(20) not null,
-  package_type char(15) not null,
-  package_weight char(5) not null,
-  from_name char(35) not null default 'Alliance Medical',
-  from_street char(35) not null default '8624 Rt C',
-  from_country char(50) not null default 'United States',
-  from_zip char(10) not null default '65053',
-  from_city char(30) not null default 'Lohman',
-  from_state char(5) not null default 'MO'
-);
-
-create table ups_tracking(
-  voided  char(1) not null,
-  print_id character(15),
-  tracking character(30)
-);
-
 create sequence so_address_seq;
 create table so_address(
   id int default nextval('so_address_seq')  primary key,
@@ -630,8 +598,6 @@ create table so_address(
   state text null,
   zip text null
 );
-
-
 
 create SEQUENCE so_proc_step_seq;
 create table so_proc_step (
