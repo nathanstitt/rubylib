@@ -34,14 +34,13 @@ module LocalConfig
 
     end
 
-    NAS_LIB_ROOT             = '/usr/local/lib/site_ruby/nas/'
+    NAS_LIB_ROOT = '/usr/local/lib/site_ruby/nas/'
 
-    YOUR_PAY_CERT_PATH='/home/nas/code/cc_process/cert.pem'
+    YOUR_PAY_CERT_PATH='/etc/your-pay.pem'
     YOUR_PAY_HOST='secure.linkpt.net'
     YOUR_PAY_PORT=1129
     YOUR_PAY_ID='1001116300'
 
-    TAX_UPDATE_FILE = '/home/nas/code/salestax/flat.txt'
     SBT_SERVER = 'sbt.office.allmed.net'
       
     LOCATION_NAME='Nathan\'s Development Computer'
@@ -50,6 +49,7 @@ module LocalConfig
     CASH_DRAWER_PORT = '/dev/null'
 
     SITE_ROOT            = '/home/nas/code/allmedweb'
+    TAX_UPDATE_FILE = SITE_ROOT + '/salestax/flat.txt'
    
     SITE_CONF            = SITE_ROOT + '/conf/'
     MANAGED_FILES_PATH 	 = SITE_ROOT + '/www/mngd/'
@@ -77,23 +77,21 @@ module LocalConfig
 
     module DB
 	DUMPS_LOCATION   = SITE_ROOT + '/db-dumps'
-	MASTER_SERVER    = 'nas.office.allmed.net'
+	MASTER_SERVER    = 'mushroom.office.allmed.net'
 	MASTER_USER      = 'backup'
 	MASTER_PASS      = 'nejiwj9'
 	MASTER_EXPORTS   = [
 	    [ 'table_update','id' ],
 	    [ 'sku','code'],
+	    [ 'customers','id'],
 	]
 
-	HOST = 'nas.office.allmed.net'
-#	HOST = '192.168.6.5'
-
+	HOST = ''
 	PORT = nil
 	OPTIONS = nil
 	TTY = nil
-	NAME = 'nas'
-#	NAME = 'allmed'
-	USER = 'nas'
+	NAME = 'allmed'
+	USER = 'allmed'
 	PASS = ''
     end
 
