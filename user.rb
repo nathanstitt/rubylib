@@ -1,8 +1,10 @@
 
-require 'db/row'
-require 'user/role'
-require 'user/option'
-require 'customer'
+require 'nas/db/row'
+require 'nas/user/role'
+require 'nas/user/option'
+require 'nas/customer'
+
+module NAS
 
 class AnonUser
     attr_reader :db_pk, :login, :password, :timeout, :company, :name, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon
@@ -192,8 +194,8 @@ class User
 	res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and lower(login) = ' <<  DB.quote( user ) )
 	if ! res.result.empty?
 	    fields = res.result.first
-	    passwd = passwd.crypt( fields[2] )
-	    if passwd == fields[2]
+	    passwd = passwd.crypt( fields[3] )
+	    if passwd == fields[3]
 		hash = Util.DB2Hash( res, fields )
 		ret = User.new( hash )
 		ret.ticket = ticket
@@ -213,3 +215,5 @@ class User
 
 end
 
+
+end # module NAS

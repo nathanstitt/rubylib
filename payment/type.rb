@@ -1,6 +1,8 @@
-require 'db'
-require 'db/row'
-require 'payment/methods'
+require 'nas/db'
+require 'nas/db/row'
+require 'nas/payment/methods'
+
+module NAS
 
 class Payment
 
@@ -35,5 +37,8 @@ class Type
 end
 
 
-end
+end # class Payment
+
+end # module NAS
+
 

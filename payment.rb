@@ -1,6 +1,7 @@
+require 'nas/db/row'
+require 'nas/payment/type'
 
-require 'db/row'
-require 'payment/type'
+module NAS
 
 class Payment
 
@@ -57,5 +58,6 @@ class Payment
 	destroy
     end
 
-
 end
+
+end # module NAS

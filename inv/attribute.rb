@@ -1,7 +1,9 @@
-require 'db/row'
 require 'delegate'
-require 'util'
-require 'inv/attribute_value'
+require 'nas/db/row'
+require 'nas/util'
+require 'nas/inv/attribute_value'
+
+module NAS
 
 module INV
 
@@ -113,10 +115,6 @@ class TextPromptAttribute < Attribute
 
 end
 
-
-
-
-
-
-
 end # module INV
+
+end # module NAS

@@ -1,4 +1,4 @@
-
+module NAS
 
 class DailyReceipt
     DB_TABLE = 'daily_receipts'
@@ -26,3 +26,6 @@ class DailyReceipt
     end
 
 end
+
+
+end # module NAS

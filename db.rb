@@ -1,14 +1,17 @@
 require 'postgres'
-require 'local_config'
 require 'singleton'
-require 'Money'
 
+require 'nas/local_config'
+require 'nas/money/Money'
+
+module NAS
 
 class DB 
     
     include Singleton
 
-    attr_reader :last_sql
+    attr_reader :last_sql, :conn
+
     NUMB_OID = 1700
     INT4_OID = 23
     TEXT_OID = 25
@@ -172,3 +175,4 @@ class DB
 end
 
 
+end # module nas

@@ -1,4 +1,5 @@
 
+module NAS
 
 class Error < Exception
     attr_reader :user_msg, :system_msg
@@ -17,3 +18,5 @@ class Error < Exception
 	to_s
     end
 end
+
+end # module nas

@@ -1,4 +1,6 @@
-require 'inv/sale'
+require 'nas/inv/sale'
+
+module NAS
 
 module INV
 
@@ -42,7 +44,7 @@ class PendingSale
 	throw 'Order already stored' if @stored
 
 	@stored = true
-	sale = ::INV::Sale.new( Hash[
+	sale = ::NAS::INV::Sale.new( Hash[
 				   'customer_id' => customer.db_pk,
 				   'subtotal' => subtotal,
 				   'tax' => tax,
@@ -76,4 +78,7 @@ class PendingSale
 
 end
 
-end
+end # module INV
+
+end # module NAS
+

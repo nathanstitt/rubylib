@@ -1,7 +1,9 @@
+require 'nas/inv/sale_sku'
+require 'nas/payment'
+require 'nas/customer'
 
-require 'inv/sale_sku'
-require 'payment'
-require 'customer'
+module NAS
+
 module INV
 
 class Sale
@@ -74,8 +76,8 @@ class Sale
 	@customer
     end
 
-
-
 end
 
-end
+end # module INV
+
+end # module NAS

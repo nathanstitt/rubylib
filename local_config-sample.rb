@@ -1,4 +1,4 @@
-
+module NAS
 
 module LocalConfig
 
@@ -44,5 +44,7 @@ module LocalConfig
     DISPLAY_POLE_PORT = '/dev/ttyS0'
     CASH_DRAWER_PORT = '/dev/lp0'
     
-end
+end # module LocalConfig
+
+end # module NAS
   

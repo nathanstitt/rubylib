@@ -1,5 +1,6 @@
 require 'test/unit'
-require 'user/role'
+require 'nas/user/role'
+require 'nas/customer'
 
 class Role_test < Test::Unit::TestCase
 
@@ -15,29 +16,27 @@ class Role_test < Test::Unit::TestCase
 
 
     def clear
-	DB.instance.exec('delete from users')
-	DB.instance.exec("insert into users (id,login,password) values (1,'nas','$1$YVLI8WRS$ncMLcRpp0q9ysRXq2QuS11')")
-	DB.instance.exec('delete from roles')
+	NAS::DB.instance.exec('delete from users')
+	NAS::DB.instance.exec("insert into users (id,email,login,password,customer_id) values (1,'foo@here.com','nas','$1$YVLI8WRS$ncMLcRpp0q9ysRXq2QuS11'," + NAS::Customer.find('ABBOTT').db_pk.to_s + ')')
+	NAS::DB.instance.exec('delete from roles where id>7')
     end
 
     def test_role
-
-	r = User::Role.new( Hash[ 'name','foo','description','a foo foo birdy' ] )
-
+	r = NAS::User::Role.new( Hash[ 'name','foo','description','a foo foo birdy' ] )
     end
 
 
     def test_users_roles
-	u = User.new( 1 )
+	u = NAS::User.new( 1 )
 	assert_equal( 0, u.roles.length )
 
-	r = User::Role.new( Hash[ 'name','foo','description','a foo foo birdy' ] )
-	r.add_user( u )
+	r = NAS::User::Role.new( Hash[ 'name','foo','description','a foo foo birdy' ] )
+	u.add_role( r )
 
-	u2 = User.new( 1 )
+	u2 = NAS::User.new( 1 )
 	assert_equal( 1, u2.roles.length )
-	r.rm_user( u2 )
-	u3 = User.new( 1 )
+	u.rm_role( r )
+	u3 = NAS::User.new( 1 )
 	assert_equal( 0, u3.roles.length )
     end
    

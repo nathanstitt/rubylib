@@ -1,6 +1,8 @@
 
-require 'inv/attribute'
-require 'inv/attribute_value'
+require 'nas/inv/attribute'
+require 'nas/inv/attribute_value'
+
+module NAS
 
 module INV
 
@@ -31,4 +33,6 @@ class AttributeDepends
 
 end
 
-end
+end # module INV
+
+end # module NAS

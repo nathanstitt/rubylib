@@ -1,5 +1,6 @@
+require 'nas/customer'
 
-require 'customer'
+module NAS
 
 class Payment
 
@@ -145,9 +146,9 @@ class GiftCertificate
 
 end
 
+end # module METHOD
 
+end # class Payment
 
+end # module NAS
 
-end
-
-end

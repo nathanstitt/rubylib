@@ -1,6 +1,3 @@
-
-
-
 require 'eruby'
 
 module WWW
@@ -26,6 +23,5 @@ class Template
     end
 
 end # class Template
-
 
 end # module WWW

@@ -1,6 +1,8 @@
-require 'db'
-require 'util'
-require 'inv/item'
+require 'nas/db'
+require 'nas/util'
+require 'nas/inv/item'
+
+module NAS
 
 module INV
 
@@ -167,5 +169,6 @@ class Category
 
 end
 
-
 end # module INV
+
+end # module NAS

@@ -1,5 +1,5 @@
 require 'test/unit'
-require 'user'
+require 'nas/user'
 
 class USER_test < Test::Unit::TestCase
 
@@ -15,13 +15,13 @@ class USER_test < Test::Unit::TestCase
 
 
     def clear
-	DB.instance.exec('delete from users')
-	DB.instance.exec("insert into users (id,login,password) values (1,'nas','OVM7upGW4zDe')") # passwd == foo
-	DB.instance.exec('delete from roles')
+	NAS::DB.instance.exec('delete from users')
+	NAS::DB.instance.exec("insert into users (id,email,login,password,customer_id) values (1,'foo@here.com','nas','$1$YVLI8WRS$ncMLcRpp0q9ysRXq2QuS11'," + NAS::Customer.find('ABBOTT').db_pk.to_s + ')')
+	NAS::DB.instance.exec('delete from roles where id>7')
     end
 
     def test_user
-	u = User.new( 1 )
+	u = NAS::User.new( 1 )
 	assert_equal( 1, u.db_pk )
 	
 
@@ -29,12 +29,12 @@ class USER_test < Test::Unit::TestCase
 
 
     def test_users_roles
-	u = User.new( 1 )
+	u = NAS::User.new( 1 )
 	assert_equal( 0, u.roles.length )
 
-	r = User::Role.new( Hash[ 'name','foo','description','a foo foo birdy' ] )
-	r.add_user( u )
-	u2 = User.new( 1 )
+	r = NAS::User::Role.new( Hash[ 'name','foo','description','a foo foo birdy' ] )
+	u.add_role( r )
+	u2 = NAS::User.new( 1 )
 	assert_equal( 1, u2.roles.length )
 
     end
@@ -42,15 +42,15 @@ class USER_test < Test::Unit::TestCase
 
 
     def test_password 
-	u = User.new( 1 )
+	u = NAS::User.new( 1 )
 	u.password = 'foo'
 
-	u2 = User.login( u.login,u.password,'arandomstring')
+	u2 = NAS::User.login( u.login,u.password,'arandomstring')
 
 	assert_not_nil( u2 )
 
-	u3 = User.login( u.login,'wrongpassword','arandomstring')
-	assert_nil( u3 )
+	u3 = NAS::User.login( u.login,'wrongpassword','arandomstring')
+	assert_equal( NAS::User::ANON_USER, u3 )
     end
 
 end

@@ -1,7 +1,9 @@
-require 'db'
-require 'db/comma'
-require 'error'
-require 'www/request'
+require 'nas/db'
+require 'nas/db/comma'
+require 'nas/error'
+require 'nas/www/request'
+
+module NAS
 
 class DB
 
@@ -183,4 +185,5 @@ end # module Row
 
 end # class DB
 
+end # module NAS
 __END__

@@ -35,4 +35,7 @@ class SKUSummary
 
 end
 
-end
+end # module INV
+
+end # module NAS
+

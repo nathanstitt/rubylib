@@ -1,10 +1,9 @@
+require 'nas/www/templates'
+require 'nas/webfile'
 
-
-require 'www/templates'
-require 'webfile'
+module NAS
 
 module WWW
-
 
 class DEF
 
@@ -26,9 +25,10 @@ class DEF
     IMG_UP_ARROW         = WebFile.new( 4 )
     IMG_DOWN_ARROW       = WebFile.new( 5 )
 
-
-
 end
 
 
-end
+end # module WWW
+
+end # module NAS
+

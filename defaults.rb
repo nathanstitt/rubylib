@@ -1,6 +1,7 @@
 
-require 'user'
+require 'nas/user'
 
+module NAS
 
 class DEF
 
@@ -36,3 +37,5 @@ class DEF
 
     OP_HIDE_IMG          = 1
 end
+
+end # module nas

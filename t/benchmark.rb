@@ -1,4 +1,4 @@
-#!/usr/bin/ruby -I/home/nas/code/allmedweb/lib
+#!/usr/bin/ruby
 
 require "benchmark"
 include Benchmark

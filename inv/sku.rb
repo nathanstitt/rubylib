@@ -1,6 +1,8 @@
-require 'db'
-require 'inv/item'
-require 'inv/attribute'
+require 'nas/db'
+require 'nas/inv/item'
+require 'nas/inv/attribute'
+
+module NAS
 
 module INV
 
@@ -248,3 +250,5 @@ class SKU
 end
 
 end # module inv
+
+end # module NAS

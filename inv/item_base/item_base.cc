@@ -45,11 +45,9 @@ ItemBase_new( VALUE argc, VALUE *argv, VALUE self ){
 static VALUE
 ItemBase_init( VALUE self, VALUE obj )
 {
-
-
 	item_storage *item;
  	Data_Get_Struct(self, item_storage, item);
-	item->read_skus( FIX2INT(obj) );
+	item->read_skus( NUM2INT(obj) );
 	return self;
 }
 

@@ -1,6 +1,7 @@
 
-module INV
+module NAS
 
+module INV
 
 class Search
 
@@ -92,5 +93,6 @@ class Search
 
 end
 
-
 end # module INV
+
+end # module NAS

@@ -1,27 +1,27 @@
 require 'test/unit'
-require 'db'
+require 'nas/db'
 
 class DB_test < Test::Unit::TestCase
 
     def test_singleton
-	assert_same( DB.instance,DB::DB.instance );
-	DB::DB.instance.inspect 
+	assert_same( NAS::DB.instance,NAS::DB.instance );
+	NAS::DB.instance.inspect 
     end
 
     def test_connect
 	assert_nothing_thrown(nil) {
-	    DB::DB.instance
+	    NAS::DB.instance
 	}
     end
 
     def test_quote
 	s = String.new('sdfa\"fdas')
-	assert_equal('\'sdfa\\\'fdas\'', DB::DB.quote('sdfa\'fdas') )
-	assert_equal('\'sdfafdas\'', DB::DB.quote('sdfafdas') )
+	assert_equal('\'sdfa\\\'fdas\'', NAS::DB.quote('sdfa\'fdas') )
+	assert_equal('\'sdfafdas\'', NAS::DB.quote('sdfafdas') )
     end
 
     def test_seq
-	d = DB::DB.instance
+	d = NAS::DB.instance
 	d.exec("create sequence db_seq" )
 	d.exec("create table db_tester( id integer default nextval('db_seq') primary key, col1 text)")
 	d.exec("insert into db_tester( col1 ) values ( 'foo' )" )
@@ -34,7 +34,7 @@ class DB_test < Test::Unit::TestCase
     end
 
     def test_insert
-	d = DB::DB.instance
+	d = NAS::DB.instance
 	d.exec("create sequence db_seq" )
 	d.exec("create table db_tester( id integer default nextval('db_seq') primary key, col1 text)")
 

@@ -1,6 +1,8 @@
-require 'user'
-require 'db'
-require 'util'
+require 'nas/user'
+require 'nas/db'
+require 'nas/util'
+
+module NAS
 
 class Customer 
 
@@ -24,3 +26,5 @@ class Customer
     end
 
 end
+
+end # module NAS

@@ -1,9 +1,10 @@
 
-require 'db/row'
-require 'inv/attribute'
+require 'nas/db/row'
+require 'nas/inv/attribute'
+
+module NAS
 
 module INV
-
 
 class AttributeValue
     DB_TABLE = 'attribute_value'
@@ -59,3 +60,5 @@ class AttributeValue
 end
 
 end # module INV
+
+end # module NAS

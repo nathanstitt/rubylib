@@ -1,20 +1,20 @@
 require 'test/unit'
-require 'inv/item'
-require 'inv/attribute'
+require 'nas/inv/item'
+require 'nas/inv/attribute'
 
 class INV_Item_test < Test::Unit::TestCase
 
 
     def setup
-	DB.instance.exec('delete from item');
-	DB.instance.exec("select setval('item_seq',1)");
+	NAS::DB.instance.exec('delete from item');
+	NAS::DB.instance.exec("select setval('item_seq',1)");
     end
 
     def teardown
-	DB.instance.exec('delete from item');
-	DB.instance.exec("select setval('item_seq',1)");
-	DB.instance.exec('delete from category where parent_id is not null');
-	DB.instance.exec('delete from attribute' )
+	NAS::DB.instance.exec('delete from item');
+	NAS::DB.instance.exec("select setval('item_seq',1)");
+	NAS::DB.instance.exec('delete from category where parent_id is not null');
+	NAS::DB.instance.exec('delete from attribute' )
     end
 
     def item_hash
@@ -29,7 +29,7 @@ class INV_Item_test < Test::Unit::TestCase
 
     def test_newitem
 
-	i = INV::Item.new( item_hash  );
+	i = NAS::INV::Item.new( item_hash  );
 	assert_equal( i.db_pk, 2 )
 
     rescue PGError # just ignore this for testing purposes.. the important thing is that the sequence works
@@ -37,11 +37,10 @@ class INV_Item_test < Test::Unit::TestCase
     end
 
     def test_new_loaded
-
 	self.test_newitem;
-	i = INV::Item.new( item_hash  );
-	i2 = INV::Item.new ( i.db_pk )
-	assert_equal( i2.db_pk, 2 )
+	i = NAS::INV::Item.new( item_hash  );
+	i2 = NAS::INV::Item.new( i.db_pk )
+	assert_equal( i2.db_pk, 3 )
 	assert_equal( i2.title, item_hash['title'] )
 	assert_equal( i2.short_descrip,item_hash['short_descrip'] )
 	assert_equal( i2.long_descrip, item_hash['long_descrip'] )
@@ -51,10 +50,10 @@ class INV_Item_test < Test::Unit::TestCase
     end
 
     def test_add_attribute
-	a = INV::Attribute.find( Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ] );
+	a = NAS::INV::Attribute.find( Hash[ 'name', 'color','type_id',NAS::DEF::ATTR_MULTI_CHOICE ] );
 	assert_equal( a.name, 'color' )
 
-	i = INV::Item.new( item_hash  )
+	i = NAS::INV::Item.new( item_hash  )
 	assert_equal( i.attributes.length, 0 )
 	i.add_attribute( a )
 	assert_equal( i.attributes.length, 1 )
@@ -65,16 +64,16 @@ class INV_Item_test < Test::Unit::TestCase
 
 
     def test_attributes
-	h = Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ]
-	a = INV::Attribute.find( h );
+	h = Hash[ 'name', 'color','type_id',NAS::DEF::ATTR_MULTI_CHOICE ]
+	a = NAS::INV::Attribute.find( h );
 	assert_equal( a.name, 'color' )
 
-	i = INV::Item.new( item_hash  )
+	i = NAS::INV::Item.new( item_hash  )
 	i.add_attribute( a )
 
 	attribs = i.attributes
 
-	assert_equal ( attribs.length, 1 )
+	assert_equal( attribs.length, 1 )
 	a2 = attribs.shift
 
 	assert_equal( a.name, a2.name )
@@ -82,8 +81,8 @@ class INV_Item_test < Test::Unit::TestCase
     end
 
     def test_categories
-	i = INV::Item.new( item_hash )
-	c = INV::Category.new( Hash[ \
+	i = NAS::INV::Item.new( item_hash )
+	c = NAS::INV::Category.new( Hash[ \
 				  "parent",'', \
 				  "name","General Merchandise" \
 			      ] );
@@ -96,11 +95,11 @@ class INV_Item_test < Test::Unit::TestCase
 
     def test_web_file
 	io = File.open("/home/nas/code/allmedweb/www/img/roses.jpg", "r")
-	ft = FileType.find( 'RGB Medium' )
+	ft = NAS::FileType.find( 'RGB Medium' )
 	assert_not_equal( ft, nil )
-	wf = WebFile.new( io,ft,'Roses','temp.jpg' )
+	wf = NAS::WebFile.new( io,ft,'Roses','temp.jpg' )
 
-	i = INV::Item.new( item_hash )
+	i = NAS::INV::Item.new( item_hash )
 
 	i.add_file( wf )
 	assert_equal( i.files.length, 1 )

@@ -320,7 +320,7 @@ item_storage::read_skus( int new_id )
 	id = new_id;
 	this->skus = rb_ary_new();
 
-	VALUE db = rb_eval_string("DB.instance");
+	VALUE db = rb_eval_string("NAS::DB.instance.conn");
 	Data_Get_Struct(db, PGconn, this->conn);
 
 	int i,row;

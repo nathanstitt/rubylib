@@ -2,6 +2,12 @@
 ;; If you want to create a file, first visit that file with C-x C-f,
 ;; then enter the text in that file's own buffer.
 
+
+(defun my-save-and-compile ()
+  (interactive "")
+  (save-buffer 0)
+  (compile "cd /usr/local/lib/site_ruby/nas/t && ./test.rb"))
+
 ;(defun my-full-save-and-compile ()
 ;  (interactive "")
 ;  (save-buffer 0)

@@ -1,4 +1,4 @@
-
+module NAS
 
 class Util
 
@@ -54,3 +54,6 @@ class Util
 	return sprintf( "%.2f", sku.price1.to_f )
     end
 end
+
+
+end # module NAS

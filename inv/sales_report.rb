@@ -1,11 +1,13 @@
-require 'pdf/ezwriter'
-require 'inv/sale'
-require 'www/cgi'
-require 'payment'
-require 'inv/sales_summary'
-require 'inv/sale_sku_return'
-require 'inv/sku_summary'
-require 'daily_receipts'
+require 'nas/pdf/ezwriter'
+require 'nas/inv/sale'
+require 'nas/www/cgi'
+require 'nas/payment'
+require 'nas/nas/inv/sales_summary'
+require 'nas/inv/sale_sku_return'
+require 'nas/inv/sku_summary'
+require 'nas/daily_receipts'
+
+module NAS
 
 module INV
 
@@ -77,7 +79,7 @@ class SalesReport
 	@date = date
 
 	@receipt = DailyReceipt.find_on_date( date )
-	@sales=INV::Sale.find_on_date( date )
+	@sales=NAS::INV::Sale.find_on_date( date )
 	@sales_summary = INV::SalesSummary.new( @sales )
 	@returns_summary = INV::SKUSummary.new( Array.new )
 	@returns =  INV::SaleSKUReturn.find_on_date( date )
@@ -213,4 +215,7 @@ EOT
 end
 
 
-end
+end # module INV
+
+end # module NAS
+

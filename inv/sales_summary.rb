@@ -4,8 +4,6 @@ module INV
 
 class SalesSummary
 
-
-
     def initialize( sales )
 	@sales = sales
     end
@@ -57,4 +55,6 @@ class SalesSummary
 end
 
 
-end
+end # module INV
+
+end # module NAS

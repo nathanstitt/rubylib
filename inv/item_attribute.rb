@@ -1,6 +1,8 @@
-require 'db/row'
-require 'inv/attribute'
+require 'nas/db/row'
+require 'nas/inv/attribute'
 require 'delegate'
+
+module NAS
 
 module INV
 
@@ -33,3 +35,5 @@ class ItemAttribute
 end
 
 end # module INV
+
+end # module NAS

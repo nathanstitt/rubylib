@@ -1,12 +1,14 @@
-require 'inv/item_attribute'
-require 'inv/category'
-require 'inv/attribute'
-require 'inv/attribute_value'
-require 'inv/sku'
-require 'inv/item_base/ItemBase'
-require 'db'
-require 'util'
+require 'nas/inv/item_attribute'
+require 'nas/inv/category'
+require 'nas/inv/attribute'
+require 'nas/inv/attribute_value'
+require 'nas/inv/sku'
+require 'nas/inv/item_base/ItemBase'
+require 'nas/db'
+require 'nas/util'
 
+
+module NAS
 
 module INV
 
@@ -20,7 +22,7 @@ class Item < ItemBase
     alias_method :name, :title
     def initialize( var )
 	initialize_vars( var )
-	super( db_pk )
+	super( db_pk.to_i )
     end
 
     def add_sku( sku )
@@ -309,3 +311,5 @@ class Item < ItemBase
 end
 
 end # module inv
+
+end # module NAS

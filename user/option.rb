@@ -1,6 +1,8 @@
-require 'db/row'
-require 'user.rb'
+require 'nas/db/row'
+require 'nas/user.rb'
 require 'delegate'
+
+module NAS
 
 class User
 
@@ -96,4 +98,8 @@ $stderr.puts user.db_pk
 	    DB.instance.exec( 'delete from user_options where id = ' + db_pk.to_s )
 	end
     end # class Option
+
 end # class User
+
+
+end # module NAS

@@ -1,6 +1,8 @@
-require 'db'
-require 'inv/item'
-require 'inv/attribute'
+require 'nas/db'
+require 'nas/inv/item'
+require 'nas/inv/attribute'
+
+module NAS
 
 module INV
 
@@ -237,3 +239,5 @@ $stderr.puts val.to_s
     end # class UserCart
 
 end # module INV
+
+end # module NAS

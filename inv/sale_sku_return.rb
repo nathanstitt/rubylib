@@ -1,6 +1,6 @@
+module NAS
 
 module INV
-
 
 class SaleSKUReturn    
     DB_TABLE = 'sale_sku_returns'
@@ -38,4 +38,6 @@ class SaleSKUReturn
     end
 end
 
-end
+end # module INV
+
+end # module NAS

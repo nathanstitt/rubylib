@@ -1,6 +1,8 @@
-
 raise "Please, use ruby1.5.4 or later." if RUBY_VERSION < "1.5.4"
 require 'English'
+
+module NAS
+
 module WWW
 
 class CGI
@@ -560,6 +562,7 @@ class CGI
 
 end
 
-
-
 end
+
+end # module NAS
+

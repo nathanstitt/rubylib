@@ -1,7 +1,7 @@
-require 'www/cgi'
+require 'nas/www/cgi'
 require 'tempfile'
 
-
+module NAS
 
 module WWW
 
@@ -115,3 +115,5 @@ end
 
 
 end # module WWW
+
+end # module NAS

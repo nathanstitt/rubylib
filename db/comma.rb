@@ -1,3 +1,6 @@
+
+module NAS
+
 class DB
 
 class Comma
@@ -37,4 +40,6 @@ class Comma
     end
 end
 
-end
+end # class DB
+
+end # module NAS

@@ -1,6 +1,7 @@
-require 'db/row'
-require 'user.rb'
+require 'nas/db/row'
+require 'nas/user.rb'
 
+module NAS
 
 class User
 
@@ -48,3 +49,5 @@ class Role
 end # class roles
 
 end # class User
+
+end # module NAS

@@ -1,7 +1,11 @@
-require 'db'
-require 'db/row'
 require 'stringio'
-require 'image_size'
+
+require 'nas/db'
+require 'nas/db/row'
+require 'nas/image_size'
+
+
+module NAS
 
 class FileType
     DB_TABLE = 'file_type'
@@ -36,7 +40,7 @@ class FileType
     end
 end
 
-require 'defaults'
+require 'nas/defaults'
 
 class WebFile 
     DB_TABLE = 'web_file'
@@ -127,3 +131,4 @@ class WebFile
 end
 
 
+end # module NAS

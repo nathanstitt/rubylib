@@ -1,43 +1,43 @@
 require 'test/unit'
-require 'inv/sku'
-require 'inv/attribute'
+require 'nas/inv/sku'
+require 'nas/inv/attribute'
 
 class INV_SKU_test < Test::Unit::TestCase
 
     def setup
-	DB.instance.exec('delete from item');
-	DB.instance.exec("select setval('item_seq',1)");
+	NAS::DB.instance.exec('delete from item');
+	NAS::DB.instance.exec("select setval('item_seq',1)");
 
-	DB.instance.exec('delete from sku');
-	DB.instance.exec("select setval('sku_seq',1)");
+	NAS::DB.instance.exec('delete from sku');
+	NAS::DB.instance.exec("select setval('sku_seq',1)");
     end
 
     def teardown
-	DB.instance.exec('delete from item');
-	DB.instance.exec("select setval('item_seq',1)");
+	NAS::DB.instance.exec('delete from item');
+	NAS::DB.instance.exec("select setval('item_seq',1)");
 
-	DB.instance.exec('delete from sku');
-	DB.instance.exec("select setval('sku_seq',1)");
+	NAS::DB.instance.exec('delete from sku');
+	NAS::DB.instance.exec("select setval('sku_seq',1)");
 
-	DB.instance.exec('delete from attribute');
-	DB.instance.exec("select setval('attribute_seq',1)");
+	NAS::DB.instance.exec('delete from attribute');
+	NAS::DB.instance.exec("select setval('attribute_seq',1)");
 
     end
 
     def test_find_sku
-	s1 = INV::SKU.new( sku_hash )	
+	s1 = NAS::INV::SKU.new( sku_hash )	
 	sh = sku_hash
 	sh['code'] = '0003'
-	s2 = INV::SKU.new( sh )
+	s2 = NAS::INV::SKU.new( sh )
 
-	skus = INV::SKU.find( '000' )
+	skus = NAS::INV::SKU.find( '000' )
 	assert_equal( 2,skus.length )
     end
 
     def test_new_sku
-	i = INV::Item.new( item_hash  )
+	i = NAS::INV::Item.new( item_hash  )
 	assert_equal( i.db_pk, 2 )
-	s = INV::SKU.new( sku_hash )
+	s = NAS::INV::SKU.new( sku_hash )
 	assert_equal( s.db_pk, 2 )
 	s.webonly = false
 	assert_equal( s.code,sku_hash['code'] )
@@ -49,9 +49,9 @@ class INV_SKU_test < Test::Unit::TestCase
     end
 
     def test_sku_item
-	i = INV::Item.new( item_hash  )
+	i = NAS::INV::Item.new( item_hash  )
 	assert_equal( i.db_pk, 2 )
-	s = INV::SKU.new( sku_hash )
+	s = NAS::INV::SKU.new( sku_hash )
 	assert_equal( s.db_pk, 2 )	
 	i.add_sku( s )
 	assert_equal( i.skus.length, 1 )
@@ -60,56 +60,52 @@ class INV_SKU_test < Test::Unit::TestCase
     end
 
     def test_attributes
-	i = INV::Item.new( item_hash  )
+	i = NAS::INV::Item.new( item_hash  )
 	assert_equal( i.db_pk, 2 )
-	s = INV::SKU.new( sku_hash )
+	s = NAS::INV::SKU.new( sku_hash )
 	assert_equal( s.db_pk, 2 )
-	assert_equal ( s.attributes.length, 0 )
-	a1 = INV::Attribute.find ( Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ] )
-	a2 = INV::AttributeValue.new( Hash['value','red','attribute_id',a1.db_pk ] )
+	assert_equal( s.attributes.length, 0 )
+	a1 = NAS::INV::Attribute.find( Hash[ 'name', 'color','type_id',NAS::DEF::ATTR_MULTI_CHOICE ] )
+	a2 = NAS::INV::AttributeValue.new( Hash['value','red','attribute_id',a1.db_pk ] )
 	assert_equal( a2.attribute_id, a1.db_pk )
 	s.add_attribute_val( a2 )
-	assert_equal ( s.attributes.length, 1 )
+	assert_equal( s.attributes.length, 1 )
     end
 
     def test_attribute_order
 
-	i = INV::Item.new( item_hash  )
+	i = NAS::INV::Item.new( item_hash  )
 	assert_equal( i.db_pk, 2 )
-	s = INV::SKU.new( sku_hash )
+	s = NAS::INV::SKU.new( sku_hash )
 	assert_equal( s.db_pk, 2 )
-	assert_equal ( s.attributes.length, 0 )
-	a1 = INV::Attribute.find ( Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ] )
-	a2 = INV::AttributeValue.new( Hash['value','red','attribute_id',a1.db_pk ] )
+	assert_equal( s.attributes.length, 0 )
+	a1 = NAS::INV::Attribute.find( Hash[ 'name', 'color','type_id',NAS::DEF::ATTR_MULTI_CHOICE ] )
+	a2 = NAS::INV::AttributeValue.new( Hash['value','red','attribute_id',a1.db_pk ] )
 
 	
 	assert_equal( a2.attribute_id, a1.db_pk )
 
 	s.add_attribute_val( a2 )
 	i.add_sku( s )
-	assert_equal ( s.attributes.length, 1 )
+	assert_equal( s.attributes.length, 1 )
 
 	begin
 
-	    i2 = INV::Item.new( i.db_pk )
-	    assert_equal ( 1, i2.sku_attributes.length )
-	    
-
+	    i2 = NAS::INV::Item.new( i.db_pk )
+	    assert_equal( 1, i2.sku_attributes.length )
 	    i.set_attribute_order( a1, 2 )
-
 	    assert_equal( 2,i.get_attribute_order( a1 ) )
-
 	end
 
-# 	attr1 = INV::Attribute.find ( Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ] );
-# 	attr2 = INV::Attribute.find ( Hash[ 'name', 'Size','type_id',DEF::ATTR_MULTI_CHOICE ]  )
+# 	attr1 = NAS::INV::Attribute.find ( Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ] );
+# 	attr2 = NAS::INV::Attribute.find ( Hash[ 'name', 'Size','type_id',DEF::ATTR_MULTI_CHOICE ]  )
 
-# 	i1 = INV::Item.new( item_hash )
+# 	i1 = NAS::INV::Item.new( item_hash )
 # 	i1.add_attribute( attr1 )
 # 	i1.add_attribute( attr2 )
 
 # 	begin
-# 	    i = INV::Item.new( i1.db_pk )
+# 	    i = NAS::INV::Item.new( i1.db_pk )
 
 # 	    asses = i.sku_attributes
 
@@ -121,7 +117,7 @@ class INV_SKU_test < Test::Unit::TestCase
 # 	end
 
 # 	begin 
-# 	    i = INV::Item.new( i1.db_pk )
+# 	    i = NAS::INV::Item.new( i1.db_pk )
 # 	    assert_equal( i.get_attribute_order( attr1 ), 2 )
 
 # 	    i.set_attribute_order( attr1, 1 )

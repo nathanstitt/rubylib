@@ -22,6 +22,9 @@
 require 'socket'
 require 'net/protocol'
 
+
+module NAS
+
 module Net
 
 # Exceptions raised by NNTP
@@ -317,7 +320,7 @@ Message-ID:                 <c7jklb3ijksalfdm$740$2@thor.allmed.net>
 Newsgroups:                 test
 Organization:               Alliance Medical
 Path:                       unknown!not-for-mail
-Subject:                    Testing foolish
+Subject:                    Testing foolishly
 
 
 MIME-Version:               1.0
@@ -341,3 +344,6 @@ s.post( msg )
    resp = s.quit
    puts resp
 end
+
+
+end # module NAS

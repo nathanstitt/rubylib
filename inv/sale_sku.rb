@@ -1,7 +1,8 @@
-require 'db'
-require 'inv/sku'
-require 'inv/sale_sku_return'
+require 'nas/db'
+require 'nas/inv/sku'
+require 'nas/inv/sale_sku_return'
 
+module NAS
 
 module INV
 
@@ -138,4 +139,7 @@ class SaleSKU
 
 end
 
-end
+end # module INV
+
+end # module NAS
+
