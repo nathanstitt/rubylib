@@ -66,7 +66,7 @@ class Authorization
 	if self.processor_approved && ! self.allmed_approved
 	    'Your Bank told us that ' + AVS_Explain( self.avs )
 	elsif ! self.processor_approved
-	    'Your card was declined by your bank'
+	    self.descrip
 	else
 	    'Approved'
 	end

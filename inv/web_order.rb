@@ -42,20 +42,11 @@ class WebOrder <  DBTables::WebOrder
 	self.category_id = category.db_pk
     end
 
-    def credit_card
-	return @ccard if @ccard
-	if self.card_id
-	    @ccard=NAS::Payment::CreditCard.new( self.card_id )
-	    return @ccard
-	else
-	    return nil
-	end
-    end
 
     def payment_type
-	card = credit_card
-	if card
-	    return card.type
+	auth=latest_authorization
+	if auth
+	    return auth.card.type
 	else
 	    return payment_method
 	end
