@@ -1,17 +1,25 @@
 #!/usr/bin/ruby -I/home/nas/code/allmedweb/lib -I/home/nas/code/allmedweb/ -C/home/nas/code/allmedweb
 
-require 'www/handler/base'
-require 'www/handler/index'
-require 'www/handler/error'
-require 'www/handler/category'
-require 'www/handler/category/finder'
-require 'www/handler/item'
-require 'www/handler/item/slideshow'
-require 'www/handler/item/attributes'
-require 'www/handler/sku'
-require 'www/handler/item/attrspeedload'
-require 'www/request'
-require 'bdb'
+# require 'www/handler/base'
+# require 'www/handler/index'
+# require 'www/handler/error'
+# require 'www/handler/category'
+# require 'www/handler/category/finder'
+# require 'www/handler/item'
+# require 'www/handler/item/slideshow'
+# require 'www/handler/item/attributes'
+# require 'www/handler/sku'
+# require 'www/handler/item/attrspeedload'
+# require 'www/request'
+# require 'bdb'
+
+
+Kernel.global_variables.each{ |gv| puts gv.to_s }
+
+
+
+__END__
+
 
 require 'eruby'
 

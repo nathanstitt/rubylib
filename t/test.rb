@@ -12,7 +12,7 @@ require 'test/inv_item'
 require 'test/inv_attribute'
 require 'test/inv_attribute_value'
 require 'test/inv_sku'
-require 'test/webfile.rb'
+require 'test/webfile'
 require 'test/inv_category'
-
-
+require 'test/user'
+require 'test/role'
