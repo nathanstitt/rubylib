@@ -98,6 +98,9 @@ module INV
 	    end
 	end
 
+	def set_discount( disc )
+	    @discount=disc
+	end
 
 	def save_order
 	    cnt = 5
@@ -113,6 +116,20 @@ module INV
             sub
         end
 
+	def discount(user)
+	    if @discount
+		return subtotal(user)-@discount.calculate( self, user )
+	    else
+		return Money.new
+	    end
+	end
+
+	def discounted?
+	    @discount
+	end
+	def discount_obj
+	    @discount
+	end
         def handling( user )
 	    if user.has_payment_terms?
 		return Money.new(5) if amount > 75
@@ -122,7 +139,7 @@ module INV
 
         def shipping( user )
 	    ret=Money.new
-	    if ( ! user.customer? || user.customer.reseller? )
+	    if ( user.reseller? )
 		if ( amount < 25 )
 		    ret=Money.new(4.75);
 		elsif (amount < 50)
@@ -159,7 +176,7 @@ module INV
         end
 
         def total(user)
-	    subtotal(user) + handling( user ) + shipping( user ) +  tax( user )
+	    subtotal(user) + handling( user ) + shipping( user ) +  tax( user ) - discount(user)
         end
 
 	def each

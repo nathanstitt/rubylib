@@ -57,7 +57,7 @@ class DiscountCode < DBTables::DiscountCode
 	! uses.empty?
     end
 
-    def still_valid?
+    def valid?
 	now=Time.now
 	if  ( begin_date && begin_date > now ) || ( end_date && end_date < now ) || ( one_time && used? )
 	    return false
@@ -66,8 +66,24 @@ class DiscountCode < DBTables::DiscountCode
 	end
     end
 
+    def calculate( order, user )
+	if self.percent_of
+	    return order.subtotal(user).discount( amount.to_i )
+	else
+	    return Money.new( order.subtotal(user) - Money.new( amount ) )
+	end
+    end
+
     def destroy
 	DB.instance.exec("delete from discount_code where id = #{db_pk}")
+    end
+    def DiscountCode.find( code )
+	mat=DiscountCode.matching( Hash['code'=>code] )
+	if mat.empty?
+	    return nil
+	else
+	    return mat.first
+	end
     end
 
     def DiscountCode.currently_valid

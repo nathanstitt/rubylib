@@ -635,6 +635,17 @@ create table corp_list_collection (
 );
 
 
+create sequence discount_code_seq;
+create table discount_code (
+  id int default nextval('discount_code_seq')  primary key,
+  code text not null,
+  percent_of boolean not null,
+  amount text not null,
+  one_time boolean not null,
+  begin_date date null,
+  end_date date null
+);
+create unique index discount_code_indx1 on discount_code(code);
 
 
 create SEQUENCE so_proc_step_seq;
@@ -664,12 +675,18 @@ create table web_order (
 	MATCH FULL
 	ON DELETE SET NULL
 	ON UPDATE SET NULL,
+  discount_code_id int not null
+  	REFERENCES discount_code(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
   received_on timestamp not null default now(),
   contact text not null,
   email text not null,
   phone text not null,
   shipping_charged numeric not null,
   tax_charged numeric not null,
+  discount_amount numeric not null default 0,
   handling_charged numeric not null
 );
 
@@ -689,18 +706,7 @@ create table web_order_sku(
   price numeric not null
 );
 
-create sequence discount_code_seq;
-create table discount_code (
-  id int default nextval('discount_code_seq')  primary key,
-  code text not null,
-  percent_of boolean not null,
-  amount text not null,
-  one_time boolean not null,
-  begin_date date null,
-  end_date date null
-);
 
-create unique index discount_code_indx1 on discount_code(code);
 
 create sequence discount_code_use_seq;
 create table  discount_code_use (

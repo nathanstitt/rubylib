@@ -34,7 +34,7 @@ class WebOrder <  DBTables::WebOrder
 	end
     end
 
-    def WebOrder.place( user, cart, name, email, phone, bill_address, ship_address=nil )
+    def WebOrder.place( user, cart, name, email, phone, bill_address, discount, ship_address=nil )
 	data=Hash[
 	    'user_id'=>user.db_pk,
 	    'bill_addr_id'=>bill_address.pk,
@@ -46,6 +46,10 @@ class WebOrder <  DBTables::WebOrder
 	    'email'=>email,
 	    'phone'=>phone 
 	]
+	if cart.discounted?
+	    data['discount_code_id']=cart.discount_obj.db_pk
+	    data['discount_amount']=cart.discount
+	end
 	if ship_address
 	    data['ship_addr_id']=ship_address.pk
 	end
