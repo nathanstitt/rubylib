@@ -23,17 +23,14 @@ class DB  < PGconn
     TEXTOID = 25
     BOOLOID = 16
 
-  def initialize
-
-
-
-      PGconn.connect( LocalConfig::PG::HOST,
-		      LocalConfig::PG::PORT,
-		      LocalConfig::PG::OPTIONS,
-		      LocalConfig::PG::TTY,
-		      LocalConfig::PG::DB,
-		      LocalConfig::PG::PASS)
-  end
+    def init
+	PGconn.connect( LocalConfig::PG::HOST,
+		       LocalConfig::PG::PORT,
+		       LocalConfig::PG::OPTIONS,
+		       LocalConfig::PG::TTY,
+		       LocalConfig::PG::DB,
+		       LocalConfig::PG::PASS)
+    end
 
   def seq_value( seq )
       res = self.exec("select currval(" + DB.quote( seq ) + ")" )
