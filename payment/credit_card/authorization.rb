@@ -10,7 +10,7 @@ class CreditCard
 class Authorization
 
     def Authorization.avs_explain(avs)
-	case avs
+	case avs[0..1]
 	when 'YY'
 	    'Name/Address matches, zip code matches'
 	when 'YN'
@@ -86,7 +86,7 @@ class Authorization
 	if results.has_key? 'error' && ! results['error'].empty?
 	    desc=results['error']
 	else
-	    desc=Authorization.avs_explain( results['avs'][0..1] )
+	    desc=Authorization.avs_explain( results['avs'] )
 	end
 	appr='f'
 	if results['approved']=='APPROVED'
@@ -147,7 +147,7 @@ class Authorization
     end
 
     def avs_explanation
-	Authorization.avs_explain( @avs[ 0...2 ] )
+	Authorization.avs_explain( @avs )
     end
 
 
