@@ -21,6 +21,7 @@ class Item < ItemBase
     def initialize( var )
 	initialize_vars( var )
 	super( db_pk )
+	@skus = read_skus( DB.instance )
     end
 
     def skus
@@ -159,18 +160,18 @@ class Item < ItemBase
 	end
     end
 
-    def sku_attributes
-	if ! @sku_attributes
-	    readskus if ! @skus
-	    @sku_attributes = Array.new
-	    for sku in @skus
-		for attr in sku.attributes
-		    @sku_attributes.push(attr) if ! @sku_attributes.include?( attr )
-		end
-	    end
-	end
-	@sku_attributes
-    end
+#     def sku_attributes
+# 	if ! @sku_attributes
+# 	    readskus if ! @skus
+# 	    @sku_attributes = Array.new
+# 	    for sku in @skus
+# 		for attr in sku.attributes
+# 		    @sku_attributes.push(attr) if ! @sku_attributes.include?( attr )
+# 		end
+# 	    end
+# 	end
+# 	@sku_attributes
+#     end
 
     def sku_attribute_values
 	if ! @sku_attribute_values
@@ -316,33 +317,33 @@ class Item < ItemBase
 	ret
     end
 
-    def sku_attributes_valid?
-	ret = false
-	all_have = Array.new
-	not_found = Array.new
-	attributes = sku_attributes
+#     def sku_attributes_valid?
+# 	ret = false
+# 	all_have = Array.new
+# 	not_found = Array.new
+# 	attributes = sku_attributes
 
-	for attrib in attributes 
-	    found = true
-	    for sku in skus
-#		$stderr.puts 'looking for: ' << attrib.name << ' in ' << sku.code
-		if ! sku.attributes.include? attrib
-#		    $stderr.puts '    not found'
-		    not_found.push( sku )
-		    found = false
-		end
-	    end
-	    if found
-		all_have.push( attrib )
-	    end
-	end
+# 	for attrib in attributes 
+# 	    found = true
+# 	    for sku in skus
+# #		$stderr.puts 'looking for: ' << attrib.name << ' in ' << sku.code
+# 		if ! sku.attributes.include? attrib
+# #		    $stderr.puts '    not found'
+# 		    not_found.push( sku )
+# 		    found = false
+# 		end
+# 	    end
+# 	    if found
+# 		all_have.push( attrib )
+# 	    end
+# 	end
 
-	if ! all_have.length.equal?( attributes.length ) && ! all_have.empty?
+# 	if ! all_have.length.equal?( attributes.length ) && ! all_have.empty?
 	    
-	end
+# 	end
 
-	true
-    end
+# 	true
+#     end
 
     def have_match( attribute_values )
 	for av in attribute_values

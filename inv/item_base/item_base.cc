@@ -69,6 +69,31 @@ get_attribute( attributes_t *hash, int val ){
 		return it->second;
 }
 
+
+static VALUE
+ItemBase_sku_attributes( VALUE obj )
+{
+	item_storage *item;
+
+	Data_Get_Struct(obj, item_storage, item );
+
+	VALUE ret = rb_ary_new();
+
+
+	for ( attr_order_t::iterator it = item->attr_order->begin();
+	      item->attr_order->end() != it; ++it ){
+
+		for ( set_value_t::iterator attr = it->begin();
+		      it->end() != attr; ++attr ){
+
+			rb_ary_push(ret, *attr );
+		}
+
+	}
+	
+	return ret;
+}
+
 static VALUE
 ItemBase_read_skus( VALUE obj, VALUE db )
 {
@@ -294,25 +319,25 @@ compute_hash(VALUE attr_val,size_t *hash )
 
 
 static VALUE
-ItemBase_attributes_for_pass( VALUE obj, VALUE pass, VALUE selected_values )
+ItemBase_attributes_for_pass( VALUE obj, VALUE pass_num, VALUE selected_values )
 {
 	item_storage *item;
-	int key = FIX2INT( pass );
+	int pass = FIX2INT( pass_num );
 	Data_Get_Struct(obj, item_storage, item );
 
-
-	if ( item->attr_order->size() <= key ){
+	std::cout << "Have " << item->attr_order->size() << " paes recorded; currently trying " <<  pass_num << std::endl;
+	if ( item->attr_order->size() <= pass ){
 		return 	rb_ary_new();
 	}
 
-
-	set_value_t *attributes = &(*(item->attr_order))[key];
+	set_value_t *attributes = &(*(item->attr_order))[pass];
 
 	VALUE ret = rb_ary_new2( attributes->size() );
 
+	std::cerr << "Found: " << attributes->size() << " attributes for pass " << pass << std::endl;
 	
 	// if it's the first pass, shortcut the process and just return all attributes for that pass
-	if ( 1 == key ) {
+	if ( 1 == pass ) {
 		for ( set_value_t::const_iterator it = attributes->begin(); attributes->end() != it; ++it ){
 			rb_ary_push(ret, *it );
 		}
@@ -331,8 +356,8 @@ ItemBase_attributes_for_pass( VALUE obj, VALUE pass, VALUE selected_values )
 		if ( skus.first == skus.second ){
 			// raise exception.. didn't find any skus with selected values
 		}
-		std::cout << "Found " << item->attribute_values_sku->count( hash ) << " elements out of " << item->attribute_values_sku->size() << std::endl;
-		std::cout << "attributes has " << attributes->size() << " elements" << std::endl;
+		std::cerr << "Found " << item->attribute_values_sku->count( hash ) << " elements out of " << item->attribute_values_sku->size() << std::endl;
+		std::cerr << "attributes has " << attributes->size() << " elements" << std::endl;
 
 		// now that we've found the skus, we need to narrow the attributes returned to only the one's held by the remaining skus
 		for ( attribute_values_sku_t::const_iterator sku=skus.first; skus.second != sku; ++sku ){
@@ -347,7 +372,7 @@ ItemBase_attributes_for_pass( VALUE obj, VALUE pass, VALUE selected_values )
 			// swap them for the next sku loop
 			(*attributes) = tmp_attributes;
 			tmp_attributes.clear();
-//			std::cout << "attributes has " << attributes->size() << " elements" << std::endl;
+//			std::cerr << "attributes has " << attributes->size() << " elements" << std::endl;
 		}
 		
 		for ( std::set<VALUE>::const_iterator it = attributes->begin(); attributes->end() != it; ++it ){
@@ -396,7 +421,7 @@ ItemBase_invalid_skus( VALUE obj )
 				}
 			}
 			// FIXME finish other passes
-
+			
 		}
 
 	}
@@ -431,6 +456,7 @@ Init_ItemBase(){
 	rb_define_singleton_method(cItemBase, "new", RB_METHOD(ItemBase_new),-1);
 	rb_define_method(cItemBase, "initialize", RB_METHOD(ItemBase_init), 1 );
 	rb_define_method(cItemBase, "read_skus", RB_METHOD(ItemBase_read_skus), 1 );
+	rb_define_method(cItemBase, "sku_attributes", RB_METHOD(ItemBase_sku_attributes), 0 );
 	rb_define_method(cItemBase, "skus_with_values", RB_METHOD(ItemBase_skus_with_values ), 1 );
 	rb_define_method(cItemBase, "attributes_for_pass", RB_METHOD(ItemBase_attributes_for_pass), 2 );
 	rb_define_method(cItemBase, "invalid_skus", RB_METHOD(ItemBase_invalid_skus), 0 );

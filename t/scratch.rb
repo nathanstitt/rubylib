@@ -51,7 +51,7 @@ avs = Array[
 ]
 
 puts '------------'
-    attrs = i.attributes_for_pass( 2,  avs )
+    attrs = i.attributes_for_pass( 1,  avs )
     for attr in attrs
 	puts attr.to_s
     end
