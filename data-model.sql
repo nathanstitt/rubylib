@@ -23,7 +23,17 @@ create table table_update (
 );
 
 
-
+create sequence address_seq;
+create table address(
+  id int default nextval('address_seq')  primary key,
+  name text not null,
+  line1 text null,
+  line2 text null,
+  city text null,
+  state text null,
+  zip text null,
+  unparsable text null,
+);
 
 create sequence payment_types_seq;
 create table payment_types (
@@ -638,17 +648,7 @@ create table corp_list_collection (
 );
 
 
-create sequence address_seq;
-create table address(
-  id int default nextval('address_seq')  primary key,
-  name text not null,
-  line1 text null,
-  line2 text null,
-  city text null,
-  state text null,
-  zip text null,
-  unparsable text null,
-);
+
 
 create SEQUENCE so_proc_step_seq;
 create table so_proc_step (
