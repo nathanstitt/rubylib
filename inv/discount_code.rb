@@ -74,7 +74,7 @@ class DiscountCode < DBTables::DiscountCode
     end
 
     def valid?( cart=nil, user=nil  )
-	return false if user && cart && amount_gt && cart.subtotal( user ) < amount_gt
+	return false if user && cart && amount_gt && cart.subtotal < amount_gt
 	now=Time.now
 	if  ( begin_date && begin_date > now ) || ( end_date && end_date < now ) || ( one_time && used? )
 	    return false
@@ -96,10 +96,10 @@ class DiscountCode < DBTables::DiscountCode
 	    cart.per_sku_savings=tot_savings
 	else
 	    if self.percent_of
-		cart.discount=cart.subtotal(user).discount( amount.to_i )
+		cart.discount=cart.subtotal.discount( amount.to_i )
 	    else
 		amt=Money.new( amount )
-		cart.discount=amt if amt < cart.subtotal(user)
+		cart.discount=amt if amt < cart.subtotal
 	    end
 	end
     end
