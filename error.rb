@@ -34,7 +34,7 @@ class AccessDenied < RuntimeError
     end
 
     def to_s
-	"User #{user.login} ( #{user.name} ) lacks role #{role.name}"
+	"User #{@user.login} ( #{@user.name} ) lacks role #{@role.name}"
     end
 end
 
@@ -47,7 +47,7 @@ class TemplateOutput < RuntimeError
     end
 
     def to_s
-	"File #{file} could not be processed becouse an exception of type: #{exception.class.to_s} occured.   #{exception.to_s}"
+	"File #{@file} could not be processed becouse an exception of type: #{@exception.class.to_s} occured.   #{@exception.to_s}"
     end
 end
 
@@ -59,7 +59,7 @@ class CorpListDenied < RuntimeError
     end
 
     def to_s
-	"Cannot order #{sku.code} because it is not on your organization's approved list, or becouse you have ordered too many of the item."
+	"Cannot order #{@sku.code} because it is not on your organization's approved list, or becouse you have ordered too many of the item."
     end
 end
 
