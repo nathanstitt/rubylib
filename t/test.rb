@@ -12,13 +12,17 @@ require 'db'
 #require 'test/inv_category'
 
 
-uri = '/catalog.hms'
+uri = '/catalog.hms/edit/2'
 
-hdl = 'error'
 
 f = uri[/\d+$/].to_i
 
-puts f
+isedit = 1 if uri =~ /edit/
+
+s1 = "foo"
+s2 = "foo"
+puts ! ( s1 == s2 )
+#puts isedit
 
 __END__
 

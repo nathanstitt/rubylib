@@ -16,6 +16,7 @@ module WWW
 class Req < CGI
 
     def initialize( r )
+	CGI.remove_params
 	@request = r
 	super
 	@header_sent = false

@@ -81,7 +81,7 @@ module Row
 	    end
 	    @fields
 	end
-	protected :db_fields
+
 
 	def destroy
 	    DB.instance.exec( 'delete from  ' + DB_TABLE + ' where ' + db_pk_name + ' = ' + db_pk )
