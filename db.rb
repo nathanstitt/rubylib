@@ -39,8 +39,6 @@ class DB
 	def Conv.to_t( str )
 	    Time.at( str.to_i )
 	end
-
-
     end
 
 
