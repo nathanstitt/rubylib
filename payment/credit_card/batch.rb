@@ -30,11 +30,7 @@ class Batch
     end
 
     def charging_transaction
-	if @charging_authorization
-	    @charging_authorization.transaction
-	else
-	    nil
-	end
+	@charging_authorization.transaction
     end
 
     def charge
@@ -73,7 +69,7 @@ class Batch
 	#{fields} 
 	from #{DB_TABLE}, #{Authorization::DB_TABLE} where #{DB_TABLE}.authorization_id = #{Authorization::DB_TABLE}.id and #{Authorization::DB_TABLE}.sono=#{DB.quote(sono)}
 	EOS
-$stderr.puts sql
+
 	res = DB.instance.exec( sql )
 	res.each do| row |
 	    yield Batch.new( Util.DB2Hash( res, row ) )
