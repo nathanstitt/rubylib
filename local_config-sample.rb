@@ -76,6 +76,10 @@ module LocalConfig
 
     NNTP_REPORTS_SERVER = '192.168.1.1'
 
+    VENDOR_BARCODE_TRUST_TIMES = 3
+    SKU_WEIGHT_TRUST_TIMES     = 3
+    UPS_WORLDSHIP_IP           = '192.168.1.125'
+    UPS_WORLDSHIP_PORT         = 4130
 
     module SEARCH
 	CONFIG             = SITE_CONF + 'htdig.conf'

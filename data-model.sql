@@ -168,6 +168,34 @@ insert into sku (webonly,code,descrip,um,price1,level1,price2,level2,price3,leve
 insert into sku (webonly,code,descrip,um,price1,level1,price2,level2,price3,level3,price4,level4,price5,level5,price6,level6 ) values 
 ('t','RETURN','Returned Item.','none',0,0,0,0,0,0,0,0,0,0,0,0);
 
+CREATE TABLE barcode (
+  sku_id int NOT NULL
+	REFERENCES sku(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  value text not null,
+  times_tried int not null default 1
+);
+
+CREATE INDEX barcode_index1 ON barcode(sku_id,value);
+CREATE INDEX barcode_index2 ON barcode(value);
+CREATE INDEX barcode_index3 ON barcode(sku_id);
+
+CREATE TABLE sku_weight (
+  sku_id int NOT NULL
+	REFERENCES sku(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  weight real not null,
+  times_tried int not null default 1
+);
+
+CREATE INDEX sku_weight_index1 ON barcode(sku_id);
+
+
+
 CREATE TABLE sku_items (
    sku int NOT NULL
 	REFERENCES sku(id)
@@ -322,6 +350,7 @@ create table customers(
 );
 
 CREATE UNIQUE INDEX customers_index1 ON customers( lower(code) );
+CREATE UNIQUE INDEX customers_index2 on customers(code);
 
 create sequence users_seq;
 CREATE TABLE users (
@@ -652,6 +681,8 @@ create table sales_order (
 );
 
 
+
+
 CREATE SEQUENCE so_sku_seq;
 create table so_sku (
   id int default nextval('so_sku_seq') primary key,
@@ -680,6 +711,40 @@ create table so_sku_xref(
 	ON UPDATE CASCADE
 );
 CREATE INDEX so_sku_xref_indx1 ON so_sku_xref(sales_order_id,sales_sku_id);
+
+
+CREATE SEQUENCE so_tracking_seq;
+create table so_tracking (
+  sales_order_id int not null
+	REFERENCES sales_order(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  weight real null,
+  tracking_number text null
+);
+
+create table ups_temp_tracking (
+  voided  char(1) not null,
+  print_id character(15),
+  tracking character(30)
+);
+
+create sequence tracking_sku_xref_seq;
+create table tracking_sku_xref (
+  id int default nextval('tracking_sku_xref_seq') primary key,
+  tracking_id int null
+	REFERENCES sales_order(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  sales_sku_id int null
+	REFERENCES so_sku(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+CREATE INDEX tracking_sku_xref_indx1 ON tracking_sku_xref(tracking_id,sales_sku_id);
 
 
 create table so_sku_shipment (

@@ -12,6 +12,7 @@ class SalesOrder < DBTables::SalesOrder
     attr_reader :printed_by, :picked_by, :shipped_by, :printed_on, :picked_on, :shipped_on
 
     def initialize( var )
+	@packages=Array.new
 	super( var )
 	if printed != nil
 	    res=DB.instance.exec( 'select processor, ' + DB.epoch('occured') + ' from so_proc_step where id = ' + printed.to_s )
@@ -28,6 +29,12 @@ class SalesOrder < DBTables::SalesOrder
 	    @shipped_by = res[ 0,0 ]
 	    @shipped_on = Time.at( res[ 0,1 ].to_i )
 	end
+    end
+
+
+    def add_package( skus )
+	@packages.push( skus )
+	@packages.size
     end
 
     def picked?
