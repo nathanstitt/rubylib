@@ -23,7 +23,7 @@ class Authorization
     end
 
     def avs_explanation
-	avs=@avs_code[ 0..2 ]
+	avs=@avs_code[ 0...2 ]
 $stderr.puts avs
 
 	case avs
