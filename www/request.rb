@@ -69,6 +69,10 @@ class Req < CGI
 	@edit
     end
 
+    def has_value?( key )
+	 self[key] && ! self[key].empty?
+    end
+
     def value( name )
 	self[name].first
     end
