@@ -81,7 +81,7 @@ class ParseSO
 	line = @lines[ pos+3 ]
 	socn = line[ 81..line.size ].strip
 	so = NAS::INV::SalesOrder.new( Hash['number'=>sono, 'custno'=>socn ]  )
-	so.partial = ( ( @lines[pos+8] =~ /'PARTIAL'/ ) != nil )
+	so.partial = ( ( @lines[pos+8] =~ /PARTIAL/ ) != nil )
 	get_addresses( so, pos+11 )
 
 
