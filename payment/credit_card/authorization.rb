@@ -28,11 +28,17 @@ class Authorization
     end
 
     def charging_transaction
+	charging_authorization.transaction
+    end
+
+    def charging_authorization
 	if ! @ch_tran
-	    @ch_tran=DB.instance.singleval("select transaction from cc_authorizations where sono = #{DB.quote(@sono)} and amount >= #{DB.quote(@charge_amt)} and used='f' and processor_approved='t' order by amount asc limit 1") 
-	    @ch_tran=@transaction if ! @ch_tran
+	    res=DB.instance.exec("select #{fields} from cc_authorizations where sono = #{DB.quote(@sono)} and amount >= #{DB.quote(@charge_amt)} and used='f' and processor_approved='t' order by amount asc limit 1")
+	    res.each do| row |
+		@ch_tran=Authorization.new( Util.DB2Hash( res, row ) )
+	    end
 	end
-	@ch_tran 
+	@ch_tran
     end
 
     def avs_explanation

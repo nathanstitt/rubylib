@@ -21,8 +21,6 @@ static VALUE rb_cCharge;
 
 static const VALUE parent_module = rb_eval_string("NAS::Payment::CreditCard");
 static const ID rb_method_charging_transaction = rb_intern("charging_transaction");
-static const ID rb_method_authorization = rb_intern("authorization");
-static const ID rb_method_transaction_set = rb_intern("transaction=");
 static const ID rb_method_amount = rb_intern("amount");
 static const ID rb_method_to_s = rb_intern("to_s");
 
@@ -64,9 +62,7 @@ Charge_from_batch( VALUE self, VALUE batch ){
 	// add 'payment to order
 	order.addPart("payment", op );
 
-	VALUE trans = rb_funcall( rb_funcall( batch, rb_method_authorization, 0 ), rb_method_charging_transaction, 0 );
-
-	rb_funcall( batch, rb_method_transaction_set,1, trans );
+	VALUE trans = rb_funcall( batch,rb_method_charging_transaction, 0 );
 
 	// Add oid
 	op.clear();

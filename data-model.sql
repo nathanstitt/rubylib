@@ -730,6 +730,11 @@ create table cc_batch (
   amount numeric not null,
   batch_number text not null,
   time_queued timestamp not null,
+  charging_authorization_id int not null
+	REFERENCES cc_authorizations(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
   transaction text not null,
   authorization_id int not null
 	REFERENCES cc_authorizations(id)

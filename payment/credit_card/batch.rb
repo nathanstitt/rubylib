@@ -12,17 +12,51 @@ class Batch
 
     DB_TABLE = 'cc_batch'
     DB_SEQ = 'cc_batch_seq'
-    DB_FIELDS = Array[ 'id','status','authorization_id','amount','TIMEtime_queued','complete','transaction' ]
+    DB_FIELDS = Array[ 'id','status','authorization_id','amount','TIMEtime_queued','complete','charging_authorization_id' ]
 
     include DB::Row
 
-    attr_accessor :authorization
+    attr_accessor :authorization, :charging_authorization
 
     def initialize( var )
 	initialize_vars( var )
 	@authorization = Authorization.new( @authorization_id )
 	@authorization.charging_amount=@amount
-	@transaction=@authorization.charging_transaction if ! @transaction
+	if ( @charging_authorization_id )
+	    @charging_authorization=Authorization.new( @charging_authorization_id )
+	else
+	    @charging_authorization=@authorization.charging_authorization
+	end
+    end
+
+    def charging_transaction
+	@charging_authorization.transaction
+    end
+
+    def charge
+	return false if charged?
+	begin
+	    res = NAS::Payment::CreditCard::Charge.from_batch( self )
+	    if ! res['error'].empty?
+		self.status='Error: ' + res['error']
+	    else
+		self.status=res['approved'] + ' : ' + res['ordernum']
+	    end
+	    self.charging_authorization_id = @charging_authorization.db_pk
+	    @charging_authorization.used=true
+	    true
+	rescue  Exception
+	    msg = ''
+	    for line in $!.backtrace
+		msg += line
+	    end
+	    self.status='EXCEPTION: ' + $!.to_s + ' : ' + msg
+	    false
+	end
+    end
+
+    def charged?
+	@charging_authorization_id
     end
 
     def Batch.add( auth,amount)
