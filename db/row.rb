@@ -33,21 +33,22 @@ class DB
 	    
 	    module_eval <<-"end_eval"
 
-	    def obj.fields
+	    def obj.fields( skip_first=false )
 		first = true
 		s = String.new("")
 		for field in #{obj}::DB_FIELDS
 		    if first
 			first=false
+			if ! skip_first
+			    s << #{obj}::DB_TABLE << '.' << field 
+			end
 		    else
-			s << ','
+			s << ',' << #{obj}::DB_TABLE << '.' << field 
 		    end
-		    s << #{obj}::DB_TABLE << '.' << field 
 		end
 		s
 	    end
 
-	    
 	    end_eval
 
 	    super
@@ -57,16 +58,18 @@ class DB
 	     self.type::DB_TABLE
 	end
 
-	def fields
+	def fields( skip_first=false )
 	    first = true
 	    s = String.new("")
 	    for field in self.type::DB_FIELDS
 		if first
 		    first=false
+		    if ! skip_first
+			s << self.type::DB_TABLE << '.' << field 
+		    end
 		else
-		    s << ','
+		    s << ',' << self.type::DB_TABLE << '.' << field 
 		end
-		s << self.type::DB_TABLE << '.' << field 
 	    end
 	    s
 	end

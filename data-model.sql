@@ -204,22 +204,23 @@ CREATE TABLE sku_attribute_value (
 CREATE UNIQUE INDEX sku_attribute_value_index1 ON sku_attribute_value( sku, attribute_value );
 
 
-CREATE TABLE illegal_attributes (
+CREATE SEQUENCE attribute_depends_seq;
+CREATE TABLE attribute_depends (
+   id int default nextval('attribute_depends_seq')  primary key,
    item int NOT NULL
 	REFERENCES item(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-   selected_value int NOT NULL
-	REFERENCES attribute_value(id)
+   attribute_id int NOT NULL
+	REFERENCES attribute(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-   illegal_value int NOT NULL
-	REFERENCES attribute_value(id)
+   depends_id int NOT NULL
+	REFERENCES attribute(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE
 );
-CREATE INDEX illegal_attributes_index1 ON illegal_attributes(item);
-CREATE UNIQUE INDEX illegal_attributes_index2 ON illegal_attributes(item,selected_value,illegal_value);
+CREATE INDEX attributes_depends_index1 ON attribute_depends(item);

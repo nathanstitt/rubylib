@@ -82,7 +82,7 @@ class INV_Item_test < Test::Unit::TestCase
     end
 
 
-    def test_illegal_attributes
+    def test_depends_attributes
 
 	attr1 = INV::Attribute.find ( Hash[ 'name', 'color','type_id',DEF::ATTR_MULTI_CHOICE ] );
 	attr2 = INV::Attribute.find ( Hash[ 'name', 'Size','type_id',DEF::ATTR_MULTI_CHOICE ]  )
@@ -95,18 +95,14 @@ class INV_Item_test < Test::Unit::TestCase
 
 	i = INV::Item.new( item_hash )
 
-	i.forbid_attribute_combination( a1,a4 )
+	i.set_attribute_depends( a1,a4 )
 
-	ill_attr = i.illegal_attributes
-	ia = ill_attr.first.selected
+	assert_equal( attr_depend.first.attribute, a1 )
 
-	assert_equal( ia.db_pk, a1.db_pk )
+	i.remove_depend( attr_depend )
 
-	i.allow_attribute_combination( a1,a4 )
-	# this combination hasn't been marked as forbiden, but should not 
-	# cause error allowing it
-	i.allow_attribute_combination( a2,a3 )
-
+	assert_equal( i.attribute_depends.size, 0 )
+	
     end
 
     def test_categories

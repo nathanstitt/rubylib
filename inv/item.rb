@@ -2,7 +2,7 @@ require 'inv/item_attribute'
 require 'inv/category'
 require 'inv/attribute'
 require 'inv/attribute_value'
-require 'inv/illegal_attributes'
+require 'inv/attribute_depends'
 require 'inv/ItemBase'
 require 'db'
 require 'util'
@@ -64,6 +64,8 @@ class Item < ItemBase
 	@categories
     end
 
+
+
     def breadcrumb
 	if ! @breadcrumbs
 	    @breadcrumbs = Array.new
@@ -99,33 +101,25 @@ class Item < ItemBase
     end
 
 
-
-    def forbid_attribute_combination( selected, illegal )
-	DB.instance.exec( 'insert into illegal_attributes ( item, selected_value, illegal_value ) values ( ' <<  \
-			 db_pk.to_s << ',' << \
-			 selected.db_pk.to_s << ',' << \
-			 illegal.db_pk.to_s << ')' );
-    end
-
-    def allow_attribute_combination( selected,illegal )
-	DB.instance.exec( 'delete from illegal_attributes where item = ' << \
-			 db_pk.to_s << ' and selected_value = ' << selected.db_pk.to_s << \
-			 ' and illegal_value = ' << illegal.db_pk.to_s );
-    end
-
-    def illegal_attributes
-	if ! @illegal_attributes
-	    @illegal_attributes = Array.new
-	    res = DB.instance.exec( 'select selected_value,illegal_value from illegal_attributes where item = ' << db_pk.to_s )
+    def attribute_depends
+	if ! @attribute_depends
+	    res = DB.instance.exec( 'select ' << AttributeDepends.fields << ' from ' << AttributeDepends::DB_TABLE << ' where item = ' << db_pk.to_s )
 	    res.each do | tuple |
-		@illegal_attributes.push( IllegalAttribute.new( \
-							       INV::AttributeValue.new( tuple[0].to_i  ), \
-							       INV::AttributeValue.new( tuple[1].to_i  ) \
-							       ) );
+		@attribute_depends.push( INV::AttributeDepends.new( Util.DB2Hash( res, tuple ) ) )
 	    end
 	end
-	@illegal_attributes
+	@attribute_depends
     end
+
+    def set_attribute_depends( attribute, depends )
+	AttributeDepends.new( Hash[ 'item', db_pk, 'attribute_id', attribute.db_pk, 'depends_id', depends.db_pk ] )
+    end
+
+    def remove_depend( depends )
+	@attribute_depends.delete( depends ) if @attribute_depends
+	depends.destroy	
+    end
+
 
     def sku_attributes( only_values=Array.new )
 	ret = Array.new
@@ -219,10 +213,6 @@ class Item < ItemBase
 	DB.instance.exec( 'update item_attributes set present_order = ' << neworder.to_s << ' where  item_id = ' << \
 			 db_pk.to_s << ' and attribute_id = ' << attr.db_pk.to_s )
     end
-
-
-
-
 
     def find_files_of_type( type )
 	ret = Array.new
