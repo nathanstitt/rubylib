@@ -88,12 +88,12 @@ class PackSlipPDF
        pos-=3
        pdf.setfont( @sku_font,10 )
        if so.has_packages?
-	   for sku in so.last_package_skus
+	   for sku in so.skus #last_package_skus
 	       pos-=LINE_HEIGHT
 	       if sku.shipped?
 		   #	       ship = 
-	       end
-	       show_sku_line(pdf,pos, sku.req, sku.qty_shipped, sku.back_ordered, sku.code,sku.descrip )
+	       end # sku.qty_shipped, sku.back_ordered
+	       show_sku_line(pdf,pos, sku.req, '-----', '-----', sku.code,sku.descrip )
 	       if pos < 85
 		   pos = continued_new_page(pdf,so)
 		   show_sku_header(pdf,pos )
