@@ -57,6 +57,10 @@ class DiscountCode < DBTables::DiscountCode
 	self.end_date=Time.now
     end
 
+    def mark_used
+	self.make_old
+    end
+
     def one_time?
 	one_time
     end
