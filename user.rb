@@ -71,6 +71,16 @@ class User <  Customer
 	! @corp_admin_accts.empty?
     end
 
+    def corp_acct
+	if ! @corp_admin_accts.empty?
+	    @corp_admin_accts.first
+	elsif ! @corp_member_accts.empty?
+	    @corp_member_accts.first
+	else
+	    nil
+	end
+    end
+
     def past_skus_ordered
 	if ! @past_skus_ordered
 	    @past_skus_ordered=Hash.new
