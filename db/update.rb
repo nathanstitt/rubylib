@@ -145,7 +145,7 @@ class Master
 	    end
 	    success = true
 	    DB.instance.exec( "create table #{table}_temp as select * from #{table}" )
-	    command="pg_dump -t #{table}_temp #{::NAS::LocalConfig::DB::NAME} | bzip2 > #{::NAS::LocalConfig::DB::DUMPS_LOCATION}/#{table}.sql.bz2"
+	    command="pg_dump -U #{LocalConfig::DB::USER} -t #{table}_temp #{::NAS::LocalConfig::DB::NAME} | bzip2 > #{::NAS::LocalConfig::DB::DUMPS_LOCATION}/#{table}.sql.bz2"
 	    res = system(command)
 	    if res
 		msg+= "OK\n"

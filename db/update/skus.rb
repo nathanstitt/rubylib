@@ -84,7 +84,7 @@ end # module NAS
 
 if __FILE__ == $0
     cu = NAS::DB::Update::SKUS.new
-    cu.do( :perform_export ) { | success,msg | 
+    cu.do { | success,msg | 
 	puts msg
     }
 end
