@@ -23,14 +23,15 @@ class DB  < PGconn
     TEXTOID = 25
     BOOLOID = 16
 
-    def init
-puts LocalConfig::PG::HOST
+    def initialize
+puts 'DB-Conn to: ' + LocalConfig::PG::HOST
+
 	PGconn.connect( LocalConfig::PG::HOST,
 		       LocalConfig::PG::PORT,
 		       LocalConfig::PG::OPTIONS,
 		       LocalConfig::PG::TTY,
 		       LocalConfig::PG::DB,
-		       LocalConfig::PG::PASS)
+		       LocalConfig::PG::PASS )
 exec('select * from sku limit 1')
     end
 
