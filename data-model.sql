@@ -338,6 +338,22 @@ CREATE UNIQUE INDEX users_index2 ON users( ticket,last_access );
 insert into users ( login,password,email ) values ( 'nas','FMkkIT6WPZq0Y','nathan@allmed.net' );
 insert into users ( login,password,email ) values ( 'holiday','86xNec5TtlPZo','holiday@allmed.net' );
 
+
+
+create sequence sales_seq;
+create table sales (
+  id int default nextval('sales_seq')  primary key,
+  customer_id int not null
+	REFERENCES customers(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  subtotal numeric not null,
+  tax numeric not null,
+  occured timestamp not null default now()
+);
+create index sales_index1 on sales( 	date_trunc('day', occured ) );
+
 create sequence payments_seq;
 create table payments (
   id int default nextval('payments_seq')  primary key,
@@ -346,7 +362,7 @@ create table payments (
   amount numeric not null,
   change numeric null,
   transaction_id text null,
-  sale_id int,
+  sale_id int null
 	REFERENCES sales(id)
 	MATCH FULL
 	ON DELETE set null
@@ -362,26 +378,6 @@ create table payments (
 	ON DELETE CASCADE
 	ON UPDATE CASCADE
 );
-
-create sequence sales_seq;
-create table sales (
-  id int default nextval('sales_seq')  primary key,
-  customer_id int not null
-	REFERENCES customers(id)
-	MATCH FULL
-	ON DELETE CASCADE
-	ON UPDATE CASCADE,
-  payment_id int NULL
-	REFERENCES payments(id)
-	MATCH FULL
-	ON DELETE CASCADE
-	ON UPDATE CASCADE,
-  subtotal numeric not null,
-  tax numeric not null,
-  occured timestamp not null default now()
-);
-create index sales_index1 on sales( 	date_trunc('day', occured ) );
-
 
 CREATE SEQUENCE sale_skus_seq;
 create table sale_skus (

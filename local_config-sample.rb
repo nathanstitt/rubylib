@@ -4,15 +4,15 @@ module LocalConfig
 
     module DB
 	HOST = 'nas.office.allmed.net'
+#	HOST = '192.168.6.5'
 	PORT = nil
 	OPTIONS = nil
 	TTY = nil
 	DB = 'nas'
+#	DB = 'allmed'
 	USER = 'nas'
 	PASS = ''
     end
-
-
 
     def LocalConfig.tax_rate
 	if POS::Setting.instance.tax_exempt
@@ -25,32 +25,38 @@ module LocalConfig
     module Accounts
 
 	def Accounts.cash
-	    @cash_acct = Customer.find( 'CASH' ) if ! @cash
+	    @cash_acct = Customer.find( 'CASHJC' ) if ! @cash
 	    @cash_acct
 	end
 
 	def Accounts.credit_card
-	    Accounts.cash
+	    @creditc_acct = Customer.find( 'CHARJC' ) if ! @creditc
+	    @creditc_acct
 	end
 
 	def Accounts.check
 	    Accounts.cash
 	end
 
+	def Accounts.gift_certificate
+	    Accounts.cash
+	end
 
     end
+
+    NAS_LIB_ROOT             = '/usr/local/lib/site_ruby/nas/'
 
     YOUR_PAY_CERT_PATH='/home/nas/code/cc_process/cert.pem'
     YOUR_PAY_HOST='secure.linkpt.net'
     YOUR_PAY_PORT=1129
     YOUR_PAY_ID='1001116300'
 
+    TAX_UPDATE_FILE = '/home/nas/code/salestax/flat.txt'
     SBT_SERVER = 'sbt.office.allmed.net'
-
-    LOCATION_NAME='Jefferson City Store'
-    DISPLAY_POLE_PORT = '/dev/ttyS0'
-    CASH_DRAWER_PORT = '/dev/lp0'
-
+    LOCATION_NAME='Nathan\'s Development Computer'
+    LOCATION_EMAIL='stittn@allmed.net'
+    DISPLAY_POLE_PORT = '/dev/null'
+    CASH_DRAWER_PORT = '/dev/null'
 
     SITE_ROOT            = '/home/nas/code/allmedweb'
     SITE_CONF            = SITE_ROOT + '/conf/'
@@ -75,7 +81,7 @@ module LocalConfig
 
     OP_HIDE_IMG          = 1
 
-    
+
 end # module LocalConfig
 
 end # module NAS
