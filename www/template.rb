@@ -1,4 +1,4 @@
-require 'nas/www/eruby'
+require 'eruby'
 require 'nas/error'
 
 module NAS

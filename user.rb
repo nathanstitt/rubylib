@@ -124,7 +124,7 @@ class User <  Customer
 
     def items_list
 	if ! @mylist
-	    @mylist=NAS::INV::MyList.new( db_pk )
+	    @mylist=NAS::INV::MyList.new( self )
 	end
 	@mylist
     end
@@ -137,7 +137,7 @@ class User <  Customer
 	    acct=@corp_member_accts.first
 	end
 	if acct
-	    return INV::CorpList.new( acct.db_pk )
+	    return INV::CorpList.new( acct.db_pk,self )
 	else
 	    return nil
 	end
@@ -145,10 +145,8 @@ class User <  Customer
 
 
     def cart
-        if ! @cart
-	    @cart = INV::UserCart.new( db_pk )
-        end
-        @cart
+	return @cart if @cart
+	return @cart = INV::UserCart.new( self )
     end
 
     def set_option( new_option, value=true )

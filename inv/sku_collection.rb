@@ -69,11 +69,9 @@ module INV
 
     class SKU_Collection
 
-
-
 	attr_reader :ticket, :refs
 
-	attr_accessor :discount, :per_sku_savings
+	attr_accessor :discount, :per_sku_savings, :zip, :user
 
 	def initialize( ticket )
 	    @ticket = ticket
@@ -121,9 +119,9 @@ module INV
 	    }
 	end
 
-        def subtotal( user )
+        def subtotal
             sub = Money.new
-            @refs.each{ | s | sub+=s.sku.price( user ) }
+            @refs.each{ | s | sub+=s.sku.price( @user ) }
 	    sub
         end
 
@@ -141,22 +139,22 @@ module INV
 	    @discount || @per_sku_savings
 	end
 
-        def handling( user )
-	    if ( user.open_billing? || user.reseller? ) && self.subtotal(user) < 75
+        def handling
+	    if @user && ( @user.open_billing? || @user.reseller? ) && self.subtotal < 75
 		return Mone.new( 5 )
 	    else
 		return Money.new
 	    end
 	end
 
-	def added_shipping_charges?( user )
-	    user.reseller?
+	def added_shipping_charges?
+	    @user.reseller?
 	end
 
-        def shipping( user )
+        def shipping
 	    ret=Money.new
-	    amount=subtotal(user)
-	    if ( ! user.reseller? && ! user.open_billing? )
+	    amount=subtotal
+	    if ! @user || ( ! @user.reseller? && ! @user.open_billing? )
 		if ( amount < 25 )
 		    ret=Money.new(4.75);
 		elsif (amount < 50)
@@ -186,8 +184,8 @@ module INV
 	    return ret
         end
 
-        def tax( user )
-	    subtotal(user) * 0.0654
+        def tax
+	    subtotal * 0.0654
         end
 
 	def discount_amount
@@ -198,8 +196,8 @@ module INV
 	    end
 	end
 
-        def total(user)
-	    subtotal(user) + handling( user ) + shipping( user ) +  tax( user ) - discount_amount
+        def total
+	    subtotal + handling + shipping +  tax - discount_amount
         end
 
 	def each
@@ -284,10 +282,10 @@ module INV
 	    ret
 	end
 
-	def add( sku, qty, item, category, user )
+	def add( sku, qty, item, category )
 	    allow_add? sku, qty
 	    ret = nil
-	    return ret if sku.price( user ).zero?
+	    return ret if sku.price.zero?
 	    @refs.each_index { |x| 
 		s=@refs[x]
 		if s.sku.db_pk == sku.db_pk && s.extra_info.nil?
@@ -346,6 +344,12 @@ module INV
 	def table
 	    TABLE
 	end
+
+	def initialize( usr )
+	    super( usr.db_pk )
+	    self.user=usr
+	end
+	
 	def field_name
 	    FIELD_NAME
 	end
@@ -354,10 +358,10 @@ module INV
 	    raise Error::CorpListDenied.new( sku,$u ) if ! $u.can_order?(sku,qty)
 	end
 
-	def merge( cart,user )
+	def merge( cart )
 	    for is in cart.refs
 		begin
-		    self.add( is.sku, is.qty, is.item, is.category, user )
+		    self.add( is.sku, is.qty, is.item, is.category )
 		rescue Error::CorpListDenied
 		
 		end
@@ -373,6 +377,10 @@ module INV
 	    TABLE
 	end
 
+	def initialize( usr )
+	    super( usr.db_pk )
+	    self.user=usr
+	end
     end # class UserCart
 
 
@@ -387,6 +395,11 @@ module INV
 	FIELD_NAME = 'corp_id'
 	def field_name
 	    FIELD_NAME
+	end
+
+	def initialize( pk, usr )
+	    super( pk )
+	    self.user=usr
 	end
 
 	def default_present_order
