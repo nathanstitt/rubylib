@@ -34,7 +34,7 @@ class WHPackSlip < WHShipmentForm
    end
 
    def ending_space_needed
-       45
+       55
    end
 
    def printer_command
@@ -61,7 +61,7 @@ class WHPackSlip < WHShipmentForm
 
    def place_atr_form
        
-       self.SetY( 210 )
+       self.SetY( 200 )
        self.SetFillColor(0,0,0)
        self.SetTextColor(255)
        self.SetFont('Times','BI',16)
@@ -143,8 +143,8 @@ EOS
 
 
    def add_footer
-       SetXY( 0, 268 )
-       self.Image( "#{LocalConfig::NAS_LIB_ROOT}misc/logo-long.png",80,260,50 )
+       SetXY( 0, 258 )
+       self.Image( "#{LocalConfig::NAS_LIB_ROOT}misc/logo-long.png",80,250,50 )
        self.SetXLargeFont
        Cell( 0, 5, "Pg #{self.PageNo}/{nb}", NO_BORDER, TO_BEGIN, ALIGN_RIGHT )
        self.SetLargeFont
