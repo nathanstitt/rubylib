@@ -172,7 +172,7 @@ class SalesOrder < DBTables::SalesOrder
 	    res.each do | tuple |
 		sku = SOSKU.new( Util.DB2Hash( res, tuple ) )
 		@skus.push( sku )
-		sql="select shipped from so_sku_shipment where so_sku_id = #{tuple.first} and sales_order_id=#{pk.to_s}"
+		sql="select sum(shipped) from so_sku_shipment where so_sku_id = #{tuple[0]} and sales_order_id in (select sales_order.id from sales_order where number=#{number})"
 		qty = DB.instance.singleval(sql)
 		if qty
 		    sku.qty_shipped = qty
