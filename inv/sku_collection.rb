@@ -359,7 +359,7 @@ module INV
 	end
 
 	def allow_add?( sku, qty )
-	    raise Error::CorpListDenied.new( sku,$u ) if ! $u.can_order?(sku,qty)
+	    raise Error::CorpListDenied.new( sku,user ) if ! user.can_order?(sku,qty)
 	end
 
 	def merge( cart )
@@ -389,7 +389,21 @@ module INV
 
 
     class CorpList < SKU_Collection
-	Info = Struct.new("CorpListInfo", :only_state, :max_qty, :interval )
+	class Info
+	    attr_reader :only_state, :max_qty, :interval
+	    def initialize( st,qty,int )
+		@only_state=st
+		@max_qty=qty
+		@interval=int
+	    end
+	    def to_s
+		ret=''
+		ret+=" Only States #{only_state}" if only_state && ! only_state.empty?
+		ret+=" No More than #{max_qty}" if max_qty
+		ret+=" every #{interval} days" if interval && interval > 0
+	    end
+	end
+
 
 	TABLE = 'corp_list_collection'
 	def table
@@ -414,7 +428,6 @@ module INV
 	    res = DB.instance.exec( "update corp_list_collection set only_state=#{DB.quote( info.only_state )},max_qty=#{info.max_qty.to_i},interval=#{info.interval.to_i} where collection_id=#{DB.quote(s.to_s)}" )
 	end
 
-
 	def sqlstmt
            EOS
         end
@@ -438,13 +451,8 @@ module INV
              where
               corp_list_collection.corp_id = #{DB.quote( @ticket.to_s )} order by sku_collection.present_order asc
              EOS
-
 	    res = DB.instance.exec( sql )
 	    res.each do | row |
-#cnt=0
-#row.each{ |el| $stderr.puts cnt.to_s + ' ' + res.fieldname(cnt)+ '      ' +el.to_s
-#cnt+=1
-#}
 		file=nil
 		if row[24]
 		    file=LightWeightWebFile.new( row[24], row[25].to_i,row[26].to_i,row[27])
@@ -456,7 +464,9 @@ module INV
 		h['id']=row[0].to_i
 
 		sr=SkuRef.load( h, sku,item,category )
+
 		sr.extra=Info.new( row[28], row[29].to_i, row[30].to_i )
+
 		@refs.push( sr )
 
 	    end

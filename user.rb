@@ -134,17 +134,15 @@ class User <  Customer
     end
 
     def corp_list
+	return @corp_list if @corp_list
 	acct=nil
 	if corp_admin?
 	    acct=@corp_admin_accts.first
 	elsif corp_user?
 	    acct=@corp_member_accts.first
 	end
-	if acct
-	    return INV::CorpList.new( acct.db_pk,self )
-	else
-	    return nil
-	end
+	@corp_list = INV::CorpList.new( acct.db_pk,self ) if acct
+ 	return @corp_list
     end
 
     
