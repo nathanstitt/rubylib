@@ -4,8 +4,9 @@ require 'net/smtp'
 require 'base64'
 require 'inv/sales_report'
 require 'nas/nntp'
+require 'nas/local_config'
 
-s = NAS::Net::NNTP.new('news.allmed.net')
+s = NAS::Net::NNTP.new( NAS::LocalConfig::NNTP_REPORTS_SERVER )
 
 host = `hostname --long`
 
