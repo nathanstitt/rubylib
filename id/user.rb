@@ -6,7 +6,7 @@ module ID
 	include Singleton
 
 	def is_admin
-	    false
+	    true
 	end
 
     end
