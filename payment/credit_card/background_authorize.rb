@@ -20,7 +20,7 @@ class BackgroundAuthorization < DBTables::BackgroundAuthorizations
 
     def set_status
 	( pid, authid, secs_running ) = 
-	    DB.instance.single_row("select pid,authorization_id,extract( epoch from now()-started_on) from background_authorizations where id = #{db_pk}")
+	    DB.instance.single_row("select pid,authorization_id,extract( epoch from now()-started_on)::integer from background_authorizations where id = #{db_pk}")
 	@secs_running = secs_running.to_i
 	@dead = ( authid != 0 &&  @secs_running > 90 && ! File.exists?( "/proc/#{pid}" ) )
 	@authid = authid == 0 ? nil : authid
@@ -28,7 +28,7 @@ class BackgroundAuthorization < DBTables::BackgroundAuthorizations
 
     def dead?
 	set_status
-	@dead
+	@dead 
     end
 
     def completed?
