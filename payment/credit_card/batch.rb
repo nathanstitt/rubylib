@@ -33,9 +33,9 @@ class Batch
 	#{fields} 
 	from #{DB_TABLE} 
 	where
-	    time_queued > to_date('#{first.strftime('%m%d%Y')}', 'DDMMYYYY') 
+	    time_queued > to_date('#{first.strftime('%d%m%Y')}', 'DDMMYYYY') 
 	and
-	    time_queued < to_date('#{last.strftime('%m%d%Y')}', 'DDMMYYYY')
+	    time_queued < to_date('#{last.strftime('%d%m%Y')}', 'DDMMYYYY')
 	and
 	    complete='t'
 	EOS
