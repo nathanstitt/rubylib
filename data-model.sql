@@ -339,6 +339,15 @@ CREATE TABLE sku_attribute_value (
 );
 CREATE UNIQUE INDEX sku_attribute_value_index1 ON sku_attribute_value( sku, attribute_value );
 
+create table web_items_map (
+	old_id int not null,
+	new_id int not null
+		REFERENCES item(id)
+		MATCH FULL
+		ON DELETE CASCADE
+		ON UPDATE CASCADE
+);
+
 
 
 CREATE TABLE attribute_order (
