@@ -8,6 +8,7 @@ class Item
     extend DB::Row
     DB_TABLE = 'item'
     DB_SEQ = 'item_seq'
+    DB_COLUMN_SPEC = 'item.id, item.code, item.title, item.short_descrip, item.long_descrip'
     db_pk :id
     db_rows :code, :title, :short_descrip, :long_descrip
 
@@ -18,7 +19,7 @@ class Item
     def categories
 	if @categories == nil
 	    @categories = Array.new
-	    res = DB.instance.exec( 'select id, parent_id, name, present_order from category where exists ( ' + \
+	    res = DB.instance.exec( 'select ' + Category::DB_COLUMN_SPEC + ' from ' + Category::DB_TABLE + ' where exists ( ' + \
 			     'select item_category.item from item_category where item_category.category = category.id and item_category.item = ' + db_pk.to_s + ')' );
 	    res.each do | tuple |
 		@categories.push( INV::Category.new( Util.DB2Hash( res, tuple ) ) )

@@ -6,7 +6,7 @@ class INV_Category_test < Test::Unit::TestCase
 
 
     def setup
-	DB.instance.exec('delete from category');
+	DB.instance.exec('delete from category where parent_id is not null');
 	DB.instance.exec('delete from item_category');
 	DB.instance.exec('delete from item');
 	DB.instance.exec("select setval('category_seq',1)");
@@ -46,7 +46,7 @@ class INV_Category_test < Test::Unit::TestCase
     def test_top_level_cats
 	c = INV::Category.new( cat_hash )
 	roots = INV::Category.top_level
-	assert_equal( roots.length , 1 )
+	assert_equal(  1,roots.length )
 	assert_equal( roots[0].db_pk, c.db_pk )
     end
 
@@ -72,7 +72,6 @@ class INV_Category_test < Test::Unit::TestCase
 
     def cat_hash
 	Hash[ \
-	    "parent",'', \
 	    "name","General Merchandise" \
 	]
     end

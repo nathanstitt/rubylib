@@ -9,8 +9,9 @@ class Category
     extend DB::Row
     DB_TABLE = 'category'
     DB_SEQ = 'category_seq'
+    DB_COLUMN_SPEC = 'category.id, category.parent_id, category.name, category.present_order, category.short_descrip, category.long_descrip'
     db_pk :id
-    db_rows :parent_id, :name, :present_order, :short_descrip
+    db_rows :parent_id, :name, :present_order, :short_descrip, :long_descrip
 
     def initialize( var )
 	initialize_vars( var )
@@ -18,11 +19,31 @@ class Category
 
     def Category.top_level
 	cats = Array.new
-	res = DB.instance.exec('select id, parent_id, name, present_order,short_descrip from category where parent_id = 0 order by present_order' )
+	res = DB.instance.exec('select ' + DB_COLUMN_SPEC + ' from ' + DB_TABLE + ' where parent_id = 0 order by present_order' )
 	res.each do | tuple |
 	    cats.push( INV::Category.new( Util.DB2Hash( res, tuple ) ) )
 	end
 	cats
+    end
+
+    def move_up
+	sqlstmt = 'SELECT present_order-1 from category where parent_id = ' + @parent_id.to_s + ' and present_order < ' + @present_order.to_s + ' limit 1 '
+	neworder = DB.instance.singleval( sqlstmt )
+	if neworder != nil
+	    self.send( "present_order=", neworder )
+	else
+	    self.send( "present_order=", 1 )
+	end
+    end
+
+    def move_down
+	sqlstmt = 'SELECT present_order+1 from category where parent_id = ' + @parent_id.to_s + ' and present_order > ' + @present_order.to_s + ' limit 1 '
+	neworder = DB.instance.singleval( sqlstmt )
+	if neworder != nil
+	    self.send( "present_order=", neworder )
+	else
+	    self.send( "present_order=", -1 )
+	end
     end
 
     def is_root
@@ -32,8 +53,8 @@ class Category
     def items
 	if  @items == nil
 	    @items = Array.new
-	    res = DB.instance.exec( 'select id, code, title, short_descrip, long_descrip from item where exists( ' + \
-				   'select item.id from item_category where  item_category.item = item.id and item_category.category = ' + db_pk.to_s + ')' )
+	    res = DB.instance.exec( 'select ' + Item::DB_COLUMN_SPEC + ' from ' + Item::DB_TABLE + ' where exists( ' + \
+				   'select item.id from item_category where item_category.item = item.id and item_category.category = ' + db_pk.to_s + ')' )
 	    res.each do | tuple |
 		@items.push( INV::Item.new( Util.DB2Hash( res, tuple ) ) )
 	    end
@@ -74,7 +95,7 @@ class Category
     def children
 	if @children == nil
 	    @children = Array.new
-	    res = DB.instance.exec('select id, parent_id, name, present_order, short_descrip from category where parent_id = ' + db_pk.to_s + ' order by present_order' )
+	    res = DB.instance.exec('select ' + DB_COLUMN_SPEC + ' from ' + DB_TABLE + ' where parent_id = ' + db_pk.to_s + ' order by present_order' )
 	    res.each do | tuple |
 		@children.push( INV::Category.new( Util.DB2Hash( res, tuple ) ) )
 	    end

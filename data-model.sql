@@ -19,9 +19,14 @@ CREATE UNIQUE INDEX item_index1 ON item(code);
 CREATE SEQUENCE category_seq;
 CREATE TABLE category (
    id int default nextval('category_seq') primary key,
-   parent_id int NULL,
+   parent_id int NULL default 0
+	REFERENCES category(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
    name text NOT NULL,
    short_descrip text NULL,
+   long_descrip text NULL,
    present_order numeric default 0
 );
 CREATE INDEX category_index ON category(parent_id);

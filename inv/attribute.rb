@@ -7,6 +7,7 @@ class Attribute
     extend DB::Row
     DB_TABLE = 'attribute'
     DB_SEQ = 'attribute_seq'
+    DB_COLUMN_SPEC = 'attribute.id, attribute.name'
     db_pk :id
     db_rows :name
 

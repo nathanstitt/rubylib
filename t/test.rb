@@ -12,17 +12,19 @@ require 'db'
 #require 'test/inv_category'
 
 
-uri = '/catalog.hms/edit/2'
+uri = '/catalog.hms/edit/0/2?foo'
 
 
-f = uri[/\d+$/].to_i
+f = uri.gsub!(/\?.*$/,'')
 
-isedit = 1 if uri =~ /edit/
+#md5 = Digest::MD5::new
+#require "md5"
 
-s1 = "foo"
-s2 = "foo"
-puts ! ( s1 == s2 )
-#puts isedit
+#f = uri[/(\d+)\/\d+$/].to_i
+
+puts uri
+puts f
+
 
 __END__
 

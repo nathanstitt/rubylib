@@ -21,6 +21,7 @@ class Req < CGI
 	super
 	@header_sent = false
 	@uri = env_table['REQUEST_URI']
+	@uri.gsub!(/\?.*$/,'')
     end
 
     def env_table

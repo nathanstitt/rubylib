@@ -44,6 +44,15 @@ class DB  < PGconn
 	  'to_s'
       end
   end
+  
+  def singleval( sqlstmt )
+      res = self.exec( sqlstmt )
+      if res.num_tuples > 0
+	  res.getvalue( 0, 0 ).send( DB.type( 0 ) )
+      else
+	  nil
+      end
+  end
 
 
   def dump( sqlstmt )
