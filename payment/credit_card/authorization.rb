@@ -94,6 +94,10 @@ class Authorization
 	    trans=order.db_pk.to_s + ':' + ( rand(100000+100) ).to_s
 	end
 
+	if ! results['status'] || results['status'].empty?
+	    results['status'] = 'DATA NOT VERIFIED'
+	end
+
 	return Authorization.new( Hash[ 
 				     'should_charge' => order.amount_pending_charge,
 				     'sono' => "WEB#{order.db_pk}",
@@ -108,7 +112,7 @@ class Authorization
 				     'charged_from' => Socket.gethostbyname( order.ip_addr ).first,
 				     'charged_by' => 'WWW',
 				     'used' => false,
-				     'status'=>results['approved'],
+				     'status'=>results['status'],
 				     'proccessor_approved'=>results['approved']
 				 ] )
     end
