@@ -26,6 +26,24 @@ class Batch
     def Batch.add( auth,amount)
 	Batch.new( Hash[ 'complete'=>'f', 'authorization_id' => auth.db_pk, 'status'=>'pending','amount'=>amount,'time_queued'=>Time.new] )
     end
+    
+    def Batch.between_dates( first, last )
+	sql=<<-EOS
+	    select 
+	#{fields} 
+	from #{DB_TABLE} 
+	where
+	    time_queued > to_date('#{first.strftime('%m%d%Y')}', 'DDMMYYYY') 
+	and
+	    time_queued < to_date('#{last.strftime('%m%d%Y')}', 'DDMMYYYY')
+	and
+	    complete='t'
+	EOS
+	res = DB.instance.exec( sql )
+	res.each do| row |
+	    yield Batch.new( Util.DB2Hash( res, row ) )
+	end
+    end
 
     def Batch.incomplete
 	res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE + ' where complete=\'f\'')

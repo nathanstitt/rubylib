@@ -594,9 +594,9 @@ create table sales_order (
 	MATCH FULL
 	ON DELETE SET NULL
 	ON UPDATE SET NULL,
-  taken_on date null,
-  ship_method text null,
-  payment_terms text null,
+  taken_on date not null,
+  ship_method text not null,
+  payment_terms text not null,
   ponum text null,
   sales_territory text null,
   non_tax_subtotal text null,

@@ -11,9 +11,14 @@ class SalesOrderPDF
 
     LINE_HEIGHT=15
 
-    def initialize( so ) 
+    def initialize( so, filename ) 
 	@page_num = 0
-	make_pdf(so)
+	make_pdf(so,filename )
+	@filename = filename
+    end
+
+    def display
+	`xpdf #{@filename}`
     end
 
     def show_address( pdf,x,y,addr )
@@ -58,9 +63,9 @@ class SalesOrderPDF
        pdf.stroke
     end
 
-   def make_pdf( so )
+   def make_pdf( so, filename )
 
-       pdf = PDF.open( "so.pdf" )
+       pdf = PDF.open( filename )
    
 
        @times_roman = pdf.findfont("Times-Roman", "host", false)
@@ -80,7 +85,7 @@ class SalesOrderPDF
 	   pos-=LINE_HEIGHT
 	   if sku.shipped?
 #	       ship = 
-end
+	   end
 	   show_sku_line(pdf,pos, sku.bin, sku.req,'_____  ' ,sku.num,sku.descrip,sku.unit_price,sku.ext_price)
 	   if pos < 85
 	       pos = continued_new_page(pdf,so)
@@ -93,12 +98,19 @@ end
 	   pos = continued_new_page(pdf,so)
        end
 
+
        pos-=25
        show_totals( pdf, so, pos )
-
+       pos-=25
+       for line in so.comments.split("\n").reverse
+	   pos-=12
+	   pdf.show_boxed(line, 20, pos, 0,0,'left','')
+       end
+       pos-=25
+       pick_line=sprintf("Picked by: %s - %s %s",so.picked_by, so.picked_on.strftime("%m/%d/%Y") , so.picked_on.strftime("%I:%M%p"))
+       pdf.show_boxed(pick_line, 20, pos, 0,0,'left','')
        pdf.end_page
        pdf.close
-
    end
 
    def continued_new_page(pdf,so)
@@ -140,7 +152,7 @@ end
 
    def make_template( pdf,so )
        pos = 740
-       logo_image = pdf.open_image_file('png','logo.png')
+       logo_image = pdf.open_image_file('png','/home/nas/code/wh_upgrade/logo.png')
        tf = "/tmp/barcode#{$$}.png"
        `barcode -g1140x800 -E -b #{so.db_pk.to_s} | convert  - #{tf}`
        barcode_image = pdf.open_image_file('png',tf)
@@ -159,10 +171,10 @@ end
 	   for oso in so.other_copies
 	       pos -= 15
 	       pdf.show( oso.printed_by + ' ' + oso.printed_on.strftime("%I:%M %m-%d-%y"), 130,pos )
-	       if oso.picker
+	       if oso.picked?
 		   pdf.show( oso.picked_by + '@' + oso.picked_on.strftime("%I:%M %m-%d-%y"), 240, pos )
 	       end
-	       if oso.shipper
+	       if oso.shipped?
 		   pdf.show( oso.shipped_by + '@' + oso.shipped_on.strftime("%I:%M %m-%d-%y"), 350, pos )
 	       end
 	   end
@@ -172,8 +184,8 @@ end
        make_horizontal_line( pdf,pos )
        pos -= 15
        pdf.show('SO: ' + so.number, 20, pos).to_s
-       pdf.show('Ship: ' + so.ship_method, 200, pos)
-       pdf.show('Terms: ' + so.payment_terms, 330, pos)
+       pdf.show('Ship: ' + so.ship_method.to_s, 150, pos)
+       pdf.show('Terms: ' + so.payment_terms.to_s, 280, pos)
        pdf.show('Ordered: ' + so.taken_on.strftime("%m/%d/%Y"), 470, pos)
        pos -= 10
        make_horizontal_line( pdf,pos )

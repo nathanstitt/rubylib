@@ -1,6 +1,7 @@
 require 'nas/db'
 require 'nas/db/row'
 require 'nas/inv/so_sku'
+require 'nas/inv/so_address'
 module NAS
 
 module INV
@@ -16,6 +17,11 @@ class SalesOrder
 
     def initialize( var )
 	initialize_vars( var )
+
+	res=DB.instance.exec( 'select processor, ' + DB.epoch('occured') + ' from so_proc_step where id = ' + @printed.to_s )
+	@printed_by = res[ 0,0 ]
+	@printed_on = Time.at( res[ 0,1 ].to_i )
+
 	if picked?
 	    res=DB.instance.exec( 'select processor, ' + DB.epoch('occured') + ' from so_proc_step where id = ' + @picked.to_s )
 	    @picked_by = res.first[ 0 ]
@@ -29,29 +35,29 @@ class SalesOrder
     end
 
     def picked?
-	nil != picked
+	nil != @picked
     end
 
     def shipped?
-	nil != shipped
+	nil != @shipped
     end
 
     def printed_by=( pb )
 	@printed_on=Time.new
 	@printed_by=pb
-	printed=DB.instance.insert( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @printed_on.to_s + '\')', 'so_proc_step_seq' )
+	@printed=DB.instance.insert( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @printed_on.to_s + '\')', 'so_proc_step_seq' )
     end
 
     def picked_by=( pb )
 	@picked_on=Time.new
 	@picked_by=pb
-	picked=DB.instance.exec( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @picked_on.to_s + '\')', 'so_proc_step_seq' )
+	@picked=DB.instance.insert( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @picked_on.to_s + '\')', 'so_proc_step_seq' )
     end
 
     def shipped_by=( sb )
 	@shipped_on=Time.new
 	@shipped_by=sb
-	shipped=DB.instance.exec( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @shipped_on.to_s + '\')', 'so_proc_step_seq' )
+	@shipped=DB.instance.insert( 'insert into so_proc_step( processor, occured ) values ( ' + DB.quote( pb ) + ',\'' + @shipped_on.to_s + '\')', 'so_proc_step_seq' )
     end
 
     
@@ -63,7 +69,6 @@ class SalesOrder
 	if ! @other_copies
 	    @other_copies = Array.new 
 	    res=DB.instance.exec( 'select ' + fields + ' from sales_order where id != ' + db_pk.to_s + ' and number = ' + DB.quote( number ) + ' order by id desc' )
-#puts  'select ' + fields + ' from sales_order where id != ' + db_pk.to_s + ' and number = ' + DB.quote( number ) + ' order by print_time desc'
 	    res.each do | tuple |
 		order = SalesOrder.new( Util.DB2Hash( res, tuple ) ) 
 		@other_copies.push( order )
@@ -72,6 +77,12 @@ class SalesOrder
 	@other_copies
     end
 
+    def SalesOrder.unpicked
+	res=DB.instance.exec( 'select ' + fields + ' from sales_order where picked is null' )
+	res.each do | tuple |
+	    yield SalesOrder.new( Util.DB2Hash( res, tuple ) ) 
+	end
+    end
 
 
     def bill_addr
