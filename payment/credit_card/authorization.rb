@@ -9,7 +9,7 @@ class CreditCard
 
 class Authorization
 
-    def AVS_Explain(avs)
+    def avs_explain(avs)
 	case avs
 	when 'YY'
 	    'Name/Address matches, zip code matches'
@@ -63,7 +63,7 @@ class Authorization
 
     def processor_message
 	if self.processor_approved && ! self.allmed_approved
-	    AVS_Explain( self.avs )
+	    avs_explain( self.avs )
 	elsif ! self.processor_approved
 	    self.descrip
 	else
@@ -73,7 +73,7 @@ class Authorization
 
     def user_message
 	if self.processor_approved && ! self.allmed_approved
-	    'Your Bank told us that ' + AVS_Explain( self.avs )
+	    'Your Bank told us that ' + avs_explain( self.avs )
 	elsif ! self.processor_approved
 	    'Your bank denied payment with that card'
 	else
@@ -86,7 +86,7 @@ class Authorization
 	if results.has_key? 'error' && ! results['error'].empty?
 	    desc=results['error']
 	else
-	    desc=AVS_Explain( results['avs'][0..1] )
+	    desc=avs_explain( results['avs'][0..1] )
 	end
 f=File.open("/tmp/weblog","w")
 results.each{ |k,v| f.puts "#{k}\t#{v}" }
@@ -150,7 +150,7 @@ f.close
     end
 
     def avs_explanation
-	AVS_Explain( @avs[ 0...2 ] )
+	avs_explain( @avs[ 0...2 ] )
     end
 
 
