@@ -99,21 +99,19 @@ class DB
     end
 
     def DB.quote( val,surround=true )
-	if  val.kind_of? Numeric   	
-	    val.to_s
-	else
-	    begin
-	    	    if surround
-		    	PGconn.quote( val )
-		    else
-		    	PGconn.escape( val ) #val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )
-		    end
-	    rescue PGError
-	    	   val.to_s
+	if  val.kind_of? String
+    	    if surround
+	       	PGconn.quote( val )
+	    else
+	   	PGconn.escape( val ) #val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )
 	    end
-	    
+	else
+	    if surround
+	       "'" + val.to_s + "'"
+	    else
+	    	val.to_s
+	    end
 	end
-	
     end
 
     def DB.date_trunc( type, field )
