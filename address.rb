@@ -31,7 +31,7 @@ class Address
 	end
 
 	def zip=( z )
-	    @zip=z.to_i
+	    @zip=z.strip
 	end
 	def city=(ct)
 	    @city = ct.gsub(/\W/,'')

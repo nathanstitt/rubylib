@@ -157,7 +157,7 @@ class ParseSO
 	last = lines.pop
 	pr = NAS::Address.ParseLastLine( last )
 	pr.transfer( addr )
-
+	addr['unparsable']=''
 	if ! pr.success?
 	    addr['unparsable']=last
 	end
