@@ -68,13 +68,7 @@ class UpdateSlave
 	    rescue PGError
 	    end
 	    command = "bzcat #{location} | psql -U #{LocalConfig::DB::USER} #{LocalConfig::DB::NAME} > /dev/null"
-	    res=system(command)
-	    if res
-		msg+='OK'
-	    else
-		success=false
-		msg+="Failed.  Command was: #{command}\n"
-	    end
+	    res=`#{command}`
 	    yield [ true, msg ]
 	end
     end
@@ -152,6 +146,6 @@ end # module NAS
 if __FILE__ == $0
     cu = NAS::DB::UpdateSlave.new
     cu.do { | success,msg | 
-	puts msg if ! success
+	puts msg #if ! success
     }
 end
