@@ -76,7 +76,7 @@ module Update
 	end
 
 
-    end # class Customers
+    end # class SKUS
     
 end # module Update
 end # class DB

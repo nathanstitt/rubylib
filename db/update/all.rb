@@ -1,6 +1,9 @@
 #!/usr/bin/ruby
 
 require 'nas/db/update'
+require 'nas/db/update/tables'
+require 'nas/db/update/customers'
+require 'nas/db/update/skus'
 
 module NAS
 class DB
