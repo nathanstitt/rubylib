@@ -31,6 +31,10 @@ class Req < CGI
 	@uri.gsub!(/\?.*$/,'')
     end
 
+    def empty?
+	keys.empty?
+    end
+
     def ticket
 	env_table['BB_COOKIE']
     end
