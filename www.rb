@@ -18,6 +18,27 @@ module WWW
 	end
     end
 
+    def WWW.AntiSpamify( str )
+	ret=''
+	str.each_byte{ |b|
+	    case rand(3)
+	    when 0
+		ret+=sprintf('%c',b)
+	    when 1
+		ret+=sprintf('&#x%x;',b)
+	    else
+		ret+="&##{b};"
+	    end
+	}
+	return ret
+    end
+
+    def WWW.SpamSucks( address,name=nil )
+	address+='@allmed.net' if address !~/\@/
+	name=address if ! name
+	return "<a href=\"#{WWW.AntiSpamify('mailto:'+address)}\">#{WWW.AntiSpamify(name)}</a>"
+    end
+
     def WWW.nl2br( txt )
 	txt.gsub( "\n",'<br>')
     end
