@@ -3,7 +3,7 @@ require 'inv/category'
 require 'inv/attribute'
 require 'inv/attribute_value'
 require 'inv/sku'
-require 'inv/ItemBase'
+require 'inv/item_base/ItemBase'
 require 'db'
 require 'util'
 

@@ -1,5 +1,6 @@
 require 'singleton'
 require 'postgres'
+require 'local_config'
 
 class String
     def to_b
