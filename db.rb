@@ -79,7 +79,8 @@ class DB
     end
 
     def seq_value( seq )
-	res = @conn.exec("select currval(" + DB.quote( seq ) + ")" )
+$stderr.puts "SEQ: select currval( #{DB.quote( seq )} )"
+	res = @conn.exec("select currval( #{DB.quote( seq )} )" )
 	res.getvalue(0,0).to_i;
     end
 
