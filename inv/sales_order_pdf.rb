@@ -46,12 +46,13 @@ class SalesOrderPDF
 	end
     end
 
-    def show_sku_line( pdf, y, bin,req,ship,number,descrip,up,ep )
+    def show_sku_line( pdf, y, bin,req,backord,ship,number,descrip,up,ep )
 	pdf.show(bin,30,y)
 	pdf.show(req,70,y)
-	pdf.show(ship,100,y)
-	pdf.show(number,150,y)
-	pdf.show(descrip,230,y)
+	pdf.show(ship,95,y)
+	pdf.show(backord,130,y)
+	pdf.show(number,170,y)
+	pdf.show(descrip,250,y)
 	pdf.show_boxed(up,520,y,0,0,'right','')
 	pdf.show_boxed(ep,590,y,0,0,'right','')
     end
@@ -90,7 +91,7 @@ class SalesOrderPDF
 	   if sku.shipped?
 #	       ship = 
 	   end
-	   show_sku_line(pdf,pos, sku.bin, sku.req,'_____  ' ,sku.code,sku.descrip,sku.unit_price,sku.ext_price)
+	   show_sku_line(pdf,pos, sku.bin, sku.req,'_____  ','_____  ', sku.code,sku.descrip,sku.unit_price,sku.ext_price)
 	   if pos < 85
 	       pos = continued_new_page(pdf,so)
 	       show_sku_header(pdf,pos )
@@ -111,8 +112,10 @@ class SalesOrderPDF
 	   pdf.show_boxed(line, 20, pos, 0,0,'left','')
        end
        pos-=25
-       pick_line=sprintf("Picked by: %s - %s %s",so.picked_by, so.picked_on.strftime("%m/%d/%Y") , so.picked_on.strftime("%I:%M%p"))
-       pdf.show_boxed(pick_line, 20, pos, 0,0,'left','')
+       if so.picked?
+	   pick_line=sprintf("Picked by: %s - %s %s",so.picked_by, so.picked_on.strftime("%m/%d/%Y") , so.picked_on.strftime("%I:%M%p"))
+	   pdf.show_boxed(pick_line, 20, pos, 0,0,'left','')
+       end
        pdf.end_page
        pdf.close
    end
@@ -128,20 +131,20 @@ class SalesOrderPDF
        pdf.setfont(@times_bold, 12)
        make_horizontal_line( pdf,pos+15 )
        pdf.show_boxed('NonTaxable Subtotal',450,pos,0,0,'right','')
-       pdf.show_boxed(so.non_tax_subtotal,550,pos,0,0,'right','')
+       pdf.show_boxed(so.non_tax_subtotal,590,pos,0,0,'right','')
        pos-=LINE_HEIGHT
        pdf.show_boxed('Taxable Subtotal',450,pos,0,0,'right','')
-       pdf.show_boxed(so.taxable_subtotal,550,pos,0,0,'right','')
+       pdf.show_boxed(so.taxable_subtotal,590,pos,0,0,'right','')
        pos-=LINE_HEIGHT
        pdf.show_boxed('Tax',450,pos,0,0,'right','')
-       pdf.show_boxed(so.tax_amount,550,pos,0,0,'right','')
+       pdf.show_boxed(so.tax_amount,590,pos,0,0,'right','')
        pos-=LINE_HEIGHT
        pdf.show_boxed('Total Order',450,pos,0,0,'right','')
-       pdf.show_boxed(so.total,550,pos,0,0,'right','')
+       pdf.show_boxed(so.total,590,pos,0,0,'right','')
    end
 
    def show_sku_header(pdf,pos)
-       show_sku_line(pdf,pos,'Loc','Req','Ship','Item #','Description','Unit Price','Ext Price' )
+       show_sku_line(pdf,pos,'Loc','Req','Back','Ship','Item #','Description','Unit Price','Ext Price' )
        make_horizontal_line( pdf,pos-5 )
    end
 
@@ -156,7 +159,7 @@ class SalesOrderPDF
 
    def make_template( pdf,so )
        pos = 740
-       logo_image = pdf.open_image_file('png','/home/nas/code/wh_upgrade/logo.png')
+       logo_image = pdf.open_image_file('png',"#{LocalConfig::NAS_LIB_ROOT}misc/logo.png")
        tf = "/tmp/barcode#{$$}.png"
        `barcode -g1140x800 -E -b #{so.pk.to_s} | convert  - #{tf}`
        barcode_image = pdf.open_image_file('png',tf)

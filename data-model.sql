@@ -632,6 +632,7 @@ create table sales_order (
   tax_amount text null,
   total text null,
   comments text null,
+  partial boolean null,
   printed int null
 	REFERENCES so_proc_step(id)
 	on update set null
