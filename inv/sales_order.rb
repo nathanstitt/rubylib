@@ -15,7 +15,7 @@ class SalesOrder < DBTables::SalesOrder
     def destroy
     	DB.instance.exec( 'delete from sales_order where id = ' + pk.to_s )
     end
-    
+
     def initialize( var )
 	@packages=Array.new
 	super( var )
