@@ -5,7 +5,7 @@ module NAS
 
 class Payment
 
-module CreditCard
+class CreditCard
 
 class Authorization
 

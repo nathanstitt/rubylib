@@ -53,7 +53,11 @@ class Category
 	    c = self
 	    while c
 		@breadcrumbs.push( c )
-		c = c.parent
+		if c != c.parent
+		    c = c.parent
+		else
+		    c = nil
+		end
 	    end
 	end
 	@breadcrumbs

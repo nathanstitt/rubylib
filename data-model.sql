@@ -692,9 +692,11 @@ create table web_order_msgs (
    message text not null
 );
 
+
 create sequence web_order_seq;
 create table web_order (
   id int default nextval('web_order_seq')  primary key,
+  dupskilla int not null,
   category_id int null
 	REFERENCES web_order_category(id)
 	MATCH FULL
@@ -715,22 +717,30 @@ create table web_order (
 	MATCH FULL
 	ON DELETE SET NULL
 	ON UPDATE SET NULL,
-  discount_code_id int not null
+  discount_code_id int null
   	REFERENCES discount_code(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-  received_on timestamp not null default now(),
+  payment_method text not null,
+  card_id int null
+		REFERENCES credit_cards(id)
+		MATCH FULL
+		ON DELETE CASCADE
+		ON UPDATE CASCADE,
+  ip_addr text not null,
   contact text not null,
   email text not null,
   phone text not null,
   shipping_charged numeric(7,2) not null,
   tax_charged numeric(7,2) not null,
   discount_amount numeric(7,2) not null default '0',
-  handling_charged numeric(7,2) not null
+  handling_charged numeric(7,2) not null,
+  received_on timestamp not null default now()
 );
 
 create index web_order_indx1 on web_order( category_id );
+create unique index web_order_indx2 on web_order( dupskilla,category_id );
 
 create sequence web_order_sku_seq;
 create table web_order_sku(
@@ -765,7 +775,7 @@ create table  discount_code_use (
 	ON UPDATE CASCADE
 );
 
-
+create index discount_code_use_indx1 on discount_code_use(code_id);
 
 create sequence sales_order_seq;
 create table sales_order (
@@ -926,7 +936,7 @@ create index so_sku_shipment_indx1 on so_sku_shipment(sales_order_id,so_sku_id);
 create sequence credit_cards_seq;
 create table credit_cards(
   id int default nextval('credit_cards_seq') primary key,
-  name text null,
+  name text not null,
   address1 text null,
   address2 text null,
   city  text null,
@@ -937,8 +947,11 @@ create table credit_cards(
   mon text null,
   year text null,
   via text null,
-  comments text null
+  comments text null,
+  recorded timestamp not null default now()
 );
+
+CREATE INDEX credit_cards_indx1 on credit_cards(recorded);
 
 
 CREATE SEQUENCE cc_authorizations_seq;
@@ -957,8 +970,8 @@ create table cc_authorizations (
 	charged_from text not null,
 	date_recorded timestamp not null,
 	comments text null,
-	card_id int null
-		REFERENCES cc_authorizations(id)
+	card_id int not null
+		REFERENCES credit_cards(id)
 		MATCH FULL
 		ON DELETE CASCADE
 		ON UPDATE CASCADE,

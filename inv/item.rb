@@ -300,16 +300,12 @@ class Item < ItemBase
     def emblems
 	if ! @emblems
 	    @emblems = Array.new
-	    for c in self.categories
-		e = c.emblem
-		@emblems.push( e ) if e
-		p = c.parent
-		while p
-		    e = p.emblem
-		    emblems.push( e ) if e
-		    p = p.parent
-		end
-	    end
+	    self.categories.each{ |cat|
+		cat.breadcrumb.each{ | c |
+		    e = c.emblem
+		    @emblems.push( e ) if e    
+		}
+	    }
 	end
 	@emblems
     end
@@ -382,7 +378,7 @@ class Item < ItemBase
 
 
   #  private :readskus
-
+    NON_EXISTENT_ITEM=Item.new( LocalConfig::NON_EXISTENT_ITEM )
 end
 
 end # module inv

@@ -1,4 +1,5 @@
 require 'nas/address'
+require 'nas/payment/credit_card'
 require 'nas/dbtables/dbtables'
 require 'nas/inv/web_order_sku'
 require 'nas/inv/web_order_category'
@@ -41,6 +42,25 @@ class WebOrder <  DBTables::WebOrder
 	self.category_id = category.db_pk
     end
 
+    def credit_card
+	return @ccard if @ccard
+	if self.card_id
+	    @ccard=NAS::Payment::CreditCard.new( self.card_id )
+	    return @ccard
+	else
+	    return nil
+	end
+    end
+
+    def payment_type
+	card = credit_card
+	if card
+	    return card.type
+	else
+	    return payment_method
+	end
+    end
+
     def send_message( to, from, subj,message,attach=nil )
 	msg=RMail::Message.new
 	msg.header.from=from
@@ -80,9 +100,23 @@ class WebOrder <  DBTables::WebOrder
 	end
     end
 
-    def WebOrder.place( user, cart, name, email, phone, bill_address, discount, ship_address=nil )
+    def WebOrder.with_dupkilla( killa )
+	orders = WebOrder.matching( 'dupskilla'=> killa,'category_id'=>WebOrderCategory::NEW_ORDER_CATEGORY_ID )
+	if orders.empty?
+	    return nil
+	else
+	    return orders.first
+	end
+    end
+
+
+    def WebOrder.place( user, ip, payment, cred_card, cart, dupskilla, name, email, phone, bill_address, discount, ship_address=nil )
 	data=Hash[
 	    'user_id'=>user.db_pk,
+	    'ip_addr'=>ip,
+	    'payment_method'=>payment,
+	    'received_on'=>Time.now,
+	    'dupskilla'=>dupskilla,
 	    'category_id'=>WebOrderCategory::NEW_ORDER_CATEGORY_ID,
 	    'bill_addr_id'=>bill_address.pk,
 	    'received_on'=>Time.now,
@@ -97,6 +131,9 @@ class WebOrder <  DBTables::WebOrder
 	if cart.discounted?
 	    data['discount_code_id']=cart.discount_obj.db_pk
 	    data['discount_amount']=cart.discount
+	end
+	if cred_card
+	    data['card_id']=cred_card.db_pk
 	end
 	if ship_address
 	    data['ship_addr_id']=ship_address.pk
