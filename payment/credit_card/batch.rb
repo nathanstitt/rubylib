@@ -74,6 +74,20 @@ class Batch
 	Batch.new( Hash[ 'complete'=>'f', 'authorization_id' => auth.db_pk, 'status'=>'pending','amount'=>amount,'time_queued'=>Time.new] )
     end
     
+    def Batch.with_amount( amount )
+	sql=<<-EOS
+	    select 
+	#{fields} 
+	from #{DB_TABLE} where #{DB_TABLE}.amount=#{DB.quote(amount)}
+	EOS
+
+	res = DB.instance.exec( sql )
+	res.each do| row |
+	    yield Batch.new( Util.DB2Hash( res, row ) )
+	end
+    end
+
+
     def Batch.with_sono( sono )
 	sql=<<-EOS
 	    select 
