@@ -10,7 +10,7 @@
 #include "combo_gen.h"
 
 #include <sstream>
-
+#include <assert.h>
 
 static char sql[] = "select " \
 "sku.id as sid, " \

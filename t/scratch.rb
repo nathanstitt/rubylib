@@ -14,11 +14,18 @@
 # require 'bdb'
 
 
+class Foo
+    TESTER = Foo.lala 
 
-r = Regexp.new( /[0-9]+$/ )
+    def Foo.lala
 
-s = String.new("/tmp/fsdaf/002"[r] )
-puts s[ r ]
+	puts 'test'
+	Array.new
+    end
+end
+
+
+
 
 __END__
 

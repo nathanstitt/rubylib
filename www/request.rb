@@ -44,6 +44,10 @@ class Req < CGI
 	@edit
     end
 
+    def value( name )
+	self[name].first
+    end
+
     def std_header
 	print "Content-Type: text/html\r\n\r\n" if  ! @header_sent 
 	@header_sent = true

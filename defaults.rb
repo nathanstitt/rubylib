@@ -1,4 +1,5 @@
 
+require 'webfile'
 
 class DEF
     
@@ -10,7 +11,8 @@ class DEF
     ACCESS_DENY_TEMPLATE = TEMPLATE_ROOT + 'access_deny.html'
     HELP_EMAIL 		 = 'help@allmed.net'
     HTDOCS_ROOT          = SITE_ROOT + '/www'
-    THUMBNAIL_TYPE_ID    = '1'
+    IMG_RGB_THUMBNAIL    = FileType.new( 1 )
+    IMG_RGB_MEDIUM       = FileType.new( 2 )
     HTTP_OK     = 200
     HTTP_404 	= 404
     HTTP_MOVED 	= 302

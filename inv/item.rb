@@ -144,6 +144,7 @@ class Item < ItemBase
 	end
     end
 
+
     def emblems
 	if ! @emblems
 	    @emblems = Array.new

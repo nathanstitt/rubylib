@@ -4,15 +4,16 @@ require 'user/role'
 
 
 class AnonUser
-    attr_reader :login, :password, :ticket, :timeout
-
+    attr_reader :db_pk, :login, :password, :timeout, :company, :name, :address1, :address2, :city, :state, :zip, :phone, :country, :disabled, :createdon
     def initialize
-	@login = ''
-	@password = ''
-	@ticket = ''
-	@timeout = ''
+	@login = "Anonymous User"
+	@db_pk = 0
+	@password = @timeout = @company = @name = @address1 = @address2 = @city = @state = @zip = @phone = @country = @disabled = @createdon = ""
     end
 
+    def ticket
+	$r.env_table['BBCOOKIE']
+    end
 
     def roles
 	Array.new
@@ -22,59 +23,63 @@ class AnonUser
 	true
     end
 
+    def logged_in?
+	false
+    end
+
+    def logout
+	true
+    end
+
 end
 
 
 class User
     DB_TABLE = 'users'
     DB_SEQ = 'users_seq'
-    DB_FIELDS = Array[ 'id','login','password','ticket', 'timeout' ]
+    DB_FIELDS = Array[ 'id','login','password','ticket', 'timeout', 'company', 'name', 'address1', 'address2', 'city', 'state', 'zip', 'phone', 'country', 'disabled', 'createdon' ]
     DEFAULT_TIMEOUT = 1800
     include DB::Row
     ANON_USER =  AnonUser.new
 
-    def User.set( id_string, last_access )
-	@user = ANON_USER
-	res =  DB.instance.exec( 'select ' << fields << ' from users where ticket = ' <<  DB.quote( id_string ) )
-	if res.result.size > 0
-	    user_timeout = res.result.at( 4 ).to_i
-	    return ANON_USER if user_timeout != 0 && last_access > user_timeout
-	    return ANON_USER last_access > DEFAULT_TIMEOUT
-	    hash = Util.DB2Hash( res, res.result.first )
-	    hash['ticket'] = id_string
-	    @user = new( hash )
+    def User.reset
+	$u = ANON_USER
+	last_req = $r.env_table['LAST_REQUEST'].to_i
+	if last_req > 0
+	    ticket = $r.env_table['BBCOOKIE']
+	    res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and ticket = ' <<  DB.quote( ticket ) )
+	    if res.result.size > 0
+		user_timeout = res.result.at( 4 ).to_i
+		return ANON_USER if ( ( user_timeout != 0 ) && ( last_req > user_timeout ) ) || ( last_req > DEFAULT_TIMEOUT )
+		hash = Util.DB2Hash( res, res.result.first )
+		$u = new( hash )
+	    end
 	end
-	@user
+	$u
     end
 
-    def User.get
-	@user
+    def User.login( user, passwd )
+	$u = ANON_USER
+	res =  DB.instance.exec( 'select ' << fields << ' from users where ( disabled is null or disabled = \'f\' ) and login = ' <<  DB.quote( user ) )
+	if ! res.result.empty?
+	    fields = res.result.first
+	    passwd = passwd.crypt( fields[2] )
+	    if passwd == fields[2]
+		hash = Util.DB2Hash( res, fields )
+		$u = new( hash )
+		$u.ticket = $r.env_table['BBCOOKIE']
+	    end
+	end
+	$u
     end
 
-
-    def User.login( user, passwd, id_string )
-	@user =  ANON_USER
-
-	salt = passwd[0, 2]
-	return ANON_USER unless /[a-zA-Z0-9\.]{2}/ =~ salt
-	passwd.crypt salt
-
-	res =  DB.instance.exec( 'select ' << fields << ' from users where user = ' <<  DB.quote( user ) << ' and password = ' << DB.quote( passwd ) )
-	if res.result.size > 0
-	    hash = Util.DB2Hash( res, res.result.first )
-	    hash['ticket'] = id_string
-	    @user = new( hash )
-	    DB.instance.exec( 'update users set ticket = ' << DB.quote( id_string ) )
-	end
-	@user
+    def logout
+	DB.instance.exec( 'update users set ticket=null where ticket = ' << DB.quote( $r.env_table['BBCOOKIE'] ) )
+	$u = ANON_USER
     end
 
     def User.has_role?( role )
-	if @user
-	    @user.has_role?( role )
-	else
-	    false
-	end
+	$u.has_role?( role )
     end
 
 
@@ -112,6 +117,8 @@ class User
 	ret
     end
 
-
+    def logged_in?
+	true
+    end
 end
 

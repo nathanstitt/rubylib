@@ -8,7 +8,9 @@ class FileType
     DB_TABLE = 'file_type'
     DB_FIELDS=Array['id','name']
     DB_SEQ = 'file_type_seq'
+
     include DB::Row
+
 
     def initialize( var )
 	initialize_vars( var )
@@ -91,6 +93,18 @@ class WebFile
 
 	h['location'] = temp_loc + ext
 	h
+    end
+
+
+    def urlify( style=nil )
+	ret = '<img src="' + DEF::MANAGED_FILES_URL + location + '" border="0" height="' + height.to_s + '"width="' + width.to_s + '"'
+	ret += 'class="'  + style + '" ' if style
+	if ! descrip.empty?
+	    ret += 'alt="' + descrip + '" ' 
+	    ret += 'title="' + descrip + '" ' 
+	end
+	ret += 'align="middle">'
+
     end
 
     def get_type

@@ -58,8 +58,6 @@ CREATE TABLE item_file (
 create index item_file_indx1 on item_file(item);
 create unique index item_file_indx2 on item_file(web_file,item);
 
-
-
 CREATE SEQUENCE category_seq;
 CREATE TABLE category (
    id int default nextval('category_seq') primary key,
@@ -115,6 +113,13 @@ CREATE TABLE sku (
    level6 text NULL
 );
 CREATE UNIQUE INDEX sku_index1 ON sku(code);
+
+copy sku (id, webonly,code,descrip,um,price1,level1,price2,level2,price3,level3,price4,level4,price5,level5,price6,level6 ) from stdin;
+1	't'	'NOT EXISTENT'	'Sorry, we no longer sell this item.'	0	0	0	0	0	0	0	0	0	0	0	0
+\.
+
+SELECT pg_catalog.setval ('sku_seq', 1, true);
+
 
 CREATE TABLE sku_items (
    sku int NOT NULL
@@ -243,6 +248,36 @@ CREATE TABLE attribute_order (
 CREATE INDEX attribute_order_index1 ON attribute_order(item);
 CREATE UNIQUE INDEX attribute_order_index2 ON attribute_order(item,attribute_id);
 
+
+CREATE SEQUENCE users_seq;
+CREATE TABLE users (
+  id int default nextval('users_seq')  primary key,
+  login text NOT NULL,
+  password text NOT NULL,
+  ticket text NULL,
+  timeout int NULL,
+  company text NOT NULL,
+  name text NOT NULL,
+  address1 text not null,
+  address2 text null,
+  city text not null,
+  state text not null,
+  zip text not null,
+  phone text not null,
+  country text not null,
+  disabled boolean null,
+  createdon timestamp not null default now()
+);
+
+CREATE UNIQUE INDEX users_index1 ON users( login );
+CREATE UNIQUE INDEX users_index2 ON users( ticket,disabled );
+CREATE UNIQUE INDEX users_index3 ON users( login,password );
+
+copy users (id,login,password,ticket,company,name,address1,address2,city,state,zip,phone,country,disabled ) from stdin;
+1	nas	$1$YVLI8WRS$ncMLcRpp0q9ysRXq2QuS11	\N	Alliance Medical	Nathan Stitt	35227 Blank Rd	\N	Russellville	MO	65074	(573) 782-3466	US	\N
+\.
+SELECT pg_catalog.setval ('users_seq', 1, true);
+
 CREATE SEQUENCE roles_seq;
 CREATE TABLE roles (
     id int default nextval('roles_seq')  primary key,
@@ -252,7 +287,7 @@ CREATE TABLE roles (
 CREATE UNIQUE INDEX roles_index1 ON roles( name );
 
 copy roles (id,name,description ) from stdin;
-1	GENERAL_MODIFY	perform general modifications to site
+1	MASTER_MODIFY	perform all privleged functions to site
 2	ITEM_MODIFY	modify items
 3	SKU_MODIFY	modify skus and set up new skus
 4	CATEGORY_MODIFY	modify item categories and set up new ones
@@ -262,24 +297,6 @@ copy roles (id,name,description ) from stdin;
 
 SELECT pg_catalog.setval ('roles_seq', 6, true);
 
-CREATE SEQUENCE users_seq;
-CREATE TABLE users (
-    id int default nextval('users_seq')  primary key,
-    login text NOT NULL,
-    password text NOT NULL,
-    ticket text NULL,
-    timeout int NULL
-);
-
-CREATE UNIQUE INDEX users_index1 ON users( login );
-CREATE UNIQUE INDEX users_index2 ON users( ticket );
-CREATE UNIQUE INDEX users_index3 ON users( login,password );
-
-copy users (id,login,password ) from stdin;
-1	nas	$1$YVLI8WRS$ncMLcRpp0q9ysRXq2QuS11
-\.
-
-SELECT pg_catalog.setval ('users_seq', 1, true);
 
 
 CREATE SEQUENCE users_roles_seq;
@@ -298,26 +315,76 @@ CREATE TABLE users_roles (
 CREATE INDEX users_roles_index1 ON users_roles( role_id );
 CREATE INDEX users_roles_index2 ON users_roles( user_id );
 CREATE UNIQUE INDEX users_roles_index3 ON users_roles( role_id,user_id );
+copy users_roles (role_id,user_id ) from stdin;
+1	1
+2	1
+3	1
+4	1
+5	1
+6	1
+\.
 
-CREATE SEQUENCE cart_item_seq;
-CREATE TABLE cart_item (
-    id int default nextval('user_seq')  primary key,
-    user_id int NOT NULL,
+
+
+CREATE SEQUENCE sku_collection_seq;
+CREATE TABLE sku_collection (
+  id int default nextval('sku_collection_seq') primary key,
+  qty int NOT NULL DEFAULT 1,
+  present_order numeric(2,1) default 0,
+  sku_id int NOT NULL DEFAULT 1
+	REFERENCES sku(id)
+	MATCH FULL
+	ON DELETE SET DEFAULT
+	ON UPDATE CASCADE,
+  item_id int NULL
+	REFERENCES item(id)
+	MATCH FULL
+	ON DELETE SET NULL
+	ON UPDATE CASCADE,
+  category_id int NULL
+	REFERENCES category(id)
+	MATCH FULL
+	ON DELETE SET NULL
+	ON UPDATE CASCADE
+);
+
+CREATE INDEX sku_collection_index2 ON sku_collection( sku_id );
+
+
+create table anon_cart_collection (
+  ticket text NOT NULL,
+  collection_id int not null
+  	REFERENCES sku_collection(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+CREATE INDEX anon_cart_collection_index1 ON anon_cart_collection(ticket);
+
+
+create table user_cart_collection(
+  user_id int not null
 	REFERENCES users(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-    item_id int NOT NULL
-	REFERENCES item_category(id)
+  collection_id int not null
+  	REFERENCES sku_collection(id)
 	MATCH FULL
 	ON DELETE CASCADE
-	ON UPDATE CASCADE,
-    sku_id int NOT NULL
-	REFERENCES sku(id)
-	MATCH FULL
-	ON DELETE CASCADE
-	ON UPDATE CASCADE,
+	ON UPDATE CASCADE
 );
+CREATE INDEX user_cart_collection_index1 ON user_cart_collection(user_id);
 
-CREATE UNIQUE INDEX cart_item_index1 ON cart_item( user_id );
-CREATE UNIQUE INDEX cart_item_index2 ON cart_item( sku_id ;)
+create table my_list_collection(
+  user_id int not null
+	REFERENCES users(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  collection_id int not null
+  	REFERENCES sku_collection(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);

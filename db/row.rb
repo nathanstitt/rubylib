@@ -123,12 +123,12 @@ class DB
 	    sqlstmt = String.new ( 'insert into ' + self.type::DB_TABLE + ' ( ' )
 	    comma = DB::Comma.new
 	    for field in self.type::DB_FIELDS
-		sqlstmt += comma + field if h.has_key?( field )
+		sqlstmt += comma + field if h.has_key?( field ) && self.send( field )
 	    end
 	    comma.reset
 	    sqlstmt += " ) values ( "
 	    for field in self.type::DB_FIELDS
-		sqlstmt += comma + DB.quote( self.send( field ) ) if h.has_key?( field )
+		sqlstmt += comma + DB.quote( self.send( field ) ) if h.has_key?( field ) && self.send( field )
 	    end
 	    sqlstmt += ' )'
 	    DB.instance.insert( sqlstmt,self.type::DB_SEQ ).to_i
