@@ -134,7 +134,9 @@ class SKU
 		end
 	    end
 	    h['code'] = new_code
+	    h['onhand'] = 0
 	    s=SKU.new( h )
+
 	    s.clone_attributes( self )
 	    s
 	else
