@@ -208,6 +208,7 @@ EOT
 		layout_sku( pdf, sku )
 	    end
 	end
+	pdf
     end
 end
 
