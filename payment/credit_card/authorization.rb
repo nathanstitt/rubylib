@@ -24,8 +24,9 @@ class Authorization
 
   
     def charging_transaction
-$stderr.puts "select transaction from cc_authorizations where sono = #{@sono} order by amount desc limit 1"
+$stderr.puts "select transaction from cc_authorizations where sono = #{DB.quote(@sono)} order by amount desc limit 1"
 	@ch_tran = DB.instance.singleval("select transaction from cc_authorizations where sono = #{DB.quote(@sono)} order by amount desc limit 1") if ! @ch_tran
+$stderr.puts @ch_tran
 	@ch_tran
     end
 
