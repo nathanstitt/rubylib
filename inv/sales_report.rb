@@ -51,9 +51,9 @@ class SalesReport
 
 	pdf.line( 30, y_pos-5, 750, y_pos-5)
 	pdf.ez_set_y( y_pos-5 )
-	y_pos=pdf.ez_text( sprintf('<b>ID: %-5d Time: %-8s Account: %-8s SubTotal: %-15s Tax: %-15s Total: %-15s</b>',
+	y_pos=pdf.ez_text( sprintf('<b>ID: %-5d Time: %-18s Account: %-8s SubTotal: %-15s Tax: %-15s Total: %-15s</b>',
 				   sale.db_pk,
-				   sale.occured.strftime('%I:%M%p'),
+				   sale.occured.strftime('%d %b, %Y @ %I:%M%p'),
 				   sale.customer.code,
 				   sale.subtotal.to_s,
 				   sale.tax.to_s,
