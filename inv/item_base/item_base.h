@@ -4,7 +4,11 @@
  * Copyright (C) 2002 Nathan Stitt  
  * See file COPYING for use and distribution permission.
  */
- 
+
+#ifndef _ITEM_BASE_H_
+#define _ITEM_BASE_H_
+
+
 #include <ext/hash_map>
 #include <set>
 
@@ -24,44 +28,14 @@ namespace gnu = ::__gnu_cxx;       // GCC 3.1 and later
 namespace gnu = std;
 #endif
 
-
+#include <list>
 #include <vector>
-
-char sql[] = "select " \
-"sku.id as sid, " \
-"attribute.id as aid, " \
-"attribute_value.id as avid, " \
-"sku.webonly, " \
-"sku.code, " \
-"sku.descrip, " \
-"sku.um, " \
-"sku.price1, sku.level1," \
-"sku.price2, sku.level2," \
-"sku.price3, sku.level3," \
-"sku.price4, sku.level4," \
-"sku.price5, sku.level5," \
-"sku.price6, sku.level6," \
-"attribute.name,  attribute.type_id, " \
-"attribute_value.attribute_id, attribute_value.value, " \
-"attribute_order.display_order as order " \
-"from "  \
-"attribute_order right join ( " \
-"attribute right join ( " \
-"attribute_value right join ( " \
-"sku_attribute_value right join ( " \
-"sku join sku_items on ( " \
-"sku.id=sku_items.sku and sku_items.item =            ) ) " \
-"on " \
-"( sku_attribute_value.sku = sku.id ) ) " \
-"on " \
-"( attribute_value.id=sku_attribute_value.attribute_value ) ) " \
-"on " \
-"( attribute.id=attribute_value.attribute_id ) ) " \
-"on " \
-"( attribute_order.attribute_id=attribute.id and attribute_order.item =            ) "\
-"order by sku.code,attribute.id" ;
+#include <ruby.h>
+#include <libpq-fe.h>
 
 #define RB_METHOD(func) ((VALUE (*)(...))func)
+
+typedef long unsigned int hash_value_t;
 
 // a set that holds values.. duh :)
 typedef std::set<VALUE>  set_value_t;
@@ -76,23 +50,41 @@ typedef gnu::hash_map<VALUE,set_value_t> sku_attribute_values_t;
 typedef gnu::hash_map<VALUE,VALUE> values_attribute_t;
 
 // map of each attribute value combination to the skus that contain them
-typedef gnu::hash_multimap<size_t,VALUE> 	attribute_values_sku_t;
+typedef gnu::hash_multimap<hash_value_t,VALUE> 	attribute_values_sku_t;
 
-// map of attribute objects to the attribute value object they have
+// map of attribute objects to the attribute value objects they have
 typedef gnu::hash_map<VALUE,set_value_t> attribute_values_t;
+
+extern void dump_skus( std::ostream &msg, set_value_t &skus );
+extern void dump_values( std::ostream &msg, set_value_t &skus );
+extern VALUE compute_hash(VALUE attr_val,hash_value_t *hash );
+
+struct attribute_storage {
+	attribute_storage( VALUE val ){
+		attribute=val;
+	}
+	VALUE attribute;
+	set_value_t values;
+};
+
+typedef std::list<attribute_storage> attribute_storage_list_t;
 
 struct item_storage
 {
 	item_storage();
 	~item_storage();
 	
-	set_value_t 	sku_attributes( VALUE sku );
-	set_value_t 	sku_attributes( const sku_attribute_values_t::iterator &sku );
-	VALUE           sku_attribute_value_for_attribute( VALUE sku, VALUE attribute );
-
+	set_value_t 			sku_attributes( VALUE sku );
+	set_value_t 			sku_attributes( const sku_attribute_values_t::iterator &sku );
+	VALUE           		sku_attribute_value_for_attribute( VALUE sku, VALUE attribute );
+	attribute_storage_list_t 	attribute_storage_list( int pass, set_value_t selected_values );
+	void 				sku_values_for_attributes( sku_attribute_values_t::iterator &sku_it, set_value_t &attributes, attribute_storage_list_t &attr_values );
+	void 	validate_combo( int pass, item_storage *item, std::list< attribute_storage >::iterator attribute, std::list< attribute_storage >::iterator end, set_value_t our_values, VALUE rb_ary );
+	void 	read_skus( int new_id );
+	void    set_attribute_order( size_t aid, size_t order );
 	// array holding our skus
-	VALUE 	skus;
-
+	VALUE 				skus;
+	PGconn *conn;
 	// id of item
 	int 	id;
 
@@ -107,41 +99,5 @@ struct item_storage
 	attribute_values_sku_t  *attribute_values_sku;
 };
 
-struct attribute_storage {
-	attribute_storage( VALUE val ){
-		attribute=val;
-	}
-	VALUE attribute;
-	set_value_t values;
-};
 
-void read_skus( item_storage *item );
-
-// char sql[800] = "select " \
-// "sku.id as sid, " \
-// "attribute.id as aid, " \
-// "attribute_value.id as avid, " \
-// "sku.webonly, " \
-// "sku.code, " \
-// "sku.descrip, " \
-// "sku.um, " \
-// "sku.price1, sku.level1," \
-// "sku.price2, sku.level2," \
-// "sku.price3, sku.level3," \
-// "sku.price4, sku.level4," \
-// "sku.price5, sku.level5," \
-// "sku.price6, sku.level6," \
-// "attribute.name,  attribute.type_id, " \
-// "attribute_value.attribute_id, attribute_value.value " \
-// "from "  \
-// "attribute right join (attribute_value " \
-// "  right join (sku_attribute_value " \
-// "  right join (sku " \
-// "  join sku_items on ( " \
-// "sku.id=sku_items.sku and sku_items.item =            ) ) " \
-// "on " \
-// "( sku_attribute_value.sku = sku.id ) ) " \
-// "on " \
-// "( attribute_value.id=sku_attribute_value.attribute_value ) ) " \
-// "on " \
-// "( attribute.id=attribute_value.attribute_id ) order by sku.code,attribute.id" ;
+#endif // __ITEM_BASE__

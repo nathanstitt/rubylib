@@ -38,6 +38,8 @@ end
 begin
     i = INV::Item.new( 12 )
 
+
+
 # puts '------------'
 # puts i.skus.first.code
 # for av in i.skus.first.attribute_values
@@ -49,6 +51,9 @@ avs = Array[
     INV::AttributeValue.new( 237),
     INV::AttributeValue.new( 236),
 ]
+
+i.set_attribute_order( avs.first.attribute,1 );
+
 
  puts '------------'
      attrs = i.attributes_for_pass( 1,  avs )
