@@ -18,8 +18,7 @@ class SalesOrderPDF
     end
 
     def print
-	`pdf2ps #{@filename} - > /dev/lp0`
-	#| lp -h mushroom -d lexmark-up`
+	`lp -d picklists #{@filename}`
     end
 
     def display
