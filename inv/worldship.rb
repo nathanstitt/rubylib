@@ -20,7 +20,7 @@ module WorldShip
 	sock.puts( so.ship_addr.zip )
 	sock.puts( customer.phone )
 	sock.puts( '' )
-	sock.puts( so.pk.to_s + ':1' )
+	sock.puts( so.number ) #pk.to_s + ':1' )
 	sock.puts( '' )
 	sock.shutdown
     end

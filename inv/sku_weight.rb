@@ -17,12 +17,14 @@ class Weight < DBTables::SkuWeight
 	   Weight.new( h )
 	else
 	    w=ws.first
-	    if w.weight <= weight+1 && w.weight >= weight-1
-	        w.times_tried+=1
+	    if ( w.weight && ( w.weight <= weight+1 ) && ( w.weight >= weight-1 ) )
 		w
-	     else
+	     elsif ! w.weight
+ 	         w.times_tried+=1
+		 w
+	      else
 	     	 DB.instance.exec('delete from sku_weight where sku_id = ' + sku.db_pk.to_s )
-		 h['weight']=weight	
+		 h['weight']=weight
 		 h['times_tried']=1
 		 Weight.new( h )
 	     end

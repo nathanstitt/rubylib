@@ -174,7 +174,7 @@ class SalesOrderPDF
 	   pdf.show_boxed('Ship', 350,pos,100,12,'center','')
 	   for oso in so.other_copies
 	       pos -= 15
-	       pdf.show( oso.printed_by + ' ' + oso.printed_on.strftime("%I:%M %m-%d-%y"), 130,pos )
+	       pdf.show( oso.printed_by.to_s + ' ' + oso.printed_on.strftime("%I:%M %m-%d-%y"), 130,pos )
 	       if oso.picked?
 		   pdf.show( oso.picked_by + '@' + oso.picked_on.strftime("%I:%M %m-%d-%y"), 240, pos )
 	       end
