@@ -62,7 +62,7 @@ module Update
 		comments = arcust.comment,
 		tax_rate = arcust.tax,
 		salesman = arcust.salesmn,
-		tax_cert_expiration=to_date(arcust.texpdate,'MM/DD/YY')
+		tax_cert_expiration=sbt_date((arcust.texpdate)
 	    where
 	        users.code = arcust.custno and users.web_only = 'f'
 	    EOS
@@ -71,12 +71,7 @@ module Update
 	    sql=<<-EOS
 	    insert into users select distinct on(custno) 
 	        nextval( 'users_seq'), 
-		null, -- email
 	        custno,
-		null, -- password
-		null, -- ticket
-	        0, -- last access
-	        now(), -- created on
 		company,
 		contact,
 		address1,
@@ -95,7 +90,11 @@ module Update
 		comment,
 		tax,
 		salesmn,
-		to_date(arcust.texpdate,'MM/DD/YY'),
+                sbt_date(arcust.texpdate),
+		null, -- email
+	        null, -- password
+		null, -- ticket
+	        now(), -- created on
 	        'f',
 	        title
 	    from 
