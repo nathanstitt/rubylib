@@ -50,6 +50,9 @@ module Util
 	    if cgi.has_key? method
 		val = cgi[ method ].first
 		val = cgi[ method ].first.read if val.is_a? StringIO
+$stderr.puts method
+$stderr.puts val.empty?
+$stderr.puts obj.send( method ).to_s
 		obj.send( method + '=',  val ) if obj.send( method ).to_s != val
 	    end
 	end

@@ -70,7 +70,7 @@ class Template
 	rescue Exception=>e
 	    m=e.to_s.gsub("(eval):",'')
 	    m.gsub!("in `output': ",'');
-	    raise "#{str}:#{m}\n"
+	    raise "#{@file_name.to_s}:#{m.to_s}\n"
 	end
 	NAS::LocalConfig::HTTP_OK
     end

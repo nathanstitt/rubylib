@@ -70,7 +70,14 @@ class Req < CGI
     end
 
     def has_value?( key )
-	 self[key] && ! self[key].empty? && ! self[key].first.empty?
+	if ! self[key] 
+	    return false
+	elsif self[key].empty?
+	    return false
+	elsif self[key].first.size == 0
+	    return false
+	end
+	true
     end
 
     def value( name )
