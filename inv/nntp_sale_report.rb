@@ -5,6 +5,7 @@ require 'base64'
 require 'inv/sales_report'
 require 'nas/nntp'
 require 'nas/local_config'
+require 'cgi'
 
 s = NAS::Net::NNTP.new( NAS::LocalConfig::NNTP_REPORTS_SERVER )
 
@@ -30,6 +31,7 @@ msg=<<EOS
 From: #{NAS::LocalConfig::LOCATION_NAME} <#{NAS::LocalConfig::LOCATION_EMAIL}>
 Newsgroups: allmed.stores.reports
 Organization: Alliance Medical
+Date: #{CGI::rfc1123_date(date)}
 Subject: #{date.strftime("%Y-%m-%d")} #{NAS::LocalConfig::LOCATION_NAME} #{ report.total_sales }
 User-Agent: Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.4) Gecko/20030624
 X-Accept-Language: en-us, en
