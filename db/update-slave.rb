@@ -106,7 +106,7 @@ class UpdateSlave
 		for i in 0..res.num_fields-1
 		    @fields.push( res.fieldname( i ) )
 		end
-		@fields.delete 'id'
+		@fields.delete 'id' if name != 'table_update'
 		comma = DB::Comma.new
 		sql="update #{name} set "
 		@fields.each{ |fn| sql += "#{comma.to_s}#{fn}=#{name}_temp.#{fn} " }
