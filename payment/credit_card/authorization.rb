@@ -43,14 +43,13 @@ class Authorization
 	    'Name/Address comparison not available, zip code does not match'
 	when 'XX'
 	    'Name/Address comparisons not available, zip code comparison not available'
-	default
+	else
 	    'Unkown AVS Code'
 	end
     end
 
     def Authorization.with_sono( sono, approved )
 	res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE + ' where sono = ' + DB.quote( sono ) + ' and approved = ' + DB.quote( approved ) )
-$stderr.puts 'select ' + fields + ' from ' + DB_TABLE + ' where sono = ' + DB.quote( sono ) + ' and approved = ' + DB.quote( approved )
 	res.each do| row |
 	    yield Authorization.new( Util.DB2Hash( res, row ) )
 	end
