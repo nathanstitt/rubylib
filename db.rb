@@ -24,7 +24,7 @@ class DB  < PGconn
     BOOLOID = 16
 
   def initialize
-      PGconn.connect(LocalConfig::PG::HOST,
+      super(LocalConfig::PG::HOST,
  		     LocalConfig::PG::PORT,
  		     LocalConfig::PG::OPTIONS,
  		     LocalConfig::PG::TTY,
