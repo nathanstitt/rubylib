@@ -3,7 +3,7 @@
 module LocalConfig
 
     module PG
-	HOST = nas.office.allmed.net
+	HOST = 'nas.office.allmed.net'
 	PORT = nil
 	OPTIONS = nil
 	TTY = nil
