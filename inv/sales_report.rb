@@ -75,7 +75,7 @@ class SalesReport
 
     def initialize( date )
 	@date = date
-	@pdf = PDF::EZWriter.new("Letter", :landscape)
+
 	@receipt = DailyReceipt.find_on_date( date )
 	@sales=INV::Sale.find_on_date( date )
 	@sales_summary = INV::SalesSummary.new( @sales )
@@ -144,7 +144,7 @@ EOT
     end
 
     def pdf
-	make_pdf
+	@pdf = make_pdf	if ! @pdf
 	@pdf.ez_output
     end
 
@@ -153,8 +153,9 @@ EOT
     end
 
     def make_pdf
-	@pdf.select_font('pdf/fonts/Times-Roman')
-	@pdf.ez_text(  title + "\n\n",
+	pdf = PDF::EZWriter.new("Letter", :landscape)
+	pdf.select_font('pdf/fonts/Times-Roman')
+	pdf.ez_text(  title + "\n\n",
 		    18, { :justification => :centre })
 	if @receipt
 	    deposits=Array[ Array[ 'Type','Amount' ] ]
@@ -162,12 +163,12 @@ EOT
 	    deposits.push( Hash['Type'=>'Cash','Amount'=>@receipt.cash.to_s ] )
 	    deposits.push( Hash['Type'=>'Credit Cards','Amount'=>@receipt.credit_cards.to_s ] )
 	    deposits.push( Hash['Type'=>'Total','Amount'=>@receipt.total.to_s ] )
-	    @pdf.ez_table(deposits,{'Type'=>'Type','Amount'=>'Amount'},"Days Receipts",Hash[:fontSize=>14,:shaded=>0, :cols => Hash['Amount' => Hash[:justification => :right] ] ] )
+	    pdf.ez_table(deposits,{'Type'=>'Type','Amount'=>'Amount'},"Days Receipts",Hash[:fontSize=>14,:shaded=>0, :cols => Hash['Amount' => Hash[:justification => :right] ] ] )
 	else
-	    @pdf.ez_text( "Day Was not closed out properly!\nNo End-of-Day totals were entered!\n",
+	    pdf.ez_text( "Day Was not closed out properly!\nNo End-of-Day totals were entered!\n",
 			18, { :justification => :centre })
 	end
-	@pdf.ez_set_dy( -30 )
+	pdf.ez_set_dy( -30 )
 	totals=Array[ Array[ 'Type','Amount' ] ]
 	totals.push( Hash['Type'=>'Check','Amount'=>@sales_summary.amount_of_type( Payment::Method::Check).to_s ] )
 	totals.push( Hash['Type'=>'Cash','Amount'=>@sales_summary.amount_of_type( Payment::Method::Cash).to_s ] )
@@ -180,31 +181,31 @@ EOT
 	totals.push( Hash['Type'=>'Returned','Amount'=>'-' + @returns_summary.subtotal.to_s ] )
 	totals.push( Hash['Type'=>'Returned Tax','Amount'=>'-' + @returns_summary.tax.to_s ] )
 	totals.push( Hash['Type'=>'Total','Amount'=> total_sales ] )
-	@pdf.ez_table(totals,{'Type'=>'Type','Amount'=>'Amount'},"Program Recorded",Hash[:fontSize=>14,:shaded=>0, :cols => Hash['Amount' => Hash[:justification => :right] ] ])
-	@pdf.ez_new_page
-	@pdf.select_font('pdf/fonts/Courier')
+	pdf.ez_table(totals,{'Type'=>'Type','Amount'=>'Amount'},"Program Recorded",Hash[:fontSize=>14,:shaded=>0, :cols => Hash['Amount' => Hash[:justification => :right] ] ])
+	pdf.ez_new_page
+	pdf.select_font('pdf/fonts/Courier')
 	for sale in @sales
-	    page_num = @pdf.ez_get_current_page_number
-	    @pdf.start_transaction(:level)
-	    layout_sale( @pdf, sale )
-	    if page_num != @pdf.ez_get_current_page_number
-		@pdf.rewind_transaction(:level)
-		@pdf.ez_new_page
-		layout_sale( @pdf, sale )
+	    page_num = pdf.ez_get_current_page_number
+	    pdf.start_transaction(:level)
+	    layout_sale( pdf, sale )
+	    if page_num != pdf.ez_get_current_page_number
+		pdf.rewind_transaction(:level)
+		pdf.ez_new_page
+		layout_sale( pdf, sale )
 	    end
-	    @pdf.commit_transaction(:level)
+	    pdf.commit_transaction(:level)
 	end
 	if ( ! @returns.empty? )
-	    @pdf.select_font('pdf/fonts/Times-Roman')
-	    @pdf.ez_text( "Returned Items\n", 18, { :justification => :centre })
-	    @pdf.select_font('pdf/fonts/Courier')
+	    pdf.select_font('pdf/fonts/Times-Roman')
+	    pdf.ez_text( "Returned Items\n", 18, { :justification => :centre })
+	    pdf.select_font('pdf/fonts/Courier')
 	    for ret in @returns
 		sku = ret.sale_sku
 		sale = sku.sale
-		@pdf.ez_text( 'Returned ' + ret.occured.strftime("%I:%M%p"), 9 )
-		@pdf.ez_text( 'Original Sale ID ' + sale.db_pk.to_s + ' @ ' + sale.occured.strftime("%m/%d/%Y at %I:%M%p") ,9 )
-		@pdf.ez_text( 'Reason   ' + ret.reason,9 )
-		layout_sku( @pdf, sku )
+		pdf.ez_text( 'Returned ' + ret.occured.strftime("%I:%M%p"), 9 )
+		pdf.ez_text( 'Original Sale ID ' + sale.db_pk.to_s + ' @ ' + sale.occured.strftime("%m/%d/%Y at %I:%M%p") ,9 )
+		pdf.ez_text( 'Reason   ' + ret.reason,9 )
+		layout_sku( pdf, sku )
 	    end
 	end
     end
