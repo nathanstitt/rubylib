@@ -44,8 +44,8 @@ class Batch
     end
 
     def Batch.start
-$stderr.puts NAS_LIB_ROOT + 'payment/credit_card/batch-runner.rb&'
-	system( NAS_LIB_ROOT + 'payment/credit_card/batch-runner.rb&' )
+$stderr.puts LocalConfig::NAS_LIB_ROOT + 'payment/credit_card/batch-runner.rb&'
+	system( LocalConfig::NAS_LIB_ROOT + 'payment/credit_card/batch-runner.rb&' )
     end
 
     def Batch.in_progress?
