@@ -16,4 +16,4 @@ batches.each{ | batch |
 
 sleep( 20 )
 
-batches.each{ | batch | batch.complete=false }
+batches.each{ | batch | batch.complete=true }
