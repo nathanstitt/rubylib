@@ -102,12 +102,18 @@ class DB
 	if  val.kind_of? Numeric   	
 	    val.to_s
 	else
-	    if surround
-		 PGconn.quote( val )
-	    else
-		PGconn.escape( val ) #val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )
+	    begin
+	    	    if surround
+		    	PGconn.quote( val )
+		    else
+		    	PGconn.escape( val ) #val.to_s.gsub( /(['\'|"'])/ , '\\\\\1' )
+		    end
+	    rescue PGError
+	    	   val.to_s
 	    end
+	    
 	end
+	
     end
 
     def DB.date_trunc( type, field )
