@@ -116,10 +116,7 @@ class SalesOrder < DBTables::SalesOrder
     end
 
     def add_sku( sku )
-	if ! skus.include? sku
-	    @skus.push( sku )
-	    DB.instance.exec( 'insert into so_sku_xref( sales_order_id,sales_sku_id) values (' + pk.to_s + ',' + sku.pk.to_s + ')' )
-	end
+	DB.instance.exec( 'insert into so_sku_xref( sales_order_id,sales_sku_id) values (' + pk.to_s + ',' + sku.pk.to_s + ')' )
     end
 
     def get_sku( code )
@@ -130,22 +127,19 @@ class SalesOrder < DBTables::SalesOrder
     end
 
     def skus
-	if ! @skus
-	    @skus=Array.new
-	    sql = "select #{SOSKU.fields} from #{SOSKU.table} where exists ( select 1 from so_sku_xref where so_sku_xref.sales_sku_id=#{SOSKU.pk_name} and so_sku_xref.sales_order_id=#{pk} ) order by bin"
-	    res=DB.instance.exec( sql )
-	    res.each do | tuple |
-		sku = SOSKU.new( Util.DB2Hash( res, tuple ) ) 
-		@skus.push( sku )
-		if tuple.first
-		    sql="select  processor, #{DB.epoch('occured')} from so_proc_step where exists ( select 1 from so_sku_shipment where so_sku_shipment.shipped=so_proc_step.id and so_sku_shipment.so_sku_id=#{tuple.first})"
-		    ship_rec = DB.instance.exec(sql)
-		    sku.shipped_on = Time.at( ship_rec[0].to_i )
-		    sku.qty_shipped = ship_rec[1]
-		end
-	    end
+	ret = Array.new
+	sql = "select #{SOSKU.fields} from #{SOSKU.table},so_sku_xref  where so_sku_xref.sales_sku_id=so_sku.id and so_sku_xref.sales_order_id=#{pk} order by bin"
+	res=DB.instance.exec( sql )
+	res.each do | tuple |
+	    sku = SOSKU.new( Util.DB2Hash( res, tuple ) ) 
+	    ret.push( sku )
+		sql="select  processor, #{DB.epoch('occured')} from so_proc_step where exists ( select 1 from so_sku_shipment where so_sku_shipment.shipped=so_proc_step.id and so_sku_shipment.so_sku_id=#{tuple.first})"
+		ship_rec = DB.instance.exec(sql)
+		sku.shipped_on = Time.at( ship_rec[0].to_i )
+		sku.qty_shipped = ship_rec[1]
+	  
 	end
-	@skus
+	ret
     end
 end
 

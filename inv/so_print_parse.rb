@@ -84,7 +84,6 @@ class ParseSO
 	so.partial = ( ( @lines[pos+8] =~ /PARTIAL/ ) != nil )
 	get_addresses( so, pos+11 )
 
-
 	get_so_details( so, pos+21 )
 	pos+=26
 	continue = true
