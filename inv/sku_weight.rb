@@ -9,15 +9,23 @@ class SKU
 class Weight < DBTables::SkuWeight
 
     def Weight.create( sku, weight )
-    	h= Hash['weight'=>weight,'sku_id'=>sku.db_pk ]
+    	h= Hash['sku_id'=>sku.db_pk ]
 	ws=Weight.matching( h )
 	if ws.empty?
 	   h['times_tried']=1
+	   h['weight']=weight
 	   Weight.new( h )
 	else
 	    w=ws.first
-	    w.times_tried+=1
-	    w
+	    if w.weight == weight
+	        w.times_tried+=1
+		w
+	     else
+	     	 DB.instance.exec('delete from sku_weight where sku_id = ' + sku.db_pk.to_s )
+		 h['weight']=weight	
+		 h['times_tried']=1
+		 Weight.new( h )
+	     end	         
 	end 
     end
 
