@@ -131,7 +131,10 @@ class ParseSO
 	so.payment_terms = line[62..line.size].strip
 	line = @lines[ pos+2 ]
 	so.ponum = line[3..22].strip
-	d=ParseDate::parsedate( line[26..33],true )
+	d=ParseDate::parsedate( line[26..33].strip,true )
+f=File.open("/tmp/date-log.txt","w")
+f.puts line[26..33]
+f.close
 	so.taken_on = Date.new( d[0], d[1], d[2] )
 	so.sales_territory = line[50..60].strip
     end

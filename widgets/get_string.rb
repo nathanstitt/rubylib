@@ -15,7 +15,7 @@ class GetString
 	@dialog = Gtk::Dialog.new
 	@dialog.title = title
 	@dialog.modal=true
-
+	@text = ''
 	@label = Gtk::Label.new( label )
 	@entry = Gtk::Entry.new
 	@entry.activates_default=true
@@ -32,23 +32,24 @@ class GetString
 	    case response
 	    when Gtk::Dialog::RESPONSE_OK
 		@ok=true
+		@text = @entry.text
 	    end
 	end
 	@dialog.show_all
 	@dialog.run
-    end
+	@dialog.destroy
+    endp
 
 
     def destroy
-	@dialog.destroy
     end
 
     def text
-	@entry.text
+	@text
     end
   
     def to_s
-	@entry.text
+	@text
     end
 
     def ok?
