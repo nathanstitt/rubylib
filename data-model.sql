@@ -82,6 +82,9 @@ insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 
 insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 3,'Add','plus.gif',574,16,16 );
 insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Move Up','up.gif',564,16,16 );
 insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Move Down','down.gif',569,16,16 );
+insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Waving Money','waving-money.gif',58432,150,88 );
+insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Star','star_lg.gif',1226,32,32 );
+insert into web_file ( file_type,descrip,location,bytes,height,width ) values ( 1,'Small Star','star_sm.gif',932,16,16 );
 
 CREATE TABLE item_file (
   web_file int not null

@@ -17,6 +17,8 @@ module WWW
     IMG_UP_ARROW         = WebFile.new( 4 )
     IMG_DOWN_ARROW       = WebFile.new( 5 )
     IMG_WAVING_MONEY     = WebFile.new( 6 )
+    IMG_STAR_LG          = WebFile.new( 7 )
+    IMG_STAR_SM          = WebFile.new( 8 )
 
     HTML_HEADER = WWW::Template.new( 'default-header.html' )
     HTML_FOOTER = WWW::Template.new( 'default-footer.html' )
