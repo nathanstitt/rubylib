@@ -30,11 +30,18 @@ class Batch
     end
 
     def charging_transaction
-	@charging_authorization.transaction
+	if @charging_authorization
+	    @charging_authorization.transaction
+	else
+	    nil
+	end
     end
 
     def charge
 	return false if charged?
+	if ! charging_transaction
+	    self.status='NO TRANSACTION FOUND (amount to high?)'
+	end
 	begin
 	    res = NAS::Payment::CreditCard::Charge.from_batch( self )
 	    if ! res['error'].empty?
