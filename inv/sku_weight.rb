@@ -9,7 +9,16 @@ class SKU
 class Weight < DBTables::SkuWeight
 
     def Weight.create( sku, weight )
-	Weight.new( Hash['weight'=>weight,'sku_id'=>sku.db_pk,'times_tried'=>1] )
+    	h= Hash['weight'=>weight,'sku_id'=>sku.db_pk ]
+	ws=Weight.matching( h )
+	if ws.empty?
+	   h['times_tried']=1
+	   Weight.new( h )
+	else
+	    w=ws.first
+	    w.times_tried+=1
+	    w
+	end 
     end
 
     def initialize( var )

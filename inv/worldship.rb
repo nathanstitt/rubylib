@@ -10,7 +10,6 @@ module WorldShip
 
     def WorldShip.set_address( so )
 	customer = Customer.find( so.custno )
-
 	sock=TCPSocket.new( LocalConfig::UPS_WORLDSHIP_IP, LocalConfig::UPS_WORLDSHIP_PORT )
 	sock.puts( "NEWSHIPMENT" )
 	sock.puts( so.ship_addr.name )
@@ -21,7 +20,7 @@ module WorldShip
 	sock.puts( so.ship_addr.zip )
 	sock.puts( customer.phone )
 	sock.puts( '' )
-	sock.puts( '' )
+	sock.puts( so.pk.to_s + ':1' )
 	sock.puts( '' )
 	sock.shutdown
     end
@@ -42,7 +41,7 @@ module WorldShip
 	sock.puts( weight.to_s )
 	sock.shutdown
 
-	res = DB.instance.exec( "select tracking,weight,print_id from ups_temp_tracking where print_id like '#{so.pk.to_s}:%'" )
+	res = DB.instance.exec( "select tracking,print_id from ups_temp_tracking where print_id like '#{so.pk.to_s}:%'" )
 	res.each do | tuple |
 	    id = tuple[2].gsub(/\:.*/,'')
 	    package_num = tuple[2].gsub(/.*\:/,'').to_i
