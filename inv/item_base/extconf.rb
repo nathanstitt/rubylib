@@ -2,7 +2,7 @@
 require 'mkmf'
 
 CC="g++"
-
+LDSHARED = "g++ -shared "
 
 dir_config('pgsql')
 
@@ -37,3 +37,5 @@ if have_func("socket") or have_func("cygwin32_socket")
     puts "Could not find PostgreSQL libraries: Makefile not created"    
   end
 end
+
+puts "Don't forget to edit the makefile and change all occurances of gcc to g++"

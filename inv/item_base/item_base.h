@@ -31,7 +31,7 @@ namespace gnu = std;
 #include <list>
 #include <vector>
 #include <ruby.h>
-#include <libpq-fe.h>
+#include <postgresql/libpq-fe.h>
 
 #define RB_METHOD(func) ((VALUE (*)(...))func)
 
