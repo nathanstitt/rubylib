@@ -13,9 +13,14 @@ class ReorderReport < NAS::PDF
 
 
     def ReorderReport.post_to_nntp
-	
-	report = ReorderReport.new( Time.now-(86400*5)  ,Time.now )
+	case Time.now.wday
+	when 1
+	    days_ago=3
+	else
+	    days_ago=2
+	end
 
+	report = ReorderReport.new( Time.now-(86400*days_ago), Time.now )
 
 	from="#{NAS::LocalConfig::LOCATION_NAME} <#{NAS::LocalConfig::LOCATION_EMAIL}>"
 	msg=RMail::Message.new
@@ -49,6 +54,7 @@ class ReorderReport < NAS::PDF
 	Cell( 0, 5, "Reorder Report for #{date_str}", 0, 1, 'C' )
     end
 
+
     def display
 	file = "/tmp/reorder-#{$$}.pdf"
 	Output( file )
@@ -56,11 +62,8 @@ class ReorderReport < NAS::PDF
 	File.unlink( file )
     end
 
-    def initialize( from=nil,to=nil )
-	from=Time.now if @from.nil?
-	@from=from
-	to=Time.now if @to.nil?
-	@to=to
+    def initialize( from=Time.now,to=Time.now )
+	( @from, @to ) = [ from, to ]
 	super('P','mm','Letter')
 	SetLeftMargin( 5 )
 	SetFont('helvetica', '', 8);
@@ -76,10 +79,10 @@ class ReorderReport < NAS::PDF
         order by supplier
         EOS
  	@query=NAS::DB.instance.exec( sql )
-	@date=Time.new - 86400
 	DrawTable( header,  [ 15, 25, 25, 95,15,10,10,10 ], @query )
 	@curvend=''
     end
+
 
     def date_str
 	if @from == @to
@@ -155,7 +158,7 @@ class ReorderReport < NAS::PDF
     end
 
     def message_subject
-	"#{@date.strftime("%Y-%m-%d")} #{@query.num_tuples} Items"
+	"#{date_str} #{@query.num_tuples} Items"
     end
 
     def encodedPDF
@@ -169,11 +172,11 @@ class ReorderReport < NAS::PDF
 <html>
   <head>
     <meta http-equiv="Content-Type" content="text/html;charset=ISO-8859-1">
-    <title>Re-Order report for #{@date.strftime("%a, %b %d %Y")}</title>
+    <title>Re-Order report for #{date_str}</title>
   </head>
   <body text="#000000" bgcolor="#ffffff">
     <center>
-      <h3>Re-Order report for #{@date.strftime("%a, %b %d %Y")}</h3>
+      <h3>Re-Order report for #{date_str}</h3>
       <br>
       #{@query.num_tuples} Items
     </center>
