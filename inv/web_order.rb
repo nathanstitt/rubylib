@@ -3,6 +3,8 @@ require 'nas/dbtables/dbtables'
 require 'nas/inv/web_order_sku'
 require 'nas/inv/web_order_category'
 require 'nas/util'
+require 'rmail'
+require 'net/smtp'
 
 module NAS
 module INV
@@ -31,7 +33,36 @@ class WebOrder <  DBTables::WebOrder
 	end
     end
 
-    def catgory
+    def filed?
+	category_id != WebOrderCategory::NEW_ORDER_CATEGORY_ID
+    end
+
+    def file_into( category )
+	self.category_id = category.db_pk
+    end
+
+    def send_message( to, from, subj,message,attach=nil )
+	msg=RMail::Message.new
+	msg.header.from=from
+	msg.header.subject=subj
+	msg.header.to='nathan@allmed.net'
+	a=RMail::Message.new
+	a.header.add('Content-Type', 'text/html')
+	a.body=message
+	msg.add_part(a)
+	if  attach
+	    b=RMail::Message.new
+	    b.header.add('Content-Type', 'text/html',nil,'name'=>"Alliance Medical Order #{db_pk}.html" )
+	    b.header.add('Content-Disposition', 'attachment',nil, 'filename'=>"Alliance Medical Order #{db_pk}.html" )
+	    b.body=attach
+	    msg.add_part(b)
+	end
+	smtp = Net::SMTP.start('mail.allmed.net',25 ) do | smtp |
+	    smtp.send_message( msg.to_s, from, to )
+	end
+    end
+
+    def category
 	WebOrderCategory.new( category_id )
     end
 
