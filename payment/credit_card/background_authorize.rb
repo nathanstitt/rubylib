@@ -46,8 +46,9 @@ class BackgroundAuthorization < DBTables::BackgroundAuthorizations
     end
 
     def BackgroundAuthorization.pending_on_order( order )
-	return BackgroundAuthorization.find_one_matching( [ 'web_order_id' => order.db_pk ] )
-#	return BackgroundAuthorization.new( DB.instance.singleval( "select id from background_authorizations where web_order_id = #{order.db_pk} order by started_on desc limit 1" ) )
+	pk = DB.instance.singleval( "select id from background_authorizations where web_order_id = #{order.db_pk} order by started_on desc limit 1" )
+$stderr.puts pk
+	return BackgroundAuthorization.new( pk )
 #	return nil
     end
 
