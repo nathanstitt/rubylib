@@ -42,14 +42,14 @@ class WHPackSlip < WHShipmentForm
    end
 
    def add_history
-       self.SetLargeFont
+       self.SetStdFont
        if @so.shipped? && @so.picked?
-	   Cell( 100, 6, sprintf("Picked by: %s - %s %s",@so.picked_by, @so.picked_on.strftime("%m/%d/%Y") , @so.picked_on.strftime("%I:%M%p") ), 'T', TO_RIGHT,ALIGN_CENTER )
-	   Cell( 0, 6, sprintf("Shipped by: %s - %s %s",@so.shipped_by, @so.shipped_on.strftime("%m/%d/%Y") , @so.shipped_on.strftime("%I:%M%p") ), 'T', TO_NEXT, ALIGN_CENTER )
+	   Cell( 100, 6, sprintf("Picked: %s - %s %s",@so.picked_by, @so.picked_on.strftime("%m/%d/%Y") , @so.picked_on.strftime("%I:%M%p") ), 'T', TO_RIGHT,ALIGN_CENTER )
+	   Cell( 0, 6, sprintf("Shipped: %s - %s %s",@so.shipped_by, @so.shipped_on.strftime("%m/%d/%Y") , @so.shipped_on.strftime("%I:%M%p") ), 'T', TO_NEXT, ALIGN_CENTER )
        elsif @so.shipped? 
-	   Cell( 0, 6, sprintf("Shipped by: %s - %s %s",@so.shipped_by, @so.shipped_on.strftime("%m/%d/%Y") , @so.shipped_on.strftime("%I:%M%p") ), 'T', TO_NEXT, ALIGN_CENTER )
+	   Cell( 0, 6, sprintf("Shipped: %s - %s %s",@so.shipped_by, @so.shipped_on.strftime("%m/%d/%Y") , @so.shipped_on.strftime("%I:%M%p") ), 'T', TO_NEXT, ALIGN_CENTER )
        elsif @so.picked?
-	   Cell( 0, 6, sprintf("Picked by: %s - %s %s",@so.picked_by, @so.picked_on.strftime("%m/%d/%Y") , @so.picked_on.strftime("%I:%M%p") ), 'T', TO_BEGIN, ALIGN_CENTER )
+	   Cell( 0, 6, sprintf("Picked: %s - %s %s",@so.picked_by, @so.picked_on.strftime("%m/%d/%Y") , @so.picked_on.strftime("%I:%M%p") ), 'T', TO_BEGIN, ALIGN_CENTER )
        end
        self.SetStdFont
    end
@@ -246,6 +246,7 @@ class WHHandPrintPackSlip < WHPackSlip
 	super( so, so.skus )
     end
     
+
     def add_type
 	super( 'COMPLETE order packing slip', '( lists all the items shipped in this shipment )' )
     end

@@ -18,11 +18,9 @@ class WHShipmentForm < NAS::PDF
 	@page_num = 0
 
 	self.AddPage
-	count=0
 	each_sku do | sku |
 	    add_sku(sku)
-	    if (count+=1) > 30
-		count=0
+	    if self.GetY > 240
 		add_continued_on_new_page
 		self.AddPage    
 	    end
@@ -91,7 +89,7 @@ class WHShipmentForm < NAS::PDF
 
    def add_continued_on_new_page
        self.SetLargeFont
-       SetXY( 0, 255 )
+       SetXY( 0, 245 )
        Cell(0,5,"( Continued on page #{self.PageNo+1} )", 0, 0,'C' )
        self.SetStdFont
    end

@@ -68,14 +68,14 @@ class WHPickList < WHShipmentForm
    def add_footer
        super
        self.SetY(268)
-       self.SetLargeFont
+       self.SetStdFont
        if @so.picked?
 	   self.SetX(10)
-	   Cell( 0, 6, sprintf("Picked by: %s - %s %s",@so.picked_by, @so.picked_on.strftime("%m/%d/%Y") , @so.picked_on.strftime("%I:%M%p") ), 0, TO_RIGHT,ALIGN_LEFT )
+	   Cell( 0, 6, sprintf("Picked: %s - %s %s",@so.picked_by, @so.picked_on.strftime("%m/%d/%Y") , @so.picked_on.strftime("%I:%M%p") ), 0, TO_RIGHT,ALIGN_LEFT )
        end
        if @so.shipped?
 	   self.SetX(100)
-	   Cell( 0, 6, sprintf("Shipped by: %s - %s %s",@so.shipped_by, @so.shipped_on.strftime("%m/%d/%Y") , @so.shipped_on.strftime("%I:%M%p") ), 0, TO_RIGHT, ALIGN_RIGHT )
+	   Cell( 0, 6, sprintf("Shipped: %s - %s %s",@so.shipped_by, @so.shipped_on.strftime("%m/%d/%Y") , @so.shipped_on.strftime("%I:%M%p") ), 0, TO_RIGHT, ALIGN_RIGHT )
        end
        self.SetStdFont
    end
@@ -98,7 +98,7 @@ class WHPickList < WHShipmentForm
    end
 
    def ending_space_needed
-       40
+       30
    end
 
 end
