@@ -152,7 +152,7 @@ class User
     end
 
     def has_role?( role )
-        @roles.include?( role ) || @roles.include?( DEF::ROLE_MASTER_MODIFY )
+        @roles.include?( role ) || @roles.include?( Role::MASTER_MODIFY )
     end
 
     def password=( pass )
@@ -190,9 +190,11 @@ class User
     def User.login( user, passwd, ticket )
 	ret = ANON_USER
 	res =  DB.instance.exec( "select #{User.fields} from users where ( disabled is null or disabled = 'f' ) and lower(login) = #{ DB.quote( user.downcase ) }" )
+$stderr.puts  "select #{User.fields} from users where ( disabled is null or disabled = 'f' ) and lower(login) = #{ DB.quote( user.downcase ) }"
 	if ! res.result.empty?
 	    fields = res.result.first
 	    passwd = passwd.crypt( fields[3] )
+$stderr.puts passwd
 	    if passwd == fields[3]
 		hash = Util.DB2Hash( res, fields )
 		ret = User.new( hash )
