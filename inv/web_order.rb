@@ -1,6 +1,5 @@
 require 'nas/address'
 require 'nas/dbtables/dbtables'
-require 'nas/inv/shipping_charges.rb'
 require 'nas/inv/web_order_sku'
 
 module NAS
@@ -36,14 +35,13 @@ class WebOrder <  DBTables::WebOrder
     end
 
     def WebOrder.place( user, cart, name, email, phone, bill_address, ship_address=nil )
-	sc=ShippingCharges.new( user, cart.subtotal(user) )
 	data=Hash[
 	    'user_id'=>user.db_pk,
 	    'bill_addr_id'=>bill_address.pk,
 	    'received_on'=>Time.now,
-	    'tax_charged'=>sc.tax,
-	    'shipping_charged'=>sc.shipping,
-	    'handling_charged'=>sc.handling,
+	    'tax_charged'=>cart.tax,
+	    'shipping_charged'=>cart.shipping,
+	    'handling_charged'=>cart.handling,
 	    'contact'=>name,
 	    'email'=>email,
 	    'phone'=>phone 

@@ -25,6 +25,10 @@ class Customer
 	( payment_terms.gsub(/\D/,'').to_i > 0 )
     end
 
+    def reseller?
+	salesman=='RS'
+    end
+
     def Customer.find( code )
 	res =  DB.instance.exec( 'select ' << fields << ' from customers where lower(code) = ' + DB.quote( code.downcase )  )
 	if res.num_tuples > 0

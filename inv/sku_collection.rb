@@ -114,19 +114,44 @@ module INV
         end
 
         def handling( user )
-            if subtotal(user) < LocalConfig::HANDLING_CHARGE_CUTOFF_AMOUNT
-                Money.new(9.5)
-            else
-                Money.new
-            end
+	    if user.customer? && user.customer.has_payment_terms?
+		return Money.new(5) if amount > 75
+	    end
+	    return Money.new
         end
 
         def shipping( user )
-            if subtotal(user) < LocalConfig::SHIPPING_CHARGE_CUTOFF_AMOUNT
-                Money.new(9.5)
-            else
-                Money.new
-            end
+	    ret=Money.new
+	    if ( ! user.customer? || user.customer.reseller? )
+		if ( amount < 25 )
+		    ret=Money.new(4.75);
+		elsif (amount < 50)
+		    ret=Money.new(6.75);
+		elsif  (amount < 100)
+		    ret=Money.new(8.75);
+		elsif  (amount < 150)
+		    ret=Money.new(10.75);
+		elsif  (amount < 200)
+		    ret=Money.new(12.75);
+		elsif  (amount < 250)
+		    ret=Money.new(14.75);
+		elsif  (amount < 300)
+		    ret=Money.new(16.75);
+		elsif  (amount < 350)
+		    ret=Money.new(18.75);
+		elsif  (amount < 400)
+		    ret=Money.new(20.75);
+		elsif  (amount < 500)
+		    ret=Money.new(22.75);
+		elsif  (amount < 750)
+		    ret=Money.new(24.75);
+		elsif  (amount < 1000)
+		    ret=Money.new(amount*0.02);
+		else 
+		    ret=nil
+		end
+	    end
+	    return ret
         end
 
         def tax( user )
@@ -266,26 +291,21 @@ module INV
 	end
 
 	def add( sku, qty, item, category )
-	    ret = nil
-	    @skus.each_index { |x| 
-		s=@skus[x]
-		if s.sku.db_pk == sku.db_pk && s.extra_info.nil?
-		    s.qty += qty
-		    @skus.delete_at( x )
-		    ret = s
-		    break
-		end
+	    @skus.each { |ms| 
+		return ms if ms.sku_id == sku.db_pk
 	    }
-	    if ! ret
-		ret = IndivSKU.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item.db_pk, 'category_id' => category.db_pk ] )
-		DB.instance.exec( "insert into #{table} ( collection_id, #{field_name} ) values ( #{ret.db_pk.to_s},#{DB.quote( @ticket.to_s )} )" )
-	    end
+	    
+	    ret = IndivSKU.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item.db_pk, 'category_id' => category.db_pk ] )
+	    DB.instance.exec( "insert into #{table} ( collection_id, #{field_name} ) values ( #{ret.db_pk.to_s},#{DB.quote( @ticket.to_s )} )" )
+
 	    if @skus.empty?
 		ret.present_order = 1
 	    else
 		ret.present_order = @skus.first.present_order + 1
 	    end
+
 	    @skus.unshift( ret )
+
 	    ret
 	end
 
