@@ -71,7 +71,7 @@ class CGI
 	    <noscript><p><b>Javascript must be enabled to use rich text editing.</b></p></noscript>
             <script language="JavaScript" type="text/javascript">
             <!--
-               writeRichText('#{title}', '#{name}', '#{RTF::escape(default.to_s)}', #{x},#{y}, true, false, true );
+               writeRichText('#{title}', '#{name}', '#{RTF::escape(default.to_s)}', #{x},#{y}, true, false, #{viewsource.to_s} );
             //-->
             </script>
             EOS
