@@ -37,22 +37,16 @@ module WorldShip
 	    sock.puts
 	end
 	sock.puts
-	sock.puts( pk.to_s + ':1' )
-	sock.puts
+	sock.puts( so.pk.to_s + ':1' )
+   	sock.puts
 	WorldShip.CloseSocket(sock)
     end
 
-    def WorldShip.add_package( so, total_num, weight )
-	num = so.pk.to_s + ':' + so.num_packages.to_s
+    def WorldShip.add_package( so, weight )
 	sock=WorldShip.GetSocket
 	sock.puts "ADDPACKAGE" 
-	sock.puts num
-	sock.puts weight
-	if total_num > 0
-	    sock.puts total_num.to_s
-	else
-	    sock.puts
-	end
+	sock.puts so.pk.to_s + ':' + so.num_packages.to_s
+	sock.puts sprintf('%.1f',weight)
 	WorldShip.CloseSocket(sock)
     end
 
@@ -61,9 +55,8 @@ module WorldShip
 	sock=WorldShip.GetSocket
 	sock.puts( "COMPLETESHIPMENT" )
 	sock.puts so.pk.to_s + ':' + so.num_packages.to_s
-	sock.puts weight.to_s
+	sock.puts sprintf('%.1f',weight)
 	WorldShip.CloseSocket(sock)
-
     end
 
 end

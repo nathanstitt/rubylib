@@ -50,7 +50,7 @@ class ScaleWeight
 
 	@dialog.vbox.pack_start( @weight_label,true,true,0  )
 
-	@dialog.add_button("OK", Gtk::Dialog::RESPONSE_OK)
+	@dialog.add_button(Gtk::Stock::OK, Gtk::Dialog::RESPONSE_OK)
 
 	@dialog.set_default_response(Gtk::Dialog::RESPONSE_OK)
 	@dialog.signal_connect("response") do |widget, response|

@@ -160,11 +160,10 @@ class SalesOrder < DBTables::SalesOrder
 	res.each do | tuple |
 	    sku = SOSKU.new( Util.DB2Hash( res, tuple ) ) 
 	    ret.push( sku )
-		sql="select  processor, #{DB.epoch('occured')} from so_proc_step where exists ( select 1 from so_sku_shipment where so_sku_shipment.shipped=so_proc_step.id and so_sku_shipment.so_sku_id=#{tuple.first})"
-		ship_rec = DB.instance.exec(sql)
-		sku.shipped_on = Time.at( ship_rec[0].to_i )
-		sku.qty_shipped = ship_rec[1]
-	  
+	    sql="select  processor, #{DB.epoch('occured')} from so_proc_step where exists ( select 1 from so_sku_shipment where so_sku_shipment.shipped=so_proc_step.id and so_sku_shipment.so_sku_id=#{tuple.first})"
+	    ship_rec = DB.instance.exec(sql)
+	    sku.shipped_on = Time.at( ship_rec[0].to_i )
+	    sku.qty_shipped = ship_rec[1]
 	end
 	ret
     end
