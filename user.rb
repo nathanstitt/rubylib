@@ -317,8 +317,6 @@ class User <  Customer
 	return ANON_USER
     end
 
-
-
     def User.login( user, passwd, ticket )
 	ret = ANON_USER
 	res =  DB.instance.exec( SQL+"upper( code ) = #{ DB.quote( user.upcase ) }" )
