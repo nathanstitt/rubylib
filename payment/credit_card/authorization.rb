@@ -92,7 +92,7 @@ class Authorization
 	if results['approved']=='APPROVED'
 	    proc_appr='t'
 	    avs=results['avs'][0..1]
-	    if avs == "YY" || avs == "YN" || user.reseler?
+	    if avs == "YY" || avs == "YN" || user.reseller?
 		appr='t'
 	    end
 	else
