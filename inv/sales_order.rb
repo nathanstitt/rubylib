@@ -55,8 +55,6 @@ class SalesOrder < DBTables::SalesOrder
 	@packages.push( skus )
     end
 
-
-
     def printed?
     	nil != printed
     end

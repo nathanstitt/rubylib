@@ -692,10 +692,17 @@ create table so_tracking (
   tracking_number text null
 );
 
-create table ups_temp_tracking (
+create sequence ups_packages_seq;
+create table ups_packages (
+  id int default nextval('ups_packages_seq') primary key,
   voided  char(1) not null,
-  print_id character(15),
-  tracking character(30)
+  sono text,
+  weight text,
+  cost text,
+  print_id text,
+  workstation text not null default current_user,
+  tracking text,
+  occured timestamp not null default now()
 );
 
 create sequence tracking_sku_xref_seq;

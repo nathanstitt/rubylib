@@ -11,8 +11,9 @@ class PackSlipPDF
 
     LINE_HEIGHT=15
 
-    def initialize( so, filename, skus, hand_write=false )
+    def initialize( so, filename, skus, hand_write, message )
 	@hand_write=hand_write
+	@message=message
 	@skus=skus
 	@page_num = 0
 	make_pdf(so,filename )
@@ -54,11 +55,11 @@ class PackSlipPDF
     end
 
     def show_sku_line( pdf, y,req,ship,backord,number,descrip )
-	pdf.show(req.to_s,30,y)
-	pdf.show(ship.to_s,55,y)
-	pdf.show(backord.to_s,110,y)
-	pdf.show(number,170,y)
-	pdf.show(descrip,250,y)
+	pdf.show_boxed(req.to_s,30,y,35,12,'center','')
+	pdf.show_boxed(ship.to_s,75,y,35,12,'center','')
+	pdf.show_boxed(backord.to_s,120,y,35,12,'center','')
+	pdf.show_boxed(number,170,y,100,12,'left','')
+	pdf.show_boxed(descrip,250,y,300,12,'left','')
     end
 
     def make_horizontal_line( pdf,pos )
@@ -155,7 +156,7 @@ class PackSlipPDF
 
    def show_sku_header(pdf,pos)
        show_sku_line(pdf,pos,'Req','Ship','Back','Item #','Description')
-       make_horizontal_line( pdf,pos-5 )
+       make_horizontal_line( pdf,pos-2 )
    end
 
    def make_page( pdf,so )
@@ -178,9 +179,14 @@ class PackSlipPDF
        pdf.place_image(logo_image, 20, pos-50, 0.1)
 #       pdf.place_image(barcode_image, 480, pos-60, 0.1)
 
+       if ! @message.empty?
+	   pdf.setfont(@times_bold, 16)
+	   pdf.show_boxed(@message, 140, pos, 300,18,'center','')
+       end
+
        if so.partial
 	   pdf.setfont(@times_bold, 16)
- 	   pdf.show('THIS ORDER HAS PARTIAL SHIPMENT',140,pos-20 )
+ 	   pdf.show('THIS ORDER HAS PARTIAL SHIPMENT',140,pos-35 )
        end
 #        if so.reprint?
 # 	   pdf.setfont(@times_bold, 20)

@@ -9,12 +9,17 @@ module INV
     module WorldShip
 
 	def WorldShip.GetSocket
-	    TCPSocket.new( LocalConfig::UPS_WORLDSHIP_IP, LocalConfig::UPS_WORLDSHIP_PORT )
-	    #	return $stderr
+	    if DEBUG
+	    	return $stderr
+	    else
+		TCPSocket.new( LocalConfig::UPS_WORLDSHIP_IP, LocalConfig::UPS_WORLDSHIP_PORT )
+	    end
 	end
 
 	def WorldShip.CloseSocket(sock)
-	    sock.shutdown
+	    if ! DEBUG
+		sock.shutdown
+	    end
 	end
 
 
@@ -32,15 +37,15 @@ module INV
 
 	    end
 	    sock=WorldShip.GetSocket
-	    sock.puts( "NEWSHIPMENT" )
-	    sock.puts( so.ship_addr.name )
-	    sock.puts( so.ship_addr.line1 )
-	    sock.puts( so.ship_addr.line2 )
-	    sock.puts( so.ship_addr.city )
-	    sock.puts( so.ship_addr.state )
-	    sock.puts( so.ship_addr.zip )
+	    sock.puts "NEWSHIPMENT"
+	    sock.puts so.ship_addr.name
+	    sock.puts so.ship_addr.line1
+	    sock.puts so.ship_addr.line2
+	    sock.puts so.ship_addr.city
+	    sock.puts so.ship_addr.state
+	    sock.puts so.ship_addr.zip
 	    if customer
-		sock.puts( customer.phone )
+		sock.puts customer.phone
 	    else
 		sock.puts
 	    end
@@ -61,7 +66,7 @@ module INV
 
 	def WorldShip.complete_shipment( so, weight )
 	    sock=WorldShip.GetSocket
-	    sock.puts( "COMPLETESHIPMENT" )
+	    sock.puts "COMPLETESHIPMENT"
 	    sock.puts so.pk.to_s + ':' + so.num_packages.to_s
 	    sock.puts sprintf('%.1f',weight)
 	    WorldShip.CloseSocket(sock)
