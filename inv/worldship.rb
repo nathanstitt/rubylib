@@ -9,7 +9,11 @@ module INV
 module WorldShip
 
     def WorldShip.set_address( so )
-	customer = Customer.find( so.custno )
+    	begin
+	     customer = Customer.find( so.custno )
+	rescue
+
+	end
 	sock=TCPSocket.new( LocalConfig::UPS_WORLDSHIP_IP, LocalConfig::UPS_WORLDSHIP_PORT )
 	sock.puts( "NEWSHIPMENT" )
 	sock.puts( so.ship_addr.name )
@@ -18,7 +22,11 @@ module WorldShip
 	sock.puts( so.ship_addr.city )
 	sock.puts( so.ship_addr.state )
 	sock.puts( so.ship_addr.zip )
-	sock.puts( customer.phone )
+	if customer
+	   sock.puts( customer.phone )
+	else
+	    sock.puts ''
+	end
 	sock.puts( '' )
 	sock.puts( so.number ) #pk.to_s + ':1' )
 	sock.puts( '' )

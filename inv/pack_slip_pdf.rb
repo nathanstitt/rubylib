@@ -39,7 +39,7 @@ class PackSlipPDF
 	    pdf.show( addr.line2 )
 	end
 	line3 = addr.city + ',' + addr.state + ' ' + addr.zip
-	if ! line3.empty?
+	if line3.size > 2
 	    y-=LINE_HEIGHT
 	    pdf.set_text_pos( x, y )
 	    pdf.show( line3 )
@@ -193,10 +193,13 @@ class PackSlipPDF
        pdf.setfont(@times_bold, 14)
        make_horizontal_line( pdf,pos )
        pos -= 15
-       pdf.show("#{so.custno} #{so.number}", 20, pos).to_s
-       pdf.show('Ship: ' + so.ship_method.to_s, 150, pos)
-       pdf.show('Terms: ' + so.payment_terms.to_s, 250, pos)
-       pdf.show('Ordered: ' + so.taken_on.strftime("%m/%d/%Y"), 470, pos)
+       pdf.show("Customer: #{so.custno}", 20, pos).to_s
+       pdf.show('Ordered: ' + so.taken_on.strftime("%m/%d/%Y"), 200, pos).to_s
+       pdf.show('Ship: ' + so.ship_method.to_s, 400, pos).to_s
+       pdf.show_boxed("SONO: #{so.number}",500,pos,100,15,'right','')
+       pos -= 15
+       pdf.show('Terms: ' + so.payment_terms.to_s, 20, pos)
+       pdf.show_boxed('PONO: ' + so.ponum.to_s, 300, pos, 300,15,'right','')
        pos -= 10
        make_horizontal_line( pdf,pos )
        pos -= 20

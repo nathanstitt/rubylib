@@ -33,7 +33,7 @@ class Barcode < DBTables::Barcode
 	DB.instance.exec( 'delete from barcode where sku_id = ' + sku.db_pk )
     end
 
-    def Barcode.getSku( barcode, inc_try=true )
+    def Barcode.find_sku( barcode, inc_try=true )
 	h = Hash[ 'value' => barcode ] 
 	bc=nil
 	Barcode.matching( h ).each{ | b | bc=b }

@@ -8,35 +8,15 @@ class SKU
 
 class Weight < DBTables::SkuWeight
 
-    def Weight.create( sku, weight )
-    	h= Hash['sku_id'=>sku.db_pk ]
-	ws=Weight.matching( h )
-	if ws.empty?
-	   h['times_tried']=1
-	   h['weight']=weight
-	   Weight.new( h )
-	else
-	    w=ws.first
-	    if ( w.weight && ( w.weight <= weight+1 ) && ( w.weight >= weight-1 ) )
-		w
-	     elsif ! w.weight
- 	         w.times_tried+=1
-		 w
-	      else
-	     	 DB.instance.exec('delete from sku_weight where sku_id = ' + sku.db_pk.to_s )
-		 h['weight']=weight
-		 h['times_tried']=1
-		 Weight.new( h )
-	     end
-	end 
-    end
+
 
     def initialize( var )
 	super( var )
     end
     private :initialize
 
-    def weight
+
+    def valid_weight
 	if self.times_tried >= LocalConfig::SKU_WEIGHT_TRUST_TIMES
 	    self.weight
 	else
@@ -53,11 +33,28 @@ class Weight < DBTables::SkuWeight
 	bc=nil
 	Weight.matching( h ).each{ | b | bc=b }
 	if bc
-	    bc.weight
+	    bc.valid_weight
 	else
 	   nil
 	end
      end
+
+
+    def Weight.set( sku, weight )
+    	h= Hash['sku_id'=>sku.db_pk ]
+	ws=Weight.matching( h )
+	if ws.empty?
+	   h['times_tried']=1
+	   h['weight']=weight
+	   Weight.new( h )
+	else
+	    w=ws.first
+	    w.times_tried+=1
+	    if ( w.eight <= weight+1 ) && ( w.weight >= weight-1 )
+		w.destroy
+	    end
+	end 
+    end
 
 
     def destroy

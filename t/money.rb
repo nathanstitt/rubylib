@@ -19,6 +19,14 @@ class Money_test   < Test::Unit::TestCase
 	end
     end
 
+    def test_to_s	
+	@vals.each{ |val|
+	    m=Money.new( val )
+	    o=sprintf('%.2f',val.to_f)
+	    assert_equal( o,m.to_s )
+	}
+    end
+
     def test_sub
 	for first_val in @vals 
 	    m1 = Money.new( first_val )
