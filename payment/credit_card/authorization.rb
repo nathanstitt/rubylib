@@ -38,7 +38,7 @@ class Authorization
 
     DB_TABLE = 'cc_authorizations'
     DB_SEQ = 'cc_authorizations_seq'
-    DB_FIELDS = Array[ 'id','should_charge','transaction','sono','amount','name','avs','descrip','allmed_approved','charged_from','charged_by','TIMEdate_recorded','used','status','processor_approved','code','comments' ]
+    DB_FIELDS = Array[ 'id','should_charge','transaction','sono','amount','name','avs','descrip','allmed_approved','charged_from','charged_by','TIMEdate_recorded','used','status','processor_approved','code','comments','card_id' ]
 
     include DB::Row
 
@@ -54,6 +54,21 @@ class Authorization
 	    charging_authorization.transaction
 	else
 	    nil
+	end
+    end
+
+    def card
+	return @card if @card
+	@card=NAS::Payment::CreditCard.new( @card_id )
+    end
+
+    def user_message
+	if self.processor_approved && ! self.allmed_approved
+	    'Your Bank told us that ' + AVS_Explain( self.avs )
+	elsif ! self.processor_approved
+	    'Your card was declined by your bank'
+	else
+	    'Approved'
 	end
     end
 
@@ -74,16 +89,20 @@ class Authorization
 	    avs=results['avs'][0..1]
 	    appr='t' if avs == "YY" || avs == "YN"
 	end
-	results['ordernum']=order.db_pk if ! results['ordernum']
+	trans=results['ordernum']
+	if ! trans || trans.empty?
+	    trans=order.db_pk.to_s + ':' + ( rand(100000+100) ).to_s
+	end
+
 	return Authorization.new( Hash[ 
 				     'should_charge' => order.amount_pending_charge,
-				     'transaction' => results['transaction'],
 				     'sono' => "WEB#{order.db_pk}",
 				     'amount' => amount,
 				     'name' => card.name,
 				     'avs' => results['avs'],
-				     'transaction' => results['ordernum'],
+				     'transaction' => trans,
 				     'descrip'=>desc,
+				     'card_id'=>card.db_pk,
 				     'allmed_approved'=>appr,
 				     'date_recorded'=>Time.now,
 				     'charged_from' => Socket.gethostbyname( order.ip_addr ).first,

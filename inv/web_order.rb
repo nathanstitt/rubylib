@@ -3,6 +3,8 @@ require 'nas/payment/credit_card'
 require 'nas/dbtables/dbtables'
 require 'nas/inv/web_order_sku'
 require 'nas/inv/web_order_category'
+require 'nas/payment/credit_card/background_authorize'
+
 require 'nas/util'
 require 'rmail'
 require 'net/smtp'
@@ -80,6 +82,7 @@ class WebOrder <  DBTables::WebOrder
 	end
     end
 
+
     def category
 	WebOrderCategory.new( category_id )
     end
@@ -98,7 +101,7 @@ class WebOrder <  DBTables::WebOrder
 	end
     end
 
-    def WebOrder.with_dupkilla( killa )
+    def WebOrder.pending_with_dupkilla( killa )
 	orders = WebOrder.matching( 'dupskilla'=> killa,'category_id'=>WebOrderCategory::NEW_ORDER_CATEGORY_ID )
 	if orders.empty?
 	    return nil
@@ -107,6 +110,27 @@ class WebOrder <  DBTables::WebOrder
 	end
     end
 
+    def all_authorizations
+	return @authorizations if @authorizations
+	@authorizations=Array.new
+	res=DB.instance.exec("select authorization_id from web_order_authorizations where web_order_id = #{db_pk} order by started_on desc")
+	res.each do | row |
+	    @authorizations.push( NAS::Payment::CreditCard::Authorization.new( row.first.to_i ) )
+	end
+	@authorizations
+   end
+
+    def latest_authorization
+	all_authorizations.first
+    end
+
+    def pending_authorization
+	NAS::Payment::CreditCard::BackgroundAuthorization.on_order( self )
+    end
+
+    def retry_authorization( card )
+	`#{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{self.db_pk} #{card.db_pk}`
+    end
 
     def WebOrder.place( user, ip, payment, cred_card, cart, dupskilla, name, email, phone, bill_address, discount, ship_address=nil )
 	data=Hash[
@@ -142,6 +166,11 @@ class WebOrder <  DBTables::WebOrder
 	    sk=WebOrderSku.new(h)
 	    order.add_sku( sk )
 	}
+
+	if cred_card
+	    `#{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{order.db_pk} #{cred_card.db_pk}`
+	end
+
 	return order
     end
 

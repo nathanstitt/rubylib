@@ -742,6 +742,11 @@ create table background_authorizations (
   id int default nextval('background_authorizations_seq')  primary key,
   pid int not null,
   started_on timestamp not null default now(),
+  web_order_id int not null
+	REFERENCES web_order(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
   authorization_id int null
 	REFERENCES cc_authorizations(id)
 	MATCH FULL
@@ -759,7 +764,8 @@ create table web_order_authorizations (
 	REFERENCES cc_authorizations(id)
 	MATCH FULL
 	ON DELETE CASCADE
-	ON UPDATE CASCADE  
+	ON UPDATE CASCADE,
+  started_on timestamp not null default now()
 );
 
 create sequence web_order_sku_seq;

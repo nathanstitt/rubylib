@@ -45,6 +45,17 @@ DBTables_each_field( VALUE self ){
 	return Qnil;
 }
 
+VALUE
+DBTables_reset_connection( VALUE self ){
+	PGconn *conn = db_conn();
+	PQreset(conn);
+	if ( CONNECTION_OK == PQstatus(conn) ) {
+		return Qtrue;
+	} else {
+		return Qfalse;
+	}
+}
+
 void
 add_method( Table *table, VALUE obj,  string nm, string type, bool an ) {
 	Field f;
@@ -166,6 +177,8 @@ Init_dbtables(){
 	rb_eDBError  = rb_define_class("DBError", rb_eStandardError);
 	make_tables();
 	rb_define_singleton_method(rb_cDBTables, "each", RB_METHOD(DBTables_each_field), 0);
+	rb_define_singleton_method(rb_cDBTables, "reset_connection", RB_METHOD(DBTables_reset_connection),0);
+
 }
 
 VALUE

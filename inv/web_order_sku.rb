@@ -14,6 +14,17 @@ class WebOrderSku <  DBTables::WebOrderSku
 	price*qty
     end
 
+    def htmlized_description
+	ret=''
+	self.descrip.each_line{ | line |
+	    if ! ret.empty?
+		ret << '<div class="skuXinfo">' << line << '</div>'
+	    else
+		ret << line
+		end
+	}
+	ret
+    end
 end
 
 

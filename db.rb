@@ -94,6 +94,10 @@ class DB
 	raise $!
     end
 
+    def reset_connection
+	@conn.reset
+    end
+
     def exec( sql )
 	@last_sql = sql
 	@conn.exec( sql )

@@ -44,7 +44,7 @@ module INV
 
 	def htmlized_description
 	    ret=sku.descrip
-	    if ! extra_info.is_a? NilClass
+	    if ! extra_info.nil?
 		ret << '<div class="skuXinfo">' << NAS::WWW.nl2br( extra_info ) << '</div>'
 	    end
 	    ret
