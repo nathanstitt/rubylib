@@ -18,6 +18,7 @@ static const ID rb_method_db_pk = rb_intern("db_pk");
 static const ID rb_method_eq = rb_intern("==");
 static const ID rb_method_to_s = rb_intern("to_s");
 static const ID rb_method_type = rb_intern("type");
+static const ID rb_method_sort = rb_intern("sort");
 static const ID rb_method_attribute = rb_intern("attribute");
 
 static VALUE cItemBase;
@@ -134,7 +135,8 @@ ItemBase_attribute_values_for_attribute( VALUE obj, VALUE attribute, VALUE selec
 			rb_ary_push(ret,av);
 		}
 	}
-	return ret;
+	return rb_funcall( ret, rb_method_sort,0 );
+		//	return ret;
 }
 
 
@@ -198,8 +200,8 @@ ItemBase_attributes_for_pass( VALUE obj, VALUE pass_num, VALUE selected_values )
 			rb_ary_push(ret, *it );
 		}
 	}
+	return rb_funcall( ret, rb_method_sort,0 );
 
-	return ret;
 }
 
 
