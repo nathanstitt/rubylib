@@ -11,7 +11,8 @@ class PackSlipPDF
 
     LINE_HEIGHT=15
 
-    def initialize( so, filename, skus )
+    def initialize( so, filename, skus, hand_write=false )
+	@hand_write=hand_write
 	@skus=skus
 	@page_num = 0
 	make_pdf(so,filename )
@@ -91,9 +92,13 @@ class PackSlipPDF
 
        for sku in @skus
 	   pos-=LINE_HEIGHT
-	   show_sku_line(pdf,pos, sku.req,sku.qty_shipped, 
-			 sku.back_ordered, sku.code,sku.descrip )
-#	       show_sku_line(pdf,pos, sku.req, '_____', '_____', sku.code,sku.descrip )
+	   if @hand_write
+	       show_sku_line(pdf,pos, sku.req, '_____', '_____', 
+			     sku.code,sku.descrip )
+	   else
+	       show_sku_line(pdf,pos, sku.req,sku.qty_shipped, 
+			     sku.back_ordered, sku.code,sku.descrip )
+	   end
 	   if pos < 85
 	       pos = continued_new_page(pdf,so)
 	       show_sku_header(pdf,pos )
