@@ -309,7 +309,7 @@ class User <  Customer
         if res.num_tuples > 0
             user_timeout = res.result.first.at( User.field_index('timeout') ).to_i
 	    if ( ( user_timeout !=0 ) && ( last_req > user_timeout ) ) ||  ( last_req > LocalConfig::WEB_DEFAULT_TIMEOUT )
-		print "Set-Cookie: BBCookie=#{ticket}; expires=Sat, 01-Jan-2000 00:00:00 GMT; path=/;\r\n"
+		DB.instance.exec( 'update users set ticket=null where id=' + db_pk.to_s )
 		return ANON_USER
 	    end
 	    return User.initialize_user( res )
