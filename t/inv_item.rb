@@ -98,7 +98,7 @@ class INV_Item_test < Test::Unit::TestCase
 	i.forbid_attribute_combination( a1,a4 )
 
 	ill_attr = i.illegal_attributes
-	ia = ill_attr[0][0]
+	ia = ill_attr.first.selected
 
 	assert_equal( ia.db_pk, a1.db_pk )
 

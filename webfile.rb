@@ -5,18 +5,17 @@ require 'stringio'
 require 'image_size'
 
 class FileType
-    extend DB::Row
     DB_TABLE = 'file_type'
+    DB_FIELDS=Array['id','name']
     DB_SEQ = 'file_type_seq'
-    db_pk :id
-    db_rows :name
+    include DB::Row
 
     def initialize( var )
 	initialize_vars( var )
     end
 
     def FileType.find( name )
-	res = DB.instance.exec( 'select id,name from file_type where name = ' + DB.quote( name ) )
+	res = DB.instance.exec( 'select ' << fields << ' from file_type where name = ' + DB.quote( name ) )
 	if res.num_tuples > 0
 	    FileType.new( Util.DB2Hash( res, res[0] ) )
 	else
@@ -25,7 +24,7 @@ class FileType
     end
 
     def FileType.all
-	if @all == nil
+	if ! @all
 	    @all = Array.new
 	    res = DB.instance.exec( 'select id,name from file_type order by name' )
 	    res.each do | tuple |
@@ -37,13 +36,10 @@ class FileType
 end
 
 class WebFile 
-    extend DB::Row
     DB_TABLE = 'web_file'
     DB_SEQ = 'web_file_seq'
-    DB_COLUMN_SPEC = 'web_file.id,web_file.file_type,web_file.descrip,web_file.location,web_file.bytes,web_file.height,web_file.width,web_file.present_order'
-
-    db_pk :id
-    db_rows :file_type, :descrip, :location, :bytes, :height, :width, :present_order
+    DB_FIELDS = Array['id','file_type','descrip','location','bytes','height','width','present_order']
+    include DB::Row
 
     def initialize( var,type = nil, descrip = nil, orig_name = nil )
 	if var.kind_of?( StringIO ) || var.kind_of?( File )  || var.kind_of?( Tempfile )
@@ -98,7 +94,7 @@ class WebFile
     end
 
     def get_type
-	if  @tp == nil
+	if ! @tp
 	    @tp = FileType.new( @file_type )
 	end
 	@tp

@@ -16,32 +16,3 @@ require 'test/webfile.rb'
 require 'test/inv_category'
 
 
-foo = nil
-
-if ! foo 
-    puts 'yes'
-end
-
-
-__END__
-
-
-io = open("/home/nas/code/allmedweb/www/css/main.css", "r")
-puts io.type
-im = ImageSize.new ( io.read )
-
-puts im.get_type.type
-
-
-temp_name = ( rand(99999999) + 100 ).to_s
-puts temp_name
-
-temp_name = temp_name.slice!(0..1) + '/' + temp_name
-puts   temp_name 
-
-file = "foogif"
-
-ext = file[/\.(\w+)$/].to_s
-
-puts ext
-#

@@ -6,24 +6,28 @@ require 'inv/attribute_value'
 module INV
 
 class Attribute
-    extend DB::Row
     DB_TABLE = 'attribute'
     DB_SEQ = 'attribute_seq'
-    DB_COLUMN_SPEC = 'attribute.id, attribute.name, attribute.type_id'
-    db_pk :id
-    db_rows :name, :type_id
+    DB_FIELDS = Array['id','name','type_id']
+    include DB::Row
 
     def initialize( var )
 	initialize_vars( var )
     end
 
-    def ==( a )
-	a.db_pk==@id
+    def <=>( a )
+	if a.name > @name
+	    -1
+	elsif a.name < @name
+	    1
+	else
+	    0
+	end
     end
 
     def Attribute.find( var )
 	if var.kind_of?( Fixnum ) || var.kind_of?( String )
-	    res = DB.instance.exec( 'select ' + DB_COLUMN_SPEC + ' from ' + DB_TABLE + ' where id = ' + DB.quote( var.to_s ) )
+	    res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE + ' where id = ' + DB.quote( var.to_s ) )
 	    h = Util.DB2Hash( res, res.result.shift )
 	else
 	    h = var
@@ -48,7 +52,7 @@ class Attribute
     
     def Attribute.all
 	a = Array.new
-	res = DB.instance.exec( 'select ' + DB_COLUMN_SPEC + ' from ' + DB_TABLE )
+	res = DB.instance.exec( 'select ' + fields + ' from ' + DB_TABLE )
 	res.each do | tuple |
 	    a.push( INV::Attribute.find( Util.DB2Hash( res, tuple ) ) )
 	end
@@ -65,9 +69,9 @@ class MultiChoiceAttribute < Attribute
     end
 
     def options
-	if @options == nil
+	if ! @options
 	    @options = Array.new
-	    res = DB.instance.exec( 'select ' + AttributeValue::DB_COLUMN_SPEC + ' from ' + AttributeValue::DB_TABLE + ' where attribute_id = ' + db_pk.to_s + ' order by value' )
+	    res = DB.instance.exec( 'select ' + AttributeValue.fields + ' from ' + AttributeValue::DB_TABLE + ' where attribute_id = ' + db_pk.to_s + ' order by value' )
 	    res.each do | tuple |
 		@options.push( INV::AttributeValue.new( Util.DB2Hash( res, tuple ) ) )
 	    end
@@ -84,7 +88,7 @@ class MultiChoiceAttribute < Attribute
 
     def rm_option( option )
 	if @options != nil
-	    options.delete_if {|x| x.db_pk == option.db_pk }
+	    options.delete( option )
 	end
 	option.destroy
     end

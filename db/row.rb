@@ -5,113 +5,135 @@ require 'www/request'
 
 class DB
 
-module Row
+    module Row
 
-    def db_pk ( pk )
-	module_eval <<-"end_eval"
+	def Row.append_features( obj )
+	    for field in obj::DB_FIELDS.slice(1..obj::DB_FIELDS.length)
+		module_eval <<-"end_eval"
+		
+		def #{field}
+		    @#{field}
+		end
 
-	    def db_pk
-                @#{pk}
-            end
+		def #{field}=(val)
+		    @#{field}=val
+		    DB.instance.exec( "update #{obj::DB_TABLE} set #{field} " << ' = ' << DB.quote( val ) << ' where ' << db_pk_name << ' = ' <<  DB.quote( db_pk )  )
+		end
 
-    	    def db_pk_name 
-		:#{pk}.id2name
-            end
-	    private :db_pk_name
-	   
-	    def db_pk=(val)
-                @#{pk}=val
-            end
-	    private :db_pk=
-	end_eval
-    end
 
-    def db_rows(*accessors)
+		def #{"set_db_" + field}(val)
+		    @#{field}=val
+		end
+		private :#{"set_db_" + field}
 
-	module_eval "@fields = Array.new"
 
-	for a in accessors 
+		end_eval
+	    end
+	    
 	    module_eval <<-"end_eval"
 
-	    def #{a.id2name}=(p)
-		@#{a}=p
-		if ( self.respond_to?( "exec_update", TRUE ) ) 
-		    self.exec_update( :a )
-		else
-		    DB.instance.exec  ( 'update ' + DB_TABLE + ' set ' + :#{a}.id2name + ' = ' + DB.quote( #{a} ) + ' where ' + db_pk_name + ' = ' +  DB.quote( db_pk )  )
+	    def obj.fields
+		first = true
+		s = String.new("")
+		for field in #{obj}::DB_FIELDS
+		    if first
+			first=false
+		    else
+			s << ','
+		    end
+		    s << #{obj}::DB_TABLE << '.' << field 
 		end
-		@#{a}
+		s
 	    end
 
-	    def #{a.id2name}
-		@#{a}
-	    end
-
-	    def #{"set_db_" + a.id2name}(p)
-		@#{a}=p
-	    end
-	    private :#{"set_db_"+a.id2name}
-
+	    
 	    end_eval
+
+	    super
 	end
 
-        module_eval <<-"end_eval"
+	def fields
+	    first = true
+	    s = String.new("")
+	    for field in self.type::DB_FIELDS
+		if first
+		    first=false
+		else
+		    s << ','
+		end
+		s << self.type::DB_TABLE << '.' << field 
+	    end
+	    s
+	end
+
+	def destroy
+	    DB.instance.exec( 'delete from  ' + self.type::DB_TABLE + ' where ' + db_pk_name + ' = ' + db_pk )
+	end
+	protected :destroy
 
 	def initialize_vars( val )
 	    if val.kind_of?( Hash ) || val.kind_of?( WWW::Req )
 		if val.has_key?( db_pk_name )
-		    self.hash_initialize( val )
+		    hash_initialize( val )
 		    self.send( 'db_pk=', val[ db_pk_name ].to_i )
 		else
-		   self.send( 'db_pk=', self.create_row( val ) )
+		    self.send( 'db_pk=', self.create_row( val ) )
 		end
 	    else
 		id_initialize( val )
 	    end
 	end
+	protected :initialize_vars
 
-	def db_fields
-	    if  @fields == nil
-		@fields = Array.new
-		for method in self.private_methods
-		    if method[ 0...7 ] == "set_db_"
-			@fields.push( method[ 7...method.length ] )
-		    end
-		end
-	    end
-	    @fields
+	def db_pk
+	    f = self.type::DB_FIELDS.first
+	    @f
 	end
 
 
-	def destroy
-	    DB.instance.exec( 'delete from  ' + DB_TABLE + ' where ' + db_pk_name + ' = ' + db_pk )
+	def db_pk_name 
+	    self.type::DB_FIELDS.first
+	end
+
+	def db_pk=(val)
+	    f = self.type::DB_FIELDS.first
+	    @f=val
+	end
+	private :db_pk=
+	
+	def ==( o )
+	    if o && o.is_a?( self.type ) && ( db_pk == o.db_pk )
+		true
+	    else
+		false
+	    end
 	end
 
 	def create_row( h )
 	    self.hash_initialize( h )
-	    sqlstmt = String.new ( 'insert into ' + DB_TABLE + ' ( ' )
+	    sqlstmt = String.new ( 'insert into ' + self.type::DB_TABLE + ' ( ' )
 	    comma = DB::Comma.new
-	    for field in self.db_fields
+	    for field in self.type::DB_FIELDS
 		sqlstmt += comma + field if h.has_key?( field )
 	    end
 	    comma.reset
 	    sqlstmt += " ) values ( "
-	    for field in self.db_fields
+	    for field in self.type::DB_FIELDS
 		sqlstmt += comma + DB.quote( self.send( field ) ) if h.has_key?( field )
 	    end
 	    sqlstmt += ' )'
-	    DB.instance.insert( sqlstmt,DB_SEQ ).to_i
+	    DB.instance.insert( sqlstmt,self.type::DB_SEQ ).to_i
 	end
 	protected :create_row
-
+	
 	def hash_initialize( h )
 	    found_all = true
-	    for field in self.db_fields
+	    for field in self.type::DB_FIELDS.slice(1..self.type::DB_FIELDS.length)
 		if h.has_key?( field )
 		    if  h[ field ].kind_of? Array
-			self.send( "set_db_"+field, h[ field ].at(0) )
+			self.send( "set_db_"+field, h[ field ].first )
 		    else
-			self.send( "set_db_"+field, h[ field ] )
+			self.send( "set_db_"<<field, h[ field ] )
 		    end
 		else
 		    found_all = false
@@ -125,20 +147,20 @@ module Row
 	    self.send( "db_pk=", id.to_i )
 	    sqlstmt = String.new( 'select ' )
 	    comma = DB::Comma.new
-	    for field in self.db_fields
-		sqlstmt << comma.to_s <<  DB_TABLE << '.' << field
+	    for field in self.type::DB_FIELDS.slice(1..self.type::DB_FIELDS.length)
+		sqlstmt << comma.to_s << self.type::DB_TABLE << '.' << field
 	    end
-	    sqlstmt << ' from ' << DB_TABLE << ' where ' << db_pk_name << ' = ' << DB.quote( id )
+	    sqlstmt << ' from ' << self.type::DB_TABLE << ' where ' << db_pk_name << ' = ' << DB.quote( id )
+	    #$stderr.puts sqlstmt
 	    res = DB.instance.exec( sqlstmt )
 	    if res.result.size == 0
 		raise Error.new('Database Query Failed',sqlstmt )
 	    else
-		ret = true
 		row=res.result[0]
 		i=0
-		for field in self.db_fields
+		for field in self.type::DB_FIELDS.slice(1..self.type::DB_FIELDS.length)
 		    if  row[i] != nil
-			self.send( "set_db_"+field, row[ i ].send( DB.type( res.type( i ) ) )  )
+			self.send( "set_db_" << field, row[ i ].send( DB.type( res.type( i ) ) )  )
 		    end
 		    i+=1
 		end
@@ -147,10 +169,8 @@ module Row
 	end
 	protected :id_initialize
 
-	end_eval
-    end
-end
+end # module Row
 
-end
+end # class DB
 
 __END__

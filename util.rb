@@ -2,11 +2,10 @@
 
 class Util
 
-    def Util.DB2Hash( res, tup )
-	h = Hash.new
+    def Util.DB2Hash( res, tup, h = Hash.new )
 	i = 0
 	tup.each do | field |
-	    if field == nil
+	    if ! field
 		h[ res.fieldname( i ) ] = nil
 	    else
 		h[ res.fieldname( i ) ] = field.send( DB.type( res.type( i ) ) )
@@ -23,6 +22,20 @@ class Util
 		obj.send( method + '=',  cgi[ method ] )
 	    end
 	end
+    end
+
+    def Util.fields( flds )
+	s=String.new
+	first = true
+	for field in flds
+	    if first
+		first = false
+	    else
+		s << ','
+	    end
+	    s << field
+	end
+	s
     end
 
 end

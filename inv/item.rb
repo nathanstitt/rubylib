@@ -3,6 +3,7 @@ require 'inv/category'
 require 'inv/attribute'
 require 'inv/attribute_value'
 require 'inv/illegal_attributes'
+require 'inv/ItemBase'
 require 'db'
 require 'util'
 require 'webfile'
@@ -10,17 +11,17 @@ require 'webfile'
 
 module INV
 
-class Item 
-    extend DB::Row
+class Item < ItemBase
+    
     DB_TABLE = 'item'
     DB_SEQ = 'item_seq'
-    DB_COLUMN_SPEC = 'item.id, item.code, item.title, item.short_descrip, item.long_descrip'
-    db_pk :id
-    db_rows :code, :title, :short_descrip, :long_descrip
+    DB_FIELDS = Array['id','code', 'title', 'short_descrip', 'long_descrip']
+    include DB::Row
 
     alias_method :name, :title
     def initialize( var )
 	initialize_vars( var )
+	super( db_pk )
     end
 
     def skus
@@ -37,14 +38,21 @@ class Item
     def rm_sku( sku )
 	DB.instance.exec('delete from sku_items where sku = ' << sku.db_pk.to_s << ' and item = ' << db_pk.to_s )
 	if  @skus
-	    @skus.delete_if { |x| x.db_pk == sku.db_pk }
+	    @skus.delete( sku )
 	end
     end
     
+    def rm_all_skus
+	DB.instance.exec('delete from sku_items where item = ' << db_pk.to_s )
+	if  @skus
+	    @skus.clear
+	end
+    end
+
     def categories
 	if ! @categories
 	    @categories = Array.new
-	    res = DB.instance.exec( 'select ' << Category::DB_COLUMN_SPEC << ' from ' << Category::DB_TABLE << \
+	    res = DB.instance.exec( 'select ' << Category.fields << ' from ' << Category::DB_TABLE << \
 				   ' where exists ( ' << \
 				   'select item_category.item from item_category where item_category.category ' \
 				   '= category.id and item_category.item = ' \
@@ -67,15 +75,15 @@ class Item
 
     def add_attribute( attr )
 	DB.instance.exec('insert into item_attributes ( item_id, attribute_id, present_order ) values ( ' << db_pk.to_s << ',' << attr.db_pk.to_s << ',0)' )
-	if  @attributes != nil
+	if  @attributes
 	    @attributes.push ( attr )
 	end
     end
 
     def rm_attribute( attr )
 	DB.instance.exec( 'delete from item_attributes where item_id = ' << db_pk.to_s << ' and attribute_id = ' << attr.db_pk.to_s );
-	if  @attributes != nil
-	    @attributes.delete_if { |x| x.db_pk == attr.db_pk }
+	if @attributes
+	    @attributes.delete( attr )
 	end
     end
 	
@@ -89,6 +97,8 @@ class Item
 	end
 	@attributes
     end
+
+
 
     def forbid_attribute_combination( selected, illegal )
 	DB.instance.exec( 'insert into illegal_attributes ( item, selected_value, illegal_value ) values ( ' <<  \
@@ -117,14 +127,13 @@ class Item
 	@illegal_attributes
     end
 
-    def sku_attributes
+    def sku_attributes( only_values=Array.new )
 	ret = Array.new
-	readskus if ! @skus
-	for sku in @skus
+	for sku in skus_having( only_values )
 	    for a in sku.attributes
 		found = false
 		for a1 in ret
-		    if a.db_pk == a1.db_pk
+		    if a == a1
 			found = true
 			break
 		    end
@@ -135,6 +144,23 @@ class Item
 	ret
     end
 
+    def skus_having( attribute_values )
+	ret = Array.new
+	readskus if ! @skus
+	for sku in @skus
+	    all = true
+	    for attr_value in attribute_values
+		if ! sku.has_attribute_value? ( attr_value )
+		    all = false
+		    break
+		end
+	    end
+	    ret.push( sku ) if all
+	end
+	ret
+    end
+
+
     def sku_attributes_valid?
 	ret = false
 	all_have = Array.new
@@ -144,9 +170,9 @@ class Item
 	for attrib in attributes 
 	    found = true
 	    for sku in skus
-		$stderr.puts 'looking for: ' << attrib.name << ' in ' << sku.code
+#		$stderr.puts 'looking for: ' << attrib.name << ' in ' << sku.code
 		if ! sku.attributes.include? attrib
-		    $stderr.puts '    not found'
+#		    $stderr.puts '    not found'
 		    not_found.push( sku )
 		    found = false
 		end
@@ -175,33 +201,6 @@ class Item
 	false
     end
 
-    def elgible_attributes( selected_values )
-	attribs = Array.new
-
-	for i in illegal_attributes
-	    for sv in selected_values
-		if i.selected.db_pk == sv.db_pk
-		    attribs.push( i.illegal )
-		end
-	    end
-	end
-
-	first_pass = Array.new
-	for sa in sku_attributes
-	    found = false
-	    for sv in selected_values
-		if sv.attribute.db_pk == sa.first.db_pk
-		    found = true
-		    break
-		end
-	    end
-	    if ! found
-		first_pass.push ( sa )
-	    end
-	end
-#	first_pass
-	sku_attributes
-    end
 
     def move_attr_up( attr )
 	neworder = DB.instance.singleval( 'SELECT present_order-1 from item_attributes where present_order < ( select present_order from item_attributes where item_id = ' << db_pk.to_s << ' and attribute_id = ' << attr.db_pk.to_s << ' limit 1 ) order by present_order limit 1' )
@@ -224,10 +223,11 @@ class Item
 
 
 
+
     def find_files_of_type( type )
 	ret = Array.new
 	for f in self.files
-	    if f.get_type.db_pk == type.db_pk
+	    if f.get_type == type
 		ret.push( f )
 	    end
 	end
@@ -241,7 +241,7 @@ class Item
 		e = c.emblem
 		@emblems.push( e ) if e
 		p = c.parent
-		while p != nil
+		while p
 		    e = c.emblem
 		    emblems.push( e ) if e
 		    p = p.parent
@@ -254,7 +254,7 @@ class Item
     def move_file_up( file )
 	last = 0
 	for f in self.files
-	    if file.db_pk == f.db_pk
+	    if file == f
 		if last != 0
 		    DB.instance.exec( 'update web_file set present_order = ' << (last-1 ).to_s << ' where id=' << file.db_pk.to_s )
 		    self.read_files
@@ -268,7 +268,7 @@ class Item
     def move_file_down( file )
 	last = 0
 	for f in self.files.reverse
-	    if file.db_pk == f.db_pk
+	    if file == f
 		if last != 0
 		    DB.instance.exec( 'update web_file set present_order = ' << (last+1 ).to_s << ' where id=' << file.db_pk.to_s )
 		    self.read_files
@@ -288,7 +288,7 @@ class Item
 
     def read_files
 	@files = Array.new
-	res = DB.instance.exec( 'select ' << WebFile::DB_COLUMN_SPEC << ' from ' << WebFile::DB_TABLE << ' where exists ( ' << \
+	res = DB.instance.exec( 'select ' << WebFile.fields << ' from ' << WebFile::DB_TABLE << ' where exists ( ' << \
 			       'select item_file.web_file from item_file where item_file.web_file = web_file.id and item_file.item = ' << \
 			       db_pk.to_s << ') order by web_file.present_order' );
 	res.each do | tuple |
@@ -300,7 +300,7 @@ class Item
     def rm_file( file )
 	DB.instance.exec( 'delete from item_file where web_file = ' << file.db_pk.to_s << ' and item = ' << db_pk.to_s  )
 	if @files
-	    @files.delete_if { |x| x.db_pk == file.db_pk }
+	    @files.delete( file )
 	end
     end
 
@@ -318,68 +318,14 @@ class Item
 	DB.instance.exec( 'delete from item where id = ' << db_pk.to_s )
     end
 
-    def readskus
-	@skus = Array.new
-	cur_sku = nil
-	cur_attr=nil
-
-	sid = ''
-	aid = ''
-	avid = ''
-	res = DB.instance.exec('select ' << \
-			       'sku.id as sid, ' << \
-			       'attribute.id as aid, ' << \
-			       'attribute_value.id as avid, ' << \
-			       'sku.webonly, ' << \
-			       'sku.code, ' << \
-			       'sku.descrip, ' << \
-			       'sku.um, ' << \
-			       'sku.price1, sku.level1, ' << \
-			       'sku.price2, sku.level2, ' << \
-			       'sku.price3, sku.level3, ' << \
-			       'sku.price4, sku.level4, ' << \
-			       'sku.price5, sku.level5, ' << \
-			       'sku.price6, sku.level6, ' << \
-			       'attribute.name,  attribute.type_id, ' << \
-			       'attribute_value.attribute_id, attribute_value.value ' << \
-			       'from ' <<  \
-			       'attribute right join (attribute_value ' << \
-			       '  right join (sku_attribute_value ' << \
-			       '  right join (sku ' << \
-			       '  join sku_items on ( ' << \
-			       'sku.id=sku_items.sku and sku_items.item = ' << db_pk.to_s << ' ) ) ' <<\
-			       'on ' << \
-			       '( sku_attribute_value.sku = sku.id ) ) ' << \
-			       'on ' << \
-			       '( attribute_value.id=sku_attribute_value.attribute_value ) ) ' << \
-			       'on ' << \
-			       '( attribute.id=attribute_value.attribute_id ) order by sku.code,attribute.id' )
-	res.each do | tuple |
-	    h =  Util.DB2Hash( res, tuple )
-
-	    if tuple.first != sid
-		sid = tuple.first
-		h['id'] = sid
-		cur_sku =  SKU.new( h )
-		@skus.push( cur_sku )
-	    end
-
-	    if tuple[1] && tuple[1] != aid
-		aid = tuple[1]
-		h['id'] = aid
-		cur_attr =  Attribute.find( h )
-	    end
-
-	    if tuple[2]
-		h['id'] = tuple[2]
-		tmp = AttributeValue.new( h )
-		tmp.attribute = cur_attr
-		cur_sku.push_attribute_value( tmp )
-	    end
-	end
-	#	cur_sku[1].push( cur_attr ) if cur_attr
+    def seti( i )
+	@item=INV::Item.new( i )
     end
-    private :readskus
+
+    def readskus
+	@skus = read_skus( DB.instance )
+    end
+  #  private :readskus
 
 end
 

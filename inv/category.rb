@@ -6,12 +6,10 @@ module INV
 
 class Category
 
-    extend DB::Row
     DB_TABLE = 'category'
     DB_SEQ = 'category_seq'
-    DB_COLUMN_SPEC = 'category.id, category.parent_id, category.name, category.emblem_id, category.present_order, category.short_descrip, category.long_descrip'
-    db_pk :id
-    db_rows :parent_id, :name, :emblem_id, :present_order, :short_descrip, :long_descrip
+    DB_FIELDS = Array['id', 'parent_id', 'name', 'emblem_id', 'present_order', 'short_descrip', 'long_descrip']
+    include DB::Row
 
     def initialize( var )
 	initialize_vars( var )
@@ -19,7 +17,7 @@ class Category
 
     def Category.top_level
 	cats = Array.new
-	res = DB.instance.exec('select ' + DB_COLUMN_SPEC + ' from ' + DB_TABLE + ' where parent_id = 0 order by present_order' )
+	res = DB.instance.exec('select ' << fields <<  ' from ' << DB_TABLE << ' where parent_id = 0 order by present_order' )
 	res.each do | tuple |
 	    cats.push( INV::Category.new( Util.DB2Hash( res, tuple ) ) )
 	end
@@ -27,10 +25,10 @@ class Category
     end
 
     def breadcrumb
-	if @breadcrumbs == nil
+	if ! @breadcrumbs
 	    @breadcrumbs = Array.new
 	    c = self
-	    while c != nil
+	    while c
 		@breadcrumbs.push( c )
 		c = c.parent
 	    end
@@ -39,7 +37,7 @@ class Category
     end
 
     def emblem
-	if @emblem == nil && @emblem_id != nil
+	if ! @emblem && @emblem_id
 	    @emblem = WebFile.new( @emblem_id )
 	end
 	@emblem
@@ -53,15 +51,15 @@ class Category
     def rm_emble
 	@emblem = nil
 	@emblem_id = nil
-	DB.instance.exec( 'update catalog set emblem_id = null where id = ' + db_pk.to_s )
+	DB.instance.exec( 'update catalog set emblem_id = null where id = ' << db_pk.to_s )
     end
 
 
 
     def move_up
-	sqlstmt = 'SELECT present_order-1 from category where parent_id = ' + @parent_id.to_s + ' and present_order < ' + @present_order.to_s + ' limit 1 '
+	sqlstmt = 'SELECT present_order-1 from category where parent_id = ' << @parent_id.to_s << ' and present_order < ' << @present_order.to_s << ' limit 1 '
 	neworder = DB.instance.singleval( sqlstmt )
-	if neworder != nil
+	if neworder
 	    self.send( "present_order=", neworder )
 	else
 	    self.send( "present_order=", 1 )
@@ -69,9 +67,9 @@ class Category
     end
 
     def move_down
-	sqlstmt = 'SELECT present_order+1 from category where parent_id = ' + @parent_id.to_s + ' and present_order > ' + @present_order.to_s + ' limit 1 '
+	sqlstmt = 'SELECT present_order+1 from category where parent_id = ' << @parent_id.to_s << ' and present_order > ' << @present_order.to_s << ' limit 1 '
 	neworder = DB.instance.singleval( sqlstmt )
-	if neworder != nil
+	if neworder
 	    self.send( "present_order=", neworder )
 	else
 	    self.send( "present_order=", -1 )
@@ -83,10 +81,10 @@ class Category
     end
 
     def items
-	if  @items == nil
+	if  ! @items
 	    @items = Array.new
-	    res = DB.instance.exec( 'select ' + Item::DB_COLUMN_SPEC + ' from ' + Item::DB_TABLE + ' where exists( ' + \
-				   'select item.id from item_category where item_category.item = item.id and item_category.category = ' + db_pk.to_s + ')' )
+	    res = DB.instance.exec( 'select ' << Item.fields << ' from ' << Item::DB_TABLE << ' where exists( ' << \
+				   'select item.id from item_category where item_category.item = item.id and item_category.category = ' << db_pk.to_s << ')' )
 	    res.each do | tuple |
 		@items.push( INV::Item.new( Util.DB2Hash( res, tuple ) ) )
 	    end
@@ -95,39 +93,33 @@ class Category
     end
 
     def add_item( item )
-	DB.instance.exec( 'insert into item_category ( item, category ) values ( ' + item.db_pk.to_s + ',' + db_pk.to_s + ')' )
-	if  @items != nil
-	    @items.push( item )
-	end
+	DB.instance.exec( 'insert into item_category ( item, category ) values ( ' << item.db_pk.to_s << ',' << db_pk.to_s << ')' )
+	@items.push( item ) if  @items
     end
 
     def rm_item( item )
-	DB.instance.exec( 'delete from item_category where item = ' + item.db_pk.to_s + ' and category = ' + db_pk.to_s )
-	if  @items != nil
-	    @items.delete_if { |x| x.db_pk == item.db_pk }
-	end
+	DB.instance.exec( 'delete from item_category where item = ' << item.db_pk.to_s << ' and category = ' << db_pk.to_s )
+	@items.delete( item ) if  @items
     end
 
     def parent
-	if ( @parent == nil ) &&  @parent_id != nil
+	if ( ! @parent ) && @parent_id
 	    @parent = Category.new( @parent_id )
 	end
 	@parent
     end
 
     def set_parent( cat )
-	if @parent != nil
-	    parent.remove_child_category( self )
-	end
+	parent.remove_child_category( self )
 	@parent_id = cat.db_pk
 	@parent = cat
-	DB.instance.exec( 'update category set parent_id = ' + cat.db_pk.to_s + ' where id = ' + db_pk.to_s );
+	DB.instance.exec( 'update category set parent_id = ' << cat.db_pk.to_s << ' where id = ' << db_pk.to_s );
     end
 
     def children
-	if @children == nil
+	if ! @children
 	    @children = Array.new
-	    res = DB.instance.exec('select ' + DB_COLUMN_SPEC + ' from ' + DB_TABLE + ' where parent_id = ' + db_pk.to_s + ' order by present_order' )
+	    res = DB.instance.exec('select ' << fields << ' from ' << DB_TABLE << ' where parent_id = ' << db_pk.to_s << ' order by present_order' )
 	    res.each do | tuple |
 		@children.push( INV::Category.new( Util.DB2Hash( res, tuple ) ) )
 	    end
@@ -136,8 +128,8 @@ class Category
     end
 
     def remove_child_category( cat )
-	if  @children != nil
-	    @children.delete_if { |x| x.db_pk == cat.db_pk }
+	if  @children
+	    @children.delete( cat )
 	end
     end
 

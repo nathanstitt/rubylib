@@ -6,17 +6,15 @@ module INV
 
 
 class AttributeValue
-
-    extend DB::Row
     DB_TABLE = 'attribute_value'
     DB_SEQ = 'attribute_value_seq'
-    DB_COLUMN_SPEC = 'attribute_value.id, attribute_value.attribute_id, attribute_value.value'
-    db_pk :id
-    db_rows :attribute_id, :value
+    DB_FIELDS = Array[ 'id','attribute_id', 'value']
+    include DB::Row
 
     def initialize( var )
 	initialize_vars( var )
     end
+
 
     def attribute=( a )
 	@attr=a
@@ -36,9 +34,6 @@ class AttributeValue
 	value + var
     end
 
-    def to_s
-	value
-    end
 
     def destroy
 	num = DB.instance.singleval( 'select count(*) from sku_attribute_value where attribute_value = ' + db_pk.to_s )

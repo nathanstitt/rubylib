@@ -6,19 +6,17 @@ module INV
 
 class ItemAttribute
 
-    extend DB::Row
     DB_TABLE = 'item_attributes'
     DB_SEQ = 'item_attributes_seq'
-    DB_COLUMN_SPEC = 'item_attributes.item_id, item_attributes.attribute_id, item_attributes.present_order'
-    db_pk :id
-    db_rows :present_order, :item_id, :attribute_id, :value
+    DB_FIELDS = Array['id','item_id', 'attribute_id', 'present_order']
+    include DB::Row
 
     def initialize( var )
 	initialize_vars( var )
     end
 
     def attribute
-	if @attrib == nil
+	if ! @attrib
 	    @attrib = Attribute.find( @attribute_id )
 	end
 	@attrib
