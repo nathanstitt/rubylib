@@ -15,9 +15,9 @@ class Customer < DBTables::Users
 	return ret
     end
 
-    def has_payment_terms?
-	( payment_terms.gsub(/\D/,'').to_i > 0 )
-    end
+#    def has_payment_terms?
+#	( payment_terms.gsub(/\D/,'').to_i > 0 )
+#    end
 
     def reseller?
 	salesman=='RS'
@@ -28,7 +28,11 @@ class Customer < DBTables::Users
     end
     
     def open_billing?
-	has_payment_terms?
+	if due_days && due_days > 0
+	    true
+	else
+	    false
+	end
     end
 
     def Customer.find( code )

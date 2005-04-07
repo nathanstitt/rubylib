@@ -389,7 +389,7 @@ CREATE TABLE users (
   skulevel int not null default 0,
   credit_limit numeric(7,2) not null default '0',
   acct_balance numeric(7,2) not null default '0',
-  payment_terms text not null default 'Immediate',
+  due_days int null default 0,
   comments text null,
   tax_rate real not null,
   salesman text not null,

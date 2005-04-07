@@ -154,10 +154,6 @@ module INV
 	    end
 	end
 
-	def added_shipping_charges?
-	    @user.reseller?
-	end
-
         def shipping
 	    ret=Money.new
 	    amount=subtotal

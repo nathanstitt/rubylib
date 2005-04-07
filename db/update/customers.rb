@@ -57,7 +57,7 @@ module Update
 	        skulevel = cast(arcust.level as int), 
 		credit_limit = arcust.climit,
 		acct_balance = arcust.balance,
-		payment_terms = arcust.pterms,
+		due_days = arcust.pnet,
 		comments = arcust.comment,
 		tax_rate = arcust.tax,
 		salesman = arcust.salesmn,
@@ -70,7 +70,7 @@ module Update
 	    sql=<<-EOS
 	    insert into users
               select distinct on( lower(custno) )
-	        nextval( 'users_seq'), 
+	        nextval( 'customers_seq'), 
 	        custno,
 		company,
 		contact,
@@ -85,7 +85,6 @@ module Update
 		cast(arcust.level as int),
 		climit,
 		balance,
-		pterms,
 		comment,
 		tax,
 		salesmn,
@@ -96,7 +95,8 @@ module Update
                 null, -- timeout
 	        now(), -- created on
 	        'f',
-	        title
+	        title,
+		pnet
 	    from 
 	        arcust 
 	    where 
