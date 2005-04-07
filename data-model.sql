@@ -389,12 +389,12 @@ CREATE TABLE users (
   skulevel int not null default 0,
   credit_limit numeric(7,2) not null default '0',
   acct_balance numeric(7,2) not null default '0',
-  due_days int null default 0,
   comments text null,
   tax_rate real not null,
   salesman text not null,
   tax_cert_expiration date not null,
-  web_only boolean not null
+  web_only boolean not null,
+  due_days int null default 0
 );
 
 CREATE UNIQUE INDEX users_index1 ON users( upper(code) );
