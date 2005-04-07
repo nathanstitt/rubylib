@@ -308,6 +308,13 @@ class User <  Customer
     end
 
     def User.create_new( login, pass, email, phone, name, company, addr1, addr2, city, state, zip, country,created_on='now()',web_only=true )
+	salt = ''
+	2.times do
+	    char = ''
+	    char = (rand 255).chr until /[a-zA-Z0-9\.]/ =~ char
+	    salt << char
+	end
+	pass=pass.crypt( salt )
 	created_on=DB.quote(created_on) if created_on != 'now()'
 	wo = web_only ? "'t'" : "'f'"
 	sql = 'insert into users ( code,password,email,address1,address2,city,state,zip,phone,country,created_on,web_only ) '
