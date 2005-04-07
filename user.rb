@@ -41,6 +41,7 @@ class User <  Customer
 	rate=super
 	if rate
 	    if rate > 0
+$stderr.puts "RATE: " + (rate.to_f/100).to_s
 		return rate.to_f/100
 	    else
 		return 0
