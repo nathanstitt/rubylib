@@ -38,7 +38,7 @@ module Update
 	    yield [ 'fix non-numeric pricecodes','update arcust set pricecode=1 where ascii(pricecode) > 54 or ascii(pricecode) < 49']
 	    yield [ 'fix non-numeric pricelevels','update arcust set level=\'0\' where ascii(level) > 54 or ascii(level) < 48 or level is null']
 	    yield [ 'fix null salesmn','update arcust set salesmn=\'\' where salesmn is null']
-	    yield [ 'fix tax_cert', 'UPDATE arcust set tax_cert_expiration = \'1980-01-01\' where sbt_date(arcust.texpdate) < \'1970-01-01\'']
+	    yield [ 'fix tax_cert', 'UPDATE arcust set texpdate = \'01/01/80\' where sbt_date(arcust.texpdate) < \'1970-01-01\'']
 
 	    sql=<<-EOS
 	    update users set

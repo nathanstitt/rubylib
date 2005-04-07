@@ -13,6 +13,10 @@ class AnonUser
 	@name = @email = @password = @timeout = @company = @address1 = @address2 = @city = @state = @zip = @phone = @country = @title = "" 
     end
 
+    def valid_password?
+	false
+    end
+
     def real_acct
 	NAS::User.new( @db_pk )
     end
