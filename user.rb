@@ -41,7 +41,6 @@ class User <  Customer
 	rate=super
 	if rate
 	    if rate > 0
-$stderr.puts "RATE: " + (rate.to_f/100).to_s
 		return rate.to_f/100
 	    else
 		return 0
@@ -89,7 +88,6 @@ $stderr.puts "RATE: " + (rate.to_f/100).to_s
 	if ! @past_skus_ordered
 	    @past_skus_ordered=Hash.new
 	    sql = "select a.code,a.qty,round(extract(epoch from (now()-b.received_on) )/86400), extract(epoch from b.received_on) from web_order_sku a, web_order b where a.web_order_id = b.id and now()-b.received_on < '#{LocalConfig::CORP_LIST_MAX_INTERVAL} days'::interval and b.user_id=#{db_pk} order by b.received_on desc"
-	    $stderr.puts sql
 	    res=DB.instance.exec( sql )
 	    res.each do | tuple |
 		ary=@past_skus_ordered[ tuple[0] ]
