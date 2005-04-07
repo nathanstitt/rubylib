@@ -193,7 +193,6 @@ module INV
 
         def tax
 	    if @user && user.logged_in?
-		$stderr.puts "TAX: #{subtotal * @user.tax_rate} : #{subtotal}*#{@user.tax_rate}"
 		subtotal * @user.tax_rate
 	    elsif @zip
 		rate = NAS::SalesTax.get_rate( @zip )
