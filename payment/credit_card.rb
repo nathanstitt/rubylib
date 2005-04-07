@@ -37,24 +37,22 @@ class CreditCard <  DBTables::CreditCards
     end
 
     def type
-	if card_num=~/^4/
-	    return 'Visa'
-	elsif card_num=~/^(34|37)/
-	    return 'American Express'
-	elsif card_num[ 0..3 ].to_i >= 51 && card_num[ 0..3 ].to_i <= 55 && card_num.size == 16
-	    return 'Master Card'
-	elsif card_num =~ /^(2131|1800|3)/
-	    return 'JCB'
-	elsif card_num =~ /^(2014|2149)/
-	    return 'EnRoute'
-	elsif card_num =~ /^6011/
-	    return 'Discover'
-	elsif card_num =~ /^38/
-	    return 'Carte Blanche'
-	elsif ( card_num[ 0..4 ].to_i >= 300 && card_num[ 0..4 ].to_i <= 305 ) || card_num[0..3] == '36'
-	    return 'Diners Club'
+        # Get card type based on prefix and length of card number
+	num=self.card_num
+	if num=~/^4(.{12}|.{15})$/
+            return 'Visa'
+	elsif num=~/^5[1-5].{14}$/
+            return 'Mastercard'
+	elsif num=~/^3[47].{13}$/
+            return 'American Express'
+	elsif num=~/^3(0[0-5].{11}|[68].{12})$/
+            return 'Diners Club/Carte Blanche';
+	elsif num=~/^6011.{12}$/
+            return 'Discover Card'
+	elsif num=~/^(3.{15}|(2131|1800).{11})$/
+            return 'JCB'
 	else
-	    return 'Unknown (Invalid?)'
+	    return 'Unknown'
 	end
     end
 
