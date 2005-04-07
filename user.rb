@@ -378,6 +378,15 @@ class User <  Customer
 	end
     end
 
+    def User.find_by_email( email )
+	res =  DB.instance.exec( SQL+"upper(email) = #{DB.quote( email.upcase )}" )
+	if ! res.result.empty?
+	    return User.initialize_user( res )
+	else
+	    return nil
+	end
+    end
+
 end
 
 end # module NAS
