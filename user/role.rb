@@ -7,7 +7,6 @@ class User <  Customer
 
 class Role
 
-
     DB_TABLE = 'roles'
     DB_SEQ = 'roles_seq'
     DB_FIELDS = Array[ 'id','name','description' ]
@@ -70,6 +69,7 @@ class Role
     ORDER_PROC    = Role.new( 15 )
     CHARGE_CARDS  = Role.new( 16 )
     BOND_JAMES    = Role.new( 17 )
+    DB_GUTS       = Role.new( 18 )
 
 end # class roles
 
