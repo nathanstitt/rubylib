@@ -327,7 +327,7 @@ module INV
 	def add( sku, qty, item, category )
 	    allow_add? sku, qty
 	    ret = nil
-	    return ret if sku.price.zero?
+	    return ret if sku.price( @user ).zero?
 	    @refs.each_index { |x| 
 		s=@refs[x]
 		if s.sku.db_pk == sku.db_pk && s.extra_info.nil?
@@ -338,7 +338,7 @@ module INV
 		    break
 		end
 	    }
-	    if ! ret
+	    if ret.nil?
 		ret = SkuRef.new( Hash[ 'sku_id'=>sku.db_pk, 'qty'=> qty, 'item_id' => item.db_pk, 'category_id' => category.db_pk,'present_order'=> default_present_order ] )
 		DB.instance.exec( "insert into #{table} ( collection_id, #{field_name} ) values ( #{ret.db_pk.to_s},#{DB.quote( @ticket.to_s )} )" )
 	    end
