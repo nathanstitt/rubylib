@@ -305,7 +305,14 @@ module INV
 	    }
 	    return nil
 	end
-
+	def qty_of_sku( sku )
+	    ref=find( sku )
+	    if ref
+		return ref.qty
+	    else
+		return 0
+	    end
+	end
 	def get( id )
 	    @refs.each do | ref |
 		return ref if ref.db_pk == id
@@ -462,10 +469,18 @@ module INV
 	    0
 	end
 
-	def CorpList.set_extra(s, info )
+	def CorpList.set_extra( s, info )
 	    res = DB.instance.exec( "update corp_list_collection set only_state=#{DB.quote( info.only_state )},max_qty=#{info.max_qty.to_i},interval=#{info.interval.to_i} where collection_id=#{DB.quote(s.to_s)}" )
 	end
 
+	def CorpList.explain_limit( sku, user )
+	    res=DB.instance.single_row("select only_state, max_qty, interval from corp_list_collection,sku_collection where collection_id=sku_collection.id and corp_id=#{user.corp_acct.db_pk} and sku_collection.sku_id = #{sku.db_pk}")
+	    if res
+		return Info.new( res[0],res[1],res[2] )
+	    else
+		return nil
+	    end
+	end
 
 	def read_refs
 	    @refs = Array.new

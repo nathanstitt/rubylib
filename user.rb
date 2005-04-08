@@ -12,6 +12,7 @@ module NAS
 class User <  Customer
 
     ANON_USER =  AnonUser.new
+    ORDER_INFO=Struct.new('OrderInfo', :qty, :date )
 
     attr_reader :corp_admin_accts, :corp_member_accts
   
@@ -82,6 +83,17 @@ class User <  Customer
 	else
 	    nil
 	end
+    end
+
+    def ordering_history_for_sku( sku )
+	ret=Array.new
+	history=self.past_skus_ordered[sku.code]
+	if history
+	    history.each{ | ( qty, days, date ) |
+		ret.push( ORDER_INFO.new( qty, date ) )
+	    }
+	end
+	return ret
     end
 
     def past_skus_ordered
