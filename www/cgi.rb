@@ -512,17 +512,11 @@ params
        else
 	   @params = CGI::parse(
 				case env_table['REQUEST_METHOD']
-				when "GET", "HEAD"
-				    if defined?(MOD_RUBY)
-					Apache::request.args or ""
-				    else
-					env_table['QUERY_STRING'] or ""
-				    end
 				when "POST"
 				    stdinput.binmode
 				    stdinput.read(Integer(env_table['CONTENT_LENGTH'])) or ''
 				else
-				    read_from_cmdline
+				    env_table['QUERY_STRING'] or ""
 				end
 				)
        end

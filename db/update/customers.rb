@@ -39,7 +39,7 @@ module Update
 	    yield [ 'fix non-numeric pricelevels','update arcust set level=\'0\' where ascii(level) > 54 or ascii(level) < 48 or level is null']
 	    yield [ 'fix null salesmn','update arcust set salesmn=\'\' where salesmn is null']
 	    yield [ 'fix tax_cert', 'UPDATE arcust set texpdate = \'01/01/80\' where sbt_date(arcust.texpdate) < \'1970-01-01\'']
-
+#	    yield [ 'fix dups', 'DELETE from arcust where code in ( SELECT code FROM arcust GROUP BY code HAVING count(*) > 1 );
 	    sql=<<-EOS
 	    update users set
  	        code = arcust.custno,
@@ -100,7 +100,7 @@ module Update
 	    from 
 	        arcust 
 	    where 
-		not exists( select 1 from users where lower(arcust.custno) = lower(users.code ) )
+		not exists( select 1 from users where lower(arcust.custno) = lower(users.code ) ) limit 1
 	    EOS
 	    yield ['insert new records', sql ]
 	end

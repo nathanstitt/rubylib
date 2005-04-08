@@ -37,6 +37,9 @@ class AnonUser
     def tax_rate
 	0
     end
+    def items_list
+	nil
+    end
     def corp_list
 	nil
     end
