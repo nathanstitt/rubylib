@@ -293,7 +293,14 @@ module INV
 		@refs.push( sr )
             end
 	end
-	
+
+	def includes?(sku)
+	    if find(sku).nil?
+		return false
+	    else
+		return true
+	    end
+	end
 
 	def empty?
 	    @refs.empty?
@@ -443,12 +450,11 @@ module INV
 	    def to_s
 		ret=''
 		ret+=" Only States #{only_state}" if only_state && ! only_state.empty?
-		ret+=" No More than #{max_qty}" if max_qty > 0
+		ret+=" No More than #{max_qty}" if max_qty && max_qty > 0
 		ret+=" every #{interval} days" if interval && interval > 0
 		return ret
 	    end
 	end
-
 
 	TABLE = 'corp_list_collection'
 	def table

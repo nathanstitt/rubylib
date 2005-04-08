@@ -34,7 +34,6 @@ class Search
 	@results = Array.new
 	if is_sku_code( words )
 	    do_item_search( words )
-	    do_htsearch( words )
 	else
 	    do_htsearch( words )
 	end
