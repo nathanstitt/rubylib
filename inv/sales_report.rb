@@ -25,9 +25,6 @@ end
 
 class SalesReport
 
-
-   
-
     def date_str
 	if @ending
 	    "#{@begining.strftime('%d %b, %Y')} - #{@ending.strftime('%d %b, %Y')}"

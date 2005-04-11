@@ -65,7 +65,7 @@ class SalesOrder < DBTables::SalesOrder
     def add_package( pskus )
 	@packages.push( pskus )
 	if @insurance
-	    DBTables::PackageInsurance.new( Hash[ 'number' => @insurance.to_f.to_s, 'sales_order_id' => pk, 'package_number' => @packages.size ] )
+	    DBTables::PackageInsurance.new( Hash[ 'number' => @insurance.to_f, 'sales_order_id' => pk, 'package_number' => @packages.size ] )
 	    @insurance=nil
 	end
 	pskus.each{ | sku |

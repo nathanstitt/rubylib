@@ -28,7 +28,7 @@
 
 
 
-(defun my-limited-save-and-compile ()
+(defun my-save-and-compile ()
   (interactive "")
   (save-buffer 0)
   (compile "/usr/local/lib/site_ruby/nas/t/test_sales_report.rb"))
