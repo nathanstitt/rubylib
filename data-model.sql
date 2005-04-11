@@ -32,6 +32,7 @@ create sequence address_seq;
 create table address (
   id int default nextval('address_seq')  primary key,
   name text not null,
+  company text null,
   line1 text null,
   line2 text null,
   city text null,
