@@ -35,7 +35,6 @@ class Address <  DBTables::Address
 	    ret += zip
 	end
 	ret
-
     end
 
     def Address.Find_or_Create( name,company,line1,line2,city,state,zip,country,unparsable )
@@ -48,6 +47,7 @@ class Address <  DBTables::Address
 	    'state'=>state,
 	    'zip'=>zip,
 	    'country'=>country,
+	    'unparsable'=>unparsable
 	]
 	addr=Address.find_one_matching( h )
 	addr=Address.new( h ) if addr.nil?
