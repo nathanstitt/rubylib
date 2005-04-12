@@ -38,9 +38,10 @@ class Address <  DBTables::Address
 
     end
 
-    def Address.Find_or_Create( name,line1,line2,city,state,zip,country,unparsable )
+    def Address.Find_or_Create( name,company,line1,line2,city,state,zip,country,unparsable )
 	h=Hash[
-	    'name'=>name, 
+	    'name'=>name,
+	    'company'=>company,
 	    'line1'=>line1,
 	    'line2'=>line2,
 	    'city'=>city,
