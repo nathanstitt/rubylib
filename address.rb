@@ -5,9 +5,9 @@ module NAS
 class Address <  DBTables::Address
 
     class BlankAddress
-	attr_reader :name, :line1, :line2, :city, :state, :zip, :country, :unparsable
+	attr_reader :name, :company, :line1, :line2, :city, :state, :zip, :country, :unparsable
 	def initialize
-	    @name=@line1=@line2=@city=@state=@zip=@country=@unparsable=String.new
+	    @name=@company=@line1=@line2=@city=@state=@zip=@country=@unparsable=String.new
 	end
     end
     BLANK=BlankAddress.new

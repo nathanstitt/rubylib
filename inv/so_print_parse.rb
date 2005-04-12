@@ -176,7 +176,7 @@ class ParseSO
 	    name = last.strip
 	    line2 = line1 = name = ''
 	end
-	return NAS::Address.Find_or_Create( name, line1, line2, pr.city, pr.state, pr.zip, '', unparsed )
+	return NAS::Address.Find_or_Create( name, '', line1, line2, pr.city, pr.state, pr.zip, '', unparsed )
     end
 
 
