@@ -27,12 +27,9 @@ class WHPickList < WHShipmentForm
 
    def add_barcode( so )
        barcode_image = "/tmp/barcode#{$$}.png"
-       if so.db_pk.to_s.size < 6
-	   `barcode -g1140x800 -E -n -b '#{so.db_pk}' | convert  - #{barcode_image}`
-       else
-	   `barcode -g1140x800 -e 'upc' -E -n -b '#{so.db_pk}' | convert  - #{barcode_image}`
-       end
-$stderr.puts "barcode -g1140x800 -E -n -b '#{so.db_pk}' | convert  - #{barcode_image}"
+       command = "barcode -g1140x800 -E -n -b 'SO#{so.db_pk}' | convert  - #{barcode_image}"
+       `#{command}`
+       $stderr.puts command
        Image( barcode_image, 80, self.addr_start_y_position+1, 30 )
        File.unlink( barcode_image )
    end
