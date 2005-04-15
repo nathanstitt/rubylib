@@ -169,7 +169,6 @@ class SalesOrder < DBTables::SalesOrder
 	end
 	skus_qty.each{ | sku, qty |
 	    @skus.push( sku )
-	    puts "Found #{sku.req} of #{sku.code}"
 	    DB.instance.exec( "insert into so_sku_xref( sales_order_id,sales_sku_id, req_qty ) values ( #{pk},#{sku.pk},#{sku.req})" )
 	}
     end
