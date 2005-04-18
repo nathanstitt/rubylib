@@ -293,9 +293,9 @@ class SKU
 	skus = Array.new
 	sqlstmt = 'select ' + fields + ' from ' + DB_TABLE + ' where code '
 	if fuzzy
-	    sqlstmt += 'like ' + DB.quote( code + '%')
+	    sqlstmt += 'like ' + DB.quote( code.upcase + '%')
 	else
-	    sqlstmt += '= ' + DB.quote( code )
+	    sqlstmt += '= ' + DB.quote( code.upcase )
 	end
 	res = DB.instance.exec( sqlstmt )
 	res.each do | tuple |
