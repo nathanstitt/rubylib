@@ -389,6 +389,7 @@ class User <  Customer
     end
 
     def User.find( login )
+	return nil if login.nil? || login.empty?
 	res =  DB.instance.exec( SQL+"upper(code) = #{DB.quote( login.upcase )}" )
 	if ! res.result.empty?
 	    return User.initialize_user( res )
