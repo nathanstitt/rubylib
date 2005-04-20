@@ -36,7 +36,7 @@ class LitRequest < DBTables::LitRequest
 	    addr_len += req.address.count("\n")
 
 	    if 3 == addr_len
-		file.print "\r\n\r\n""
+		file.print "\r\n\r\n"
 		file.print req.name + "\r\n"
 	    elsif 4 == addr_len
 		if has_title
