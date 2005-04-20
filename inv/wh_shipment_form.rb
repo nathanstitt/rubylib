@@ -117,13 +117,13 @@ class WHShipmentForm < NAS::PDF
    def add_so_details( so )
        SetXY( 10, self.top_margin )
        self.SetLargeFont
-       Cell( 65,6,"PONO: #{so.ponum}",1,0,'L' )
-       Cell( 70,6,"Ship: #{so.ship_method}",1,0,'C' )
+       Cell( 85,6,"Purchase Order# #{so.ponum}",1,0,'L' )
+       Cell( 50,6,"Ship: #{so.ship_method}",1,0,'C' )
        Cell( 65,6,"Customer: #{so.custno}",1, 1,'R' )
        Cell( 45,6,"Ordered: #{so.taken_on.strftime('%m-%d-%Y')}", 1,0,'L' )
        Cell( 60,6,"Terms: #{so.payment_terms}", 1,0,'C' )
        Cell( 45,6,"Shipment: #{so.db_pk}",1,0,'C' )
-       Cell( 50,6,"SONO: #{so.number}", 1,1,'R' )
+       Cell( 50,6,"Sales Order# #{so.number}", 1,1,'R' )
    end
 
    def add_address( addr )
