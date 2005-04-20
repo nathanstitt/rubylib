@@ -52,7 +52,7 @@ class LitRequest < DBTables::LitRequest
 	    end
 	    file.print req.address + "\r\n"
 	    file.print "#{req.city} #{req.state}, #{req.zip} #{req.country}" + "\r\n"
-	    file.print "\r\n\r\n""
+	    file.print "\r\n\r\n"
 	end
 
 
