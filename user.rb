@@ -377,7 +377,7 @@ class User <  Customer
 	res =  DB.instance.exec( SQL+"upper( code ) = #{ DB.quote( user.upcase ) }" )
 	if ! res.result.empty?
 	    crypted_pass = res.result.first.at( User.field_index('password') )
-	    return ret if ! crypted_pass
+	    return ret if crypted_pass.nil || crypted_pass.size <= 2
 	    if crypted_pass == passwd.crypt( crypted_pass )
 		ret = User.initialize_user( res )
 		if ret

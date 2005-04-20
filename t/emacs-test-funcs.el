@@ -31,7 +31,7 @@
 (defun my-save-and-compile ()
   (interactive "")
   (save-buffer 0)
-  (compile "/usr/local/lib/site_ruby/nas/t/test_sales_report.rb"))
+  (compile "curl -o /tmp/test.pdf -b Horde=1138ae63fd142946644251d07478f926 'http://talk.allmed.net/sales/quote.pdf?company=Air+Evac+Life+Team&days=30' && xpdf /tmp/test.pdf"))
 (global-set-key "\C-c\C-v" 'my-save-and-compile)
 
 

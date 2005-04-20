@@ -36,32 +36,29 @@ class LitRequest < DBTables::LitRequest
 	    addr_len += req.address.count("\n")
 
 	    if 3 == addr_len
-		file.puts
-		file.puts
-		file.puts req.name
+		file.print "\r\n\r\n""
+		file.print req.name + "\r\n"
 	    elsif 4 == addr_len
 		if has_title
-		    file.puts req.name
-		    file.puts req.title
+		    file.print req.name + "\r\n"
+		    file.print req.title + "\r\n"
 		else
-		    file.puts
-		    file.puts req.name
+		    file.print "\r\n"
+		    file.print req.name + "\r\n"
 		end
 	    else
-		file.puts req.name
-		file.puts req.title if has_title
+		file.print req.name + "\r\n"
+		file.print req.title  + "\r\n" if has_title
 	    end
-	    file.puts req.address
-	    file.puts "#{req.city} #{req.state}, #{req.zip} #{req.country}"
-	    file.puts
-	    file.puts
-
+	    file.print req.address + "\r\n"
+	    file.print "#{req.city} #{req.state}, #{req.zip} #{req.country}" + "\r\n"
+	    file.print "\r\n\r\n""
 	end
 
 
 	file.close
 	printer.output_file( file.path )
-	file.unlink
+	file.unlink 
 
 
     end
