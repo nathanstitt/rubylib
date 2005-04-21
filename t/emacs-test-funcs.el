@@ -6,7 +6,7 @@
 (defun my-save-and-compile ()
   (interactive "")
   (save-buffer 0)
-  (compile "cd /usr/local/lib/site_ruby/nas/t && ./test_address.rb"))
+  (compile "~/code/ruby/intranet-trans.rb"))
 
 (setq compilation-window-height 15)
 

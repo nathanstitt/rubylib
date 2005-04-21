@@ -20,6 +20,9 @@ create table error_log (
   message text not null
 );
 
+CREATE INDEX error_log_indx1 on error_log(emailed);
+CREATE INDEX error_log_indx2 on error_log(occured);
+
 create table table_update (
   id int not null primary key,
   date_entered timestamp not null default now(),
