@@ -5,7 +5,7 @@ module Error
 
 
 def Error::Log( type, msg )
-    DB.instance.exec( "insert into error_log ( type,message ) values ( #{DB.quote(type)},#{DB.quote(msg)} )" )
+    NAS::DB.instance.exec( "insert into error_log ( type,message ) values ( #{DB.quote(type)},#{DB.quote(msg)} )" )
 end
 
 class Std < RuntimeError
@@ -29,7 +29,7 @@ class Logic < Std
     end
 end
 
-class DB < Std
+class DBErr < Std
     def initialize( sql,obj_type )
 	super( 'Object not found', "#{sql} #{obj_type}" )
     end
