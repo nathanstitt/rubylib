@@ -29,6 +29,12 @@ class Logic < Std
     end
 end
 
+class DB < Std
+    def initialize( sql,obj_type )
+	super( 'Programming error encounted', "#{class} #{obj_type}" )
+    end
+end
+
 class NotFound < Std
     attr_reader :page
     def initialize( shown, absolute )

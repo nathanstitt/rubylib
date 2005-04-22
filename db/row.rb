@@ -181,7 +181,7 @@ class DB
 	    sqlstmt = 'select ' + fields(true) + ' from ' + self.class::DB_TABLE + ' where ' + db_pk_name + ' = ' + DB.quote( id )
 	    res = DB.instance.exec( sqlstmt )
 	    if res.status != PGresult::TUPLES_OK || res.num_tuples == 0
-		raise NAS::Error::Std.new('Database Query Failed',sqlstmt )
+		raise NAS::Error::DB.new(sqlstmt,self.class.to_s)
 	    else
 		row=res.result.first
 		i=0
