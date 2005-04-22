@@ -31,7 +31,7 @@ end
 
 class DB < Std
     def initialize( sql,obj_type )
-	super( 'Programming error encounted', "#{class} #{obj_type}" )
+	super( 'Object not found', "#{sql} #{obj_type}" )
     end
 end
 
