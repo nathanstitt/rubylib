@@ -86,8 +86,9 @@ class Authorization
 	File.open("/tmp/authlog",'w'){ | f| 
 	    results.each{ | k,v | f.puts "#{k}\t#{v}" }
 	}
-	
+	errror=false
 	if results.has_key? 'error' && ! results['error'].empty?
+	    errror=true
 	    desc=results['error']
 	else
 	    desc=Authorization.avs_explain( results['avs'] )
@@ -96,12 +97,14 @@ class Authorization
 	if results['approved']=='APPROVED'
 	    proc_appr='t'
 	    avs=results['avs'][0..1]
-	    if avs == "YY" || avs == "YN" || user.reseller?
+	    if avs == "YY" || avs == "YN" || user.open_billing? || user.reseller?
 		appr='t'
 	    end
-	else
+	else # FIXME , DON'T LOSE FRAUD AND OTHER CODES
 	    proc_appr='f'
+	    desc='Bank Denied' if ! error
 	end
+
 	trans=results['ordernum']
 	if ! trans || trans.empty?
 	    trans=order.db_pk.to_s + ':' + ( rand(100000+100) ).to_s
@@ -109,7 +112,7 @@ class Authorization
 
 	if ! results['status'] || results['status'].empty?
 	    results['status'] = 'DATA NOT VERIFIED'
-	end 
+	end
 
 	return Authorization.new( Hash[ 
 				     'should_charge' => order.total,

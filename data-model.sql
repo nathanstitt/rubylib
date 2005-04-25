@@ -750,6 +750,7 @@ create sequence web_order_seq;
 create table web_order (
   id int default nextval('web_order_seq')  primary key,
   dupskilla int not null,
+
   category_id int null
 	REFERENCES web_order_category(id)
 	MATCH FULL
