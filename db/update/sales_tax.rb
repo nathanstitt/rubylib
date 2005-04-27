@@ -30,16 +30,16 @@ module Update
 
 
 	def sql
-	    yield 'make temp', 'create table tax_tmp ( zip int, rate numeric, def boolean )'
+	    yield 'make temp', 'create table tax_tmp ( zip int, rate numeric, def boolean, state text )'
 	    File.open( NAS::LocalConfig::TAX_UPDATE_FILE ) do | file |
 		file.each_line do | line |
 		    default= 'Y' == line[61..61]
-		    yield [ 'insert' , "insert into tax_tmp ( zip, rate,def ) values ( #{line[0...5]}, #{line[107...115]}, '#{default}' )" ]
+		    yield [ 'insert' , "insert into tax_tmp ( zip, rate,def,state ) values ( #{line[0...5]}, #{line[107...115]}, '#{default}','#{line[59...60]} )" ]
 		end
 	    end
 	    yield 'make index', 'create index tax_tmp_indx1 on tax_tmp(zip)'
 	    yield 'clear tax_rates','delete from tax_rates'
-	    yield 'move over', "INSERT into tax_rates ( select a.zip, a.rate from tax_tmp a where ( select count(*) from tax_tmp b where a.zip = b.zip ) = 1 or a.def = 't' )"
+	    yield 'move over', "INSERT into tax_rates ( select a.zip, a.rate, a.state from tax_tmp a where ( select count(*) from tax_tmp b where a.zip = b.zip ) = 1 or a.def = 't' )"
 	    yield 'drop temp', 'drop table tax_tmp'
 	end
 
