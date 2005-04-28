@@ -416,11 +416,13 @@ module INV
 	def merge( cart )
 	    for is in cart.refs
 		begin
-		    self.add( is.sku, is.qty, is.item, is.category )
+		    ref=self.add( is.sku, is.qty, is.item, is.category )
+		    ref.extra_info=is.extra_info if ! is.extra_info.nil?
 		rescue Error::CorpListDenied
 		
 		end
 	    end
+	    cart.clear
 	end
 
     end # class UserCart
@@ -472,7 +474,11 @@ module INV
 	end
 
 	def default_present_order
-	    0
+	    ret=1000
+	    @refs.each{ | ref |
+		ret = ref.present_order-1 if ref.present_order < ret
+	    }
+	    ret
 	end
 
 	def CorpList.set_extra( s, info )
