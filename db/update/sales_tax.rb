@@ -28,7 +28,6 @@ module Update
 
 	end
 
-
 	def sql
 	    yield 'make temp', 'create table tax_tmp ( zip int, rate numeric, def boolean, state text )'
 	    File.open( NAS::LocalConfig::TAX_UPDATE_FILE ) do | file |
