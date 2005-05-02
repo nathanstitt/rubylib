@@ -22,7 +22,7 @@ class PricelistReport < NAS::PDF
 	#self.AddPage
 	self.SetAutoPageBreak( 0 )
 	SetFont( 'Times','', 10 )
-	res=DB.instance.exec("select item,descrip2,price,price2,price3,unitmeasre, supplier, vpartno, category from arinvt where upper(isbn) not like '%X%' and upper(item) not like '%SS' order by category,descrip")
+	res=DB.instance.exec("select item,descrip2,price,price2,price3,unitmeasre, supplier, vpartno, category from arinvt where upper(isbn) not like '%X%' and upper(item) not like '%SS' order by category,lower(descrip2)")
 
 	res.result.each do |tuple|
 	    @category=tuple.pop
@@ -64,7 +64,7 @@ class PricelistReport < NAS::PDF
 
     def bad_category_items
 	ret=Array.new
-	res=DB.instance.exec("select item,category from arinvt where category in ( select category from arinvt group by category having count(*) < 10 ) order by category")
+	res=DB.instance.exec( "select item,category from arinvt where category in ( select category from arinvt where upper(isbn) not like '%X%' and upper(item) not like '%SS%' group by category having count(*) < 10 ) and upper(isbn) not like '%X%' and upper(item) not like '%SS%' order by category" )
 	res.result.each do | tupl |
 	    ret.push( tupl )
 	end
