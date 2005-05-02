@@ -22,7 +22,7 @@ class PricelistReport < NAS::PDF
 	#self.AddPage
 	self.SetAutoPageBreak( 0 )
 	SetFont( 'Times','', 10 )
-	res=DB.instance.exec("select item,descrip2,price,price2,price3,unitmeasre, supplier, vpartno, category from arinvt where upper(isbn) not like '%X%' and upper(item) not like '%SS' order by category,descrip limit 100")
+	res=DB.instance.exec("select item,descrip2,price,price2,price3,unitmeasre, supplier, vpartno, category from arinvt where upper(isbn) not like '%X%' and upper(item) not like '%SS' order by category,descrip")
 
 	res.result.each do |tuple|
 	    @category=tuple.pop
@@ -124,7 +124,7 @@ if __FILE__ == $0
     if ! bad.empty?
 	puts "The following items are in a category with less than 10 items in it.\nTherefore, the category almost certainly is incorrect."
 	bad.each{ | b | 
-	    $stderr.puts b.first + "\t" + b.last + "\n"
+	    $stderr.puts sprintf("%-20s%s",b.first,b.last)
 	}
     end
     if File.exists? pdf.filename
