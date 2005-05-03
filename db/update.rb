@@ -22,7 +22,6 @@ class Master
 	for meth in methods
 	    method( meth ).call{ | ret | yield ret }
 	end
-	DB.instance.exec('VACUUM ANALYZE')
     end 
     
 
