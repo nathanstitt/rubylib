@@ -29,6 +29,7 @@ module Update
 	end
 
 	def sql
+	    yield [ 'grant perms' , 'GRANT SELECT on arinvt to intranet' ]
 	    yield [ 'fix null unitmeasre' , 'update arinvt set unitmeasre = \'\' where unitmeasre is null' ]
 	    yield [ 'fix null descrip2', 'update arinvt set descrip2 = \'\' where descrip2 is null' ]
 	    yield [ 'fix null isbn', 'update arinvt set isbn = \'\' where isbn is null' ]
