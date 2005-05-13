@@ -102,6 +102,7 @@ class SKU
 	@discount_price
     end
 
+
     def discontinued?
 	( isbn ) && ( ! isbn.empty? ) && ( isbn[0] == 88 ) # X
     end

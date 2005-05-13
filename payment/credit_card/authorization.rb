@@ -86,9 +86,9 @@ class Authorization
 	File.open("/tmp/authlog",'w'){ | f| 
 	    results.each{ | k,v | f.puts "#{k}\t#{v}" }
 	}
-	errror=false
+	error=false
 	if results.has_key? 'error' && ! results['error'].empty?
-	    errror=true
+	    error=true
 	    desc=results['error']
 	else
 	    desc=Authorization.avs_explain( results['avs'] )

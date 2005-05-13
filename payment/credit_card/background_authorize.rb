@@ -67,11 +67,10 @@ class BackgroundAuthorization < DBTables::BackgroundAuthorizations
 	    return auth
 	else # in child
 	    Process.setsid                 # Become session leader.
-	    
  	    exit if fork                   # Zap session leader. See [1].
 	    Dir.chdir "/"                  # Release old working directory.
 	    File.umask 0000                # Ensure sensible umask. Adjust as needed.
-	    STDIN.reopen "/dev/null"       # Free file descselriptors and
+	    STDIN.reopen "/dev/null"                         # Free file descriptors and
 	    STDOUT.reopen "/tmp/cc-background-proc.log", "a" # point them somewhere sensible.
 	    STDERR.reopen STDOUT           # STDOUT/ERR should better go to a logfile.
  	    DB.instance.reset_connection

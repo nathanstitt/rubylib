@@ -456,6 +456,11 @@ module INV
 		ret+=" every #{interval} days" if interval && interval > 0
 		return ret
 	    end
+	    def numerical_limit
+		ret=''
+		ret+=" #{max_qty}/#{interval}" if ( max_qty && max_qty > 0 ) && ( interval && interval > 0 )
+		return ret
+	    end
 	end
 
 	TABLE = 'corp_list_collection'

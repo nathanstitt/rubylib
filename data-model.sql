@@ -603,12 +603,12 @@ CREATE TABLE sku_collection (
 	MATCH FULL
 	ON DELETE SET DEFAULT
 	ON UPDATE CASCADE,
-  item_id int NOT NULL
+  item_id int NOT NULL default 2536
 	REFERENCES item(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-  category_id int NOT NULL
+  category_id int NOT NULL default 3304
 	REFERENCES category(id)
 	MATCH FULL
 	ON DELETE CASCADE

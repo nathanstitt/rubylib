@@ -23,7 +23,6 @@ class PricelistReport < NAS::PDF
 	self.SetAutoPageBreak( 0 )
 	SetFont( 'Times','', 10 )
 	res=DB.instance.exec("select item,descrip2,price,price2,price3,unitmeasre, supplier, vpartno, category from arinvt where upper(isbn) not like '%X%' and upper(item) not like '%SS' order by category,lower(descrip2)")
-
 	res.result.each do |tuple|
 	    @category=tuple.pop
 	    if @category != oldcat
@@ -38,7 +37,6 @@ class PricelistReport < NAS::PDF
 	    end
 	    layout_sku( *tuple )
 	end
-
     end
 
    def display
