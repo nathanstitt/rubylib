@@ -19,7 +19,7 @@ class PricelistReport < NAS::PDF
 	oldcat=@category=''
 	self.AliasNbPages
 	self.SetFillColor( 204, 204, 204 )
-	#self.AddPage
+
 	self.SetAutoPageBreak( 0 )
 	SetFont( 'Times','', 10 )
 	res=DB.instance.exec("select item,descrip2,price,price2,price3,unitmeasre, supplier, vpartno, category from arinvt where upper(isbn) not like '%X%' and upper(item) not like '%SS' order by category,lower(descrip2)")

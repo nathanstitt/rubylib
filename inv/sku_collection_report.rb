@@ -15,14 +15,18 @@ class SkuCollectionPDFReport < NAS::PDF
 	@user=user
 	@list=list
 	@time=Time.new
-
+	self.AddPage
+	self.SetAutoPageBreak( 0 )
 	self.AliasNbPages
 	self.SetFillColor( 204, 204, 204 )
-	self.AddPage
-
+	@shaded=0
 	SetFont( 'Times','', 10 )
 	@list.each do | ref |
 	    layout_sku( ref )
+	    if self.GetY > 200
+		@shaded=0
+		self.AddPage
+	    end
 	end
     end
 
@@ -77,7 +81,6 @@ class SkuCollectionPDFReport < NAS::PDF
     end
 
     def Header
-	@shaded=1
 	SetFont('Times','B',12)
 	SetXY( 10, 10 )
 	Cell( 0,5,"Corporate Items listing for: #{@user.company}", 0, 1,'C' )
@@ -127,9 +130,11 @@ class SkuCollectionXlsReport
 	ws.format_column( 2, 65, default )
 	ws.format_column( 3, 10, centered )
 	ws.format_column( 4, 15, right )
-	ws.format_column( 5, 30, default )
 	ws.write(0,0,['View','Item','Description','U/M','Price']  )
-	ws.write(0,5, 'Limits' ) if @list.is_a? CorpList
+	if @list.is_a? CorpList
+	    ws.format_column( 5, 30, default )
+	    ws.write(0,5, 'Limits' ) 
+	end
 	ws.format_row( 0, 18, heading )
 	y=1
 	@list.each do | ref |
