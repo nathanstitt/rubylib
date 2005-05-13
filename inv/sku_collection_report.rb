@@ -129,7 +129,7 @@ class SkuCollectionXlsReport
 	ws.format_column( 4, 15, right )
 	ws.format_column( 5, 30, default )
 	ws.write(0,0,['View','Item','Description','U/M','Price']  )
-	ws.write(0,6, 'Limits' ) if @list.is_a? CorpList
+	ws.write(0,5, 'Limits' ) if @list.is_a? CorpList
 	ws.format_row( 0, 18, heading )
 	y=1
 	@list.each do | ref |
@@ -137,7 +137,7 @@ class SkuCollectionXlsReport
 	    ws.write_url(y, 0, NAS::LocalConfig::SITE_ADDRESS + 'catalog/item/' + ref.category_id.to_s + '/' +  ref.item_id.to_s ,'X',url )
 	    ws.write( y,1,[ sku.code,sku.descrip, sku.um, sku.price(user).to_f ] )
 	    if @list.is_a? CorpList
-		ws.write( y,6, ref.extra.to_s )
+		ws.write( y,5, ref.extra.to_s )
 	    end
 	    y+=1
 	end
