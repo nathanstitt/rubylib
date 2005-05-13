@@ -83,7 +83,7 @@ class SkuCollectionPDFReport < NAS::PDF
     def Header
 	SetFont('Times','B',12)
 	SetXY( 10, 10 )
-	Cell( 0,5,"Corporate Items listing for: #{@user.company}", 0, 1,'C' )
+	Cell( 0,5,"Alliance Medical Items listing for: #{@user.name}", 0, 1,'C' )
 	self.SetFillColor( 131, 135, 160 )
 	self.SetTextColor( 255, 255, 255 )
 	Cell( ITEM_W,6, 'Item'        , 1, 0, 'L', 1 )
