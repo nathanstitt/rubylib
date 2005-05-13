@@ -36,6 +36,10 @@ class CreditCard <  DBTables::CreditCards
 	'US'
     end
 
+    def CreditCard.isAllowedType(num)
+	( num=~/^4(.{12}|.{15})$/ || num=~/^5[1-5].{14}$/ || num=~/^3[47].{13}$/ )
+    end
+
     def type
         # Get card type based on prefix and length of card number
 	num=self.card_num

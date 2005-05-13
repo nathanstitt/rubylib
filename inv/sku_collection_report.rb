@@ -6,14 +6,14 @@ module NAS
 
 module INV
 
-class CorplistPDFReport < NAS::PDF
+class SkuCollectionPDFReport < NAS::PDF
 
     ITEM_W,DESC_W,UM_W,P1_W,LIM_W = *Array[ 35,100,15,20,30 ]
 
-    def initialize( user )
+    def initialize( user, list )
 	super( 'P' )
 	@user=user
-	@list=user.corp_list
+	@list=list
 	@time=Time.new
 
 	self.AliasNbPages
@@ -31,7 +31,9 @@ class CorplistPDFReport < NAS::PDF
     end
 
     def table_width
-	ITEM_W+DESC_W+UM_W+P1_W+LIM_W
+	ret=ITEM_W+DESC_W+UM_W+P1_W
+	ret+=LIM_W if @list.is_a? CorpList
+	return ret
     end
 
    def display
@@ -55,23 +57,27 @@ class CorplistPDFReport < NAS::PDF
 
     def layout_sku( ref )
 	sku=ref.sku
-
 	Cell( ITEM_W,6, sku.code , 1, 0, 'L', @shaded )
+	Link( 10, self.GetY, table_width, 6, "#{NAS::LocalConfig::SITE_ADDRESS}catalog/item/#{ref.category_id}/#{ref.item_id}" )
 	Cell( DESC_W,6, sku.descrip , 1, 0, 'L', @shaded )
 	Cell( UM_W,  6, sku.um , 1, 0, 'C', @shaded )
-	Cell( P1_W,  6, sku.price( @user ).pretty_s , 1, 0, 'R', @shaded )
-	if ref.extra.only_state && ! ref.extra.only_state.empty?
-
-	    Cell( LIM_W, 6, ref.extra.numerical_limit , 1, 1, 'C', @shaded )
-	    SetFont( 'Times','I', 10 )
-	    Cell( table_width, 6, "Only States: #{ref.extra.only_state}" , 1, 1, 'R', @shaded )
+	if @list.is_a? CorpList
+	    Cell( P1_W,  6, sku.price( @user ).pretty_s , 1, 0, 'R', @shaded )
+	    if ref.extra.only_state && ! ref.extra.only_state.empty?
+		Cell( LIM_W, 6, ref.extra.numerical_limit , 1, 1, 'C', @shaded )
+		SetFont( 'Times','I', 10 )
+		Cell( table_width, 6, "Only States: #{ref.extra.only_state}" , 1, 1, 'R', @shaded )
+	    else
+		Cell( LIM_W, 6, ref.extra.numerical_limit , 1, 1, 'C', @shaded )
+	    end
 	else
-	    Cell( LIM_W, 6, ref.extra.numerical_limit , 1, 1, 'C', @shaded )
+	    Cell( P1_W,  6, sku.price( @user ).pretty_s , 1, 1, 'R', @shaded )
 	end
 	@shaded = ( @shaded == 0  ? 1 : 0 )
     end
 
     def Header
+	@shaded=1
 	SetFont('Times','B',12)
 	SetXY( 10, 10 )
 	Cell( 0,5,"Corporate Items listing for: #{@user.company}", 0, 1,'C' )
@@ -80,8 +86,12 @@ class CorplistPDFReport < NAS::PDF
 	Cell( ITEM_W,6, 'Item'        , 1, 0, 'L', 1 )
 	Cell( DESC_W,6, 'Description' , 1, 0, 'L', 1 )
 	Cell( UM_W,  6, 'U/M'         , 1, 0, 'C', 1 )
-	Cell( P1_W,  6, 'Price'       , 1, 0, 'R', 1 )
-	Cell( LIM_W, 6, 'Num/Days'       , 1, 1, 'C', 1 )
+	if @list.is_a? CorpList
+	    Cell( P1_W,  6, 'Price'       , 1, 0, 'R', 1 )
+	    Cell( LIM_W, 6, 'Num/Days'       , 1, 1, 'C', 1 )
+	else
+	    Cell( P1_W,  6, 'Price'       , 1, 1, 'R', 1 )
+	end
       end
 
     def Footer
@@ -95,11 +105,11 @@ class CorplistPDFReport < NAS::PDF
 end # class pricelist
 
 
-class CorplistXlsReport
+class SkuCollectionXlsReport
 
-    def initialize( user )
+    def initialize( user,list )
 	@user=user
-	@list=user.corp_list
+	@list=list
 	@output=StringIO.new
 	@path='/tmp/corplist' + $$.to_s + '.xls' 
 	@report=Spreadsheet::Excel.new( @path )
@@ -148,23 +158,22 @@ class CorplistXlsReport
 end
 
 
-class CorplistReport
+class SkuCollectionReport
 
-
-    def initialize( user )
+    def initialize( user,list )
 	@user=user
+	@list=list
     end
 
-    def asPdf
-	@pdf=CorplistPDFReport.new(@user) if ! @pdf
+    def asPDF
+	@pdf=SkuCollectionPDFReport.new( @user,@list ) if ! @pdf
 	return @pdf
     end
 
-    def asXls
-	@xls=CorplistXlsReport.new(@user)
+    def asXLS
+	@xls=SkuCollectionXlsReport.new(@user,@list ) if ! @xls
 	return @xls
     end
-
 
 end
 

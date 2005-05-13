@@ -561,7 +561,7 @@ class PDF
 
     def Link(x, y, w, h, link)
         # Put a link on the page
-        @PageLinks[@page]=Array.new unless @PageLinks.has_key?(@Page)
+        @PageLinks[@page]=Array.new if @PageLinks[ @page ].nil?
         @PageLinks[@page].push([x*@k,@hPt-y*@k,w*@k,h*@k,link])
     end
 
