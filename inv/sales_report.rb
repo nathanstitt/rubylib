@@ -149,16 +149,16 @@ EOT
 	pdf.Ln
 	pdf.Cell( 0, 5,'Program Recorded',0,1,'C')
 	coll=Array[ 
-	    [ 'Check', @sales_summary.amount_of_type( Payment::Method::Check).pretty_s ],
-	    [ 'Cash', @sales_summary.amount_of_type( Payment::Method::Cash).pretty_s ],
-	    [ 'Credit Cards', @sales_summary.amount_of_type( Payment::Method::CreditCard ).pretty_s ],
-	    [ 'Billing', @sales_summary.amount_of_type( Payment::Method::BillingAcct ).pretty_s ],
-	    [ 'Gift Certificate', @sales_summary.amount_of_type( Payment::Method::GiftCertificate ).pretty_s ],
-	    [ 'Tax', @sales_summary.tax_collected.pretty_s ],
-	    [ 'Total', @sales_summary.subtotal.pretty_s ],
-	    [ 'Returned', @returns_summary.subtotal.pretty_s ],
-	    [ 'Returned Tax', @returns_summary.tax.pretty_s ],
-	    [ 'Total Amount', total_sales.pretty_s ],
+	    [ 'Check', @sales_summary.amount_of_type( Payment::Method::Check) ],
+	    [ 'Cash', @sales_summary.amount_of_type( Payment::Method::Cash) ],
+	    [ 'Credit Cards', @sales_summary.amount_of_type( Payment::Method::CreditCard ) ],
+	    [ 'Billing', @sales_summary.amount_of_type( Payment::Method::BillingAcct ) ],
+	    [ 'Gift Certificate', @sales_summary.amount_of_type( Payment::Method::GiftCertificate ) ],
+	    [ 'Tax', @sales_summary.tax_collected ],
+	    [ 'Total', @sales_summary.subtotal ],
+	    [ 'Returned', @returns_summary.subtotal ],
+	    [ 'Returned Tax', @returns_summary.tax ],
+	    [ 'Total Amount', total_sales ],
 	]
 	pdf.SetX( 65 )
 	pdf.DrawTable( ['Type','Amount'],[50,30],coll )

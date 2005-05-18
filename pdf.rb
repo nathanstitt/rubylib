@@ -1611,9 +1611,12 @@ class PDF
     end
 
     def bottom_line
-	@drawing_table=false
+#	@drawing_table=false
+	@AutoPageBreak=false 
 	SetX( @table_xpos )
 	Cell( table_width, 1, '', 'T', 1 )
+	@AutoPageBreak=true
+#	@drawing_table=true
     end
 
     def row_even?

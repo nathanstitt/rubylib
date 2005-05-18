@@ -49,9 +49,9 @@ class ReorderReport < NAS::PDF
     end
 
     def Header
-	SetY( 5 )
-	self.SetLargeFont
-	Cell( 0, 5, "Reorder Report for #{date_str}", 0, 1, 'C' )
+#	SetY( 5 )
+#	self.SetLargeFont
+#	Cell( 0, 5, "Reorder Report for #{date_str}", 0, 1, 'C' )
     end
 
 
@@ -71,11 +71,11 @@ class ReorderReport < NAS::PDF
 	header = ['Supp', 'VPart', 'Item', 'Description','U/M','OnHnd','OnOrd','Aloc' ]
 	sql=<<-EOS
 	select supplier,vpartno,item,descrip2,unitmeasre,round(onhand),round(onorder),round(aloc) from arinvt where isbn not like '%x%' and 
-	    ( sbt_date(ldate) >= '#{from.strftime('%Y-%m-%d')}' and sbt_date(ldate) <= '#{to.strftime('%Y-%m-%d')}' )
+	    ( ( sbt_date(ldate) >= '#{from.strftime('%Y-%m-%d')}' and sbt_date(ldate) <= '#{to.strftime('%Y-%m-%d')}' )
 	     or
-     	    ( sbt_date(lastordr) >= '#{from.strftime('%Y-%m-%d')}' and sbt_date(lastordr) <= '#{to.strftime('%Y-%m-%d')}' )
+     	    ( sbt_date(lastordr) >= '#{from.strftime('%Y-%m-%d')}' and sbt_date(lastordr) <= '#{to.strftime('%Y-%m-%d')}' ) )
 	     and
-	     ( ( (onhand+onorder)-aloc ) < orderpt )
+	     ( (onhand+onorder)-aloc ) < orderpt
         order by supplier
         EOS
  	@query=NAS::DB.instance.exec( sql )

@@ -18,7 +18,7 @@
 (defun my-save-and-compile ()
   (interactive "")
   (save-buffer 0)
-  (compile "/usr/local/lib/site_ruby/nas/t/reorder.rb"))
+  (compile "/usr/local/lib/site_ruby/nas/t/test_reorder_report.rb"))
 
 ;(defun my-full-save-and-compile ()
 ;  (interactive "")
