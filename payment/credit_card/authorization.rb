@@ -49,6 +49,10 @@ class Authorization
 	@charge_amount=should_charge
     end
 
+    def days_old
+	((Time.now-self.date_recorded)/86400).round
+    end
+
     def charging_transaction
 	if charging_authorization
 	    charging_authorization.transaction
