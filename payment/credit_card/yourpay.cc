@@ -7,6 +7,8 @@
 
 
 #include <iostream>
+#include <fstream>
+
 #include "ruby.h"
 #include <boost/tokenizer.hpp>
 #include <string>
@@ -207,8 +209,16 @@ authorize_from_internet( VALUE self, VALUE rb_order, VALUE rb_card ){
 	buf[0]='\0';
 
 	order.toXML(buf);
-
 	std::string rsp_str = lpt.send(buf);
+
+	std::ofstream file("/var/log/cc_process.log", ios::app );
+	if ( file.is_open() ) {
+		file << "--------------------------------------------------------\n"
+		     << buf << std::endl;
+		file << "--------------------------------------------------------\n"
+		     << "Result: " << rsp_str << std::endl;
+		file.close();
+	}
 
 	delete &op;
 	delete &order;
