@@ -85,12 +85,15 @@ struct item_storage
 								  set_value_t &attributes,
 								  attribute_storage_list_t &attr_values
 								  );
+	set_value_t* values_for_attribute( VALUE attr );
+
 	void 	validate_combo( unsigned int pass,
 				item_storage *item, 
 				std::list< attribute_storage >::iterator attribute,
 				std::list< attribute_storage >::iterator end,
 				set_value_t our_values, VALUE rb_ary 
 				);
+	void check_for_empty_attributes( VALUE rb_ary );
 	void 	read_skus();
 	void    set_attribute_order( size_t aid, size_t order );
 	// array holding our skus
@@ -98,6 +101,7 @@ struct item_storage
 	PGconn *conn;
 	// id of item
 	int 	id;
+
 
 	attr_order_t 	        *attr_order;
 

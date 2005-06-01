@@ -50,6 +50,14 @@ static char sql[] = "select " \
 "order by sku.code,attribute.id" ;
 
 
+
+extern ID rb_method_db_pk;
+extern ID rb_method_eq;
+extern ID rb_method_to_s;
+extern ID rb_method_type;
+extern ID rb_method_sort;
+
+
 enum sql_order {
 	sql_sid,
 	sql_aid,
@@ -345,9 +353,37 @@ item_storage::validate_combo( unsigned int pass,
 	}
 }
 
+void
+item_storage::check_for_empty_attributes( VALUE rb_ary ){
+	for ( unsigned int pass=1; pass < this->attr_order->size(); ++pass ){
+		set_value_t attributes = (*this->attr_order)[ pass ];
+		bool more_than_one = false;
+ 		for ( set_value_t::const_iterator attr = attributes.begin(); attributes.end() != attr; ++attr ){
+ 			attribute_values_t::const_iterator attr_v_it = attribute_values->find( *attr );
+ 			if ( attr_v_it != attribute_values->end()  ){
+ 				if ( attr_v_it->second.size() > 1 ){
+ 					more_than_one = true;
+ 					break;
+ 				}
+ 			}
+ 		}
+ 		if ( ! more_than_one ){
+ 			std::stringstream msg;
+ 			msg << "All attributes on pass " << pass << " have only one selection.";
+			rb_ary_push( rb_ary, rb_str_new2( msg.str().c_str() ) );
+ 		}
+	}
+}
 
-
-
+set_value_t*
+item_storage::values_for_attribute( VALUE attr ){
+	set_value_t *ret = NULL;
+	attribute_values_t::iterator attr_v_it =  attribute_values->find( attr );
+	if ( attr_v_it != attribute_values->end()  ){
+		ret = &(attr_v_it->second);
+	}
+	return ret;
+}
 void
 item_storage::read_skus()
 {
@@ -589,7 +625,7 @@ item_storage::read_skus()
 				hash_value_t h = 0;
 				for ( std::vector<size_t>::const_iterator val = results.begin(); results.end() != val; ++val ){
 					compute_hash( *val, &h );
-					this->attribute_values_sku->insert( attribute_values_sku_t::value_type( h,cur_sku ) );
+					this->attribute_values_sku->insert( attribute_values_sku_t::value_type( h, cur_sku ) );
 				}
 			}
 			results.clear();

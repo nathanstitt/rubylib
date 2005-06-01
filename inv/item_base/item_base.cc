@@ -236,10 +236,10 @@ ItemBase_error_messages( VALUE obj )
  	set_value_t tmp;
  	attribute_storage_list_t attr_values=item->attribute_storage_list( 1, tmp );
 
-	if ( ! attr_values.empty() ) {
+ 	if ( ! attr_values.empty() ) {
 		item->validate_combo(1, item, attr_values.begin(),attr_values.end(), tmp, ret ); 
 	}
-
+	item->check_for_empty_attributes(ret);
 	return ret;
 }
 
@@ -299,10 +299,15 @@ ItemBase_skus_with_values( VALUE obj, VALUE values )
 	m1 = (VALUE (*)(...))RB_METHOD(compute_hash);
 
 	rb_iterate( m2, values, m1, (VALUE)&hash );
-	std::pair<attribute_values_sku_t::const_iterator,attribute_values_sku_t::const_iterator> skus = item->attribute_values_sku->equal_range( hash );
+	std::pair<attribute_values_sku_t::const_iterator,attribute_values_sku_t::const_iterator> 
+		skus = item->attribute_values_sku->equal_range( hash );
 	VALUE ret=rb_ary_new();
+	set_value_t retskus;
 	for ( attribute_values_sku_t::const_iterator sku=skus.first; skus.second != sku; ++sku ){
-		rb_ary_push(ret, sku->second );
+		retskus.insert( sku->second );
+	}
+	for ( set_value_t::const_iterator sku=retskus.begin(); sku!=retskus.end(); ++sku ){
+		rb_ary_push( ret, *sku );
 	}
 	return ret;
 }

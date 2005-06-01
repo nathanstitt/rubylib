@@ -222,7 +222,6 @@ class Item < ItemBase
 		if sku.first.attributes
 		    
 		end
-
 	    end
 	end
 	false
@@ -297,7 +296,6 @@ class Item < ItemBase
 	    return NAS::WWW::IMG_BLANK_THUMB
 	end
     end
-
 
     def values_price_range( user, values )
 	low = Money.new
