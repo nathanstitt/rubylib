@@ -151,7 +151,7 @@ class Item < ItemBase
 		end
 		new_sku.price1=new_price
 		for i in 2..6
-		    new_sku.method( "price"+i.to_s+"=" ).call(new_price) if new_sku.method( "price"+i.to_s ).call < new_price
+		    new_sku.method( "price"+i.to_s+"=" ).call(new_price) if new_sku.method( "price"+i.to_s ).call > new_price
 		end
 		db_unlink_sku( s )
 		db_add_sku( new_sku )
