@@ -11,9 +11,7 @@ module MISC
 
 class DrawingWinner
 
-
     def initialize
-
 	res = DB.instance.exec( "SELECT min(id),max(id) from drawing where entered_on > now() - '1 month'::interval" )
 	min=res.getvalue( 0, 0 ).to_i
 	max=res.getvalue( 0, 1 ).to_i
@@ -66,7 +64,7 @@ EOM
 
 	smtp = Net::SMTP.start('192.168.1.1',25 ) do | smtp |
 	    smtp.send_message( msg.to_s, 'customercare@allmed.net', @winner.email )
-	    smtp.send_message( msg.to_s, 'customercare@allmed.net', ['holiday@allmed.net','customercare@allmed.net'] )
+	    smtp.send_message( msg.to_s, 'customercare@allmed.net', 'holly@allmed.net' )
 	end
 
 	self.mark
