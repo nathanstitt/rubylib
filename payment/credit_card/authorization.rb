@@ -93,11 +93,19 @@ class Authorization
     def Authorization.CreateFromWeb( results, order,card, user )
 
 	error=false
+	appr='f'
 	if results.has_key?( 'error' ) && ! results['error'].empty?
 	    error=true
 	    desc=results['error']
-	else
+	elsif results.has_key? 'avs'
 	    desc=Authorization.avs_explain( results['avs'] )
+	    if results['approved']=='APPROVED'
+	        proc_appr='t'
+	        avs=results['avs'][0..1]
+	        if avs == "YY" || avs == "YN" || user.open_billing? || user.reseller?
+		     appr='t'
+	        end
+            end
 	end
 
 	if results['approved']=='APPROVED'
@@ -106,7 +114,7 @@ class Authorization
 	    if avs == "YY" || avs == "YN"
 		appr='t'
 	    end
-	else # FIXME , DON'T LOSE FRAUD AND OTHER CODES
+	else
 	    proc_appr='f'
 	    desc='Bank Denied (' + results['approved'] + ')' if ! error
 	end
