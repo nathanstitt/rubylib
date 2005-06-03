@@ -72,7 +72,7 @@ class WebOrder <  DBTables::WebOrder
 	    b.body=attach
 	    msg.add_part(b)
 	end
-	smtp = Net::SMTP.start('192.168.1.1',25 ) do | smtp |
+	smtp = Net::SMTP.start( NAS::LocalConfig::SMTP_SERVER,25 ) do | smtp |
 	    smtp.send_message( msg.to_s, from, to )
 	end
     end
@@ -157,7 +157,7 @@ class WebOrder <  DBTables::WebOrder
 	cart.clear
 
 	if cred_card
-	    $stderr.puts "CC Try: #{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{order.db_pk} #{cred_card.db_pk} #{user.db_pk}"
+	    #$stderr.puts "CC Try: #{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{order.db_pk} #{cred_card.db_pk} #{user.db_pk}"
 	    `#{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{order.db_pk} #{cred_card.db_pk} #{user.db_pk}`
 	end
 

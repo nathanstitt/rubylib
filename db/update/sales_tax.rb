@@ -33,7 +33,7 @@ module Update
 	    File.open( NAS::LocalConfig::TAX_UPDATE_FILE ) do | file |
 		file.each_line do | line |
 		    default= 'Y' == line[61..61]
-		    yield [ 'insert' , "insert into tax_tmp ( zip, rate,def,state ) values ( #{line[0...5]}, #{line[107...115]}, '#{default}','#{line[59...60]} )" ]
+		    yield [ 'insert' , "insert into tax_tmp ( zip, rate,def,state ) values ( #{line[0...5]}, #{line[107...115]}, '#{default}','#{line[58...60]}' )" ]
 		end
 	    end
 	    yield 'make index', 'create index tax_tmp_indx1 on tax_tmp(zip)'

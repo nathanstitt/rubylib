@@ -63,7 +63,7 @@ module Update
 		salesman = arcust.salesmn,
 		tax_cert_expiration=sbt_date(arcust.texpdate)
 	    where
-	        users.code = arcust.custno and users.web_only = 'f'
+	        lower(users.code) = lower(arcust.custno) and users.web_only = 'f'
 	    EOS
 	    yield [ 'update existing records',sql]
 
@@ -100,7 +100,7 @@ module Update
 	    from 
 	        arcust 
 	    where 
-		not exists( select 1 from users where lower(arcust.custno) = lower(users.code ) ) limit 1
+		not exists( select 1 from users where lower(arcust.custno) = lower(users.code ) )
 	    EOS
 	    yield ['insert new records', sql ]
 	end
