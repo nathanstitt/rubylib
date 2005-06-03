@@ -109,18 +109,10 @@ class Authorization
 	    end
 	end
 
-$stderr.puts 'Create:'
-
-
 	ccforced='f'
 	if ( avs_appr == 'f' ) && ( user.open_billing? || user.reseller? || card.international )
 	    ccforced='t'
 	end
-$stderr.puts avs_appr
-$stderr.puts user.open_billing?
-$stderr.puts user.reseller?
-$stderr.puts card.international
-$stderr.puts 'Forced' + ccforced
 
 	trans=results['ordernum']
 	if ! trans || trans.empty?
