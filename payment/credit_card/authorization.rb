@@ -119,9 +119,9 @@ class Authorization
 	    desc='Bank Denied (' + results['approved'] + ')' if ! error
 	end
 
-	forced=false
+	ccforced=false
 	if ( ! appr ) && ( user.open_billing? || user.reseller? || auth.card.international )
-	    forced=true
+	    ccforced=true
 	end
 
 	trans=results['ordernum']
@@ -150,7 +150,7 @@ class Authorization
 				     'used' => false,
 				     'status'=>results['status'],
 				     'processor_approved'=>proc_appr,
-				     'forced'=>forced,
+				     'forced'=>ccforced,
 				 ] )
     end
 
