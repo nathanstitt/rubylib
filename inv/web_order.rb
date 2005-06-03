@@ -111,7 +111,7 @@ class WebOrder <  DBTables::WebOrder
     end
 
     def retry_authorization( card, user )
-	$stderr.puts "CC Retry: #{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{self.db_pk} #{card.db_pk} #{user.db_pk}"
+	$stderr.puts "CC Retry: #{LocalConfig::NAS_LIB_ROOT}payhement/credit_card/process-web-order.rb #{self.db_pk} #{card.db_pk} #{user.db_pk}"
 	`#{LocalConfig::NAS_LIB_ROOT}payment/credit_card/process-web-order.rb #{self.db_pk} #{card.db_pk} #{user.db_pk}`
     end
 

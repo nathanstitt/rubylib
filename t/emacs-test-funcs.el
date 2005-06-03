@@ -13,7 +13,7 @@
 (defun my-save-and-compile ()
   (interactive "")
   (save-buffer 0)
-  (compile "/usr/local/lib/site_ruby/nas/t/corplist_test.rb"))
+  (compile "/usr/local/lib/site_ruby/nas/t/customer_pricelist_test.rb"))
 
 (defun my-save-and-compile ()
   (interactive "")

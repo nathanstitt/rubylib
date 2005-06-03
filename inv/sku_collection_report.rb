@@ -163,7 +163,6 @@ class SkuCollectionXlsReport
 	f.unlink
     end
 
-
 end
 
 

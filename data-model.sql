@@ -1054,11 +1054,12 @@ create table credit_cards (
   year text null,
   via text null,
   comments text null,
+  country text null,
+  international boolean null,
   recorded timestamp not null default now()
 );
 
 CREATE INDEX credit_cards_indx1 on credit_cards(recorded);
-
 
 CREATE SEQUENCE cc_authorizations_seq;
 create table cc_authorizations (
@@ -1083,7 +1084,8 @@ create table cc_authorizations (
 		ON UPDATE CASCADE,
 	used boolean not null default 'f',
 	status text not null,
-	processor_approved boolean not null
+	processor_approved boolean not null,
+	forced boolean null
 );
 create unique index cc_authorizations_indx1 on cc_authorizations( id );
 create unique index cc_authorizations_indx2 on cc_authorizations( transaction );

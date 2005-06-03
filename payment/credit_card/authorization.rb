@@ -38,7 +38,7 @@ class Authorization
 
     DB_TABLE = 'cc_authorizations'
     DB_SEQ = 'cc_authorizations_seq'
-    DB_FIELDS = Array[ 'id','should_charge','transaction','sono','amount','name','avs','descrip','allmed_approved','charged_from','charged_by','TIMEdate_recorded','used','status','processor_approved','code','comments','card_id' ]
+    DB_FIELDS = Array[ 'id','should_charge','transaction','sono','amount','name','avs','descrip','charged_from','charged_by','TIMEdate_recorded','used','status','processor_approved','forced','code','comments','card_id' ]
 
     include DB::Row
 
@@ -51,6 +51,10 @@ class Authorization
 
     def days_old
 	((Time.now-self.date_recorded)/86400).round
+    end
+
+    def avs_approved?
+	self.avs[0] == 89
     end
 
     def charging_transaction
@@ -67,7 +71,7 @@ class Authorization
     end
 
     def processor_message
-	if self.processor_approved && ! self.allmed_approved
+	if self.processor_approved && ! self.avs_approved?
 	    Authorization.avs_explain( self.avs )
 	elsif ! self.processor_approved
 	    self.descrip
@@ -77,7 +81,7 @@ class Authorization
     end
 
     def user_message
-	if self.processor_approved && ! self.allmed_approved
+	if self.processor_approved && ! self.avs_approved?
 	    'Your Bank told us that ' + Authorization.avs_explain( self.avs )
 	elsif ! self.processor_approved
 	    'Your bank denied payment with that card'
@@ -87,26 +91,29 @@ class Authorization
     end
 
     def Authorization.CreateFromWeb( results, order,card, user )
-	File.open("/tmp/authlog",'w'){ | f| 
-	    results.each{ | k,v | f.puts "#{k}\t#{v}" }
-	}
+
 	error=false
-	if results.has_key? 'error' && ! results['error'].empty?
+	if results.has_key?( 'error' ) && ! results['error'].empty?
 	    error=true
 	    desc=results['error']
 	else
 	    desc=Authorization.avs_explain( results['avs'] )
 	end
-	appr='f'
+
 	if results['approved']=='APPROVED'
 	    proc_appr='t'
 	    avs=results['avs'][0..1]
-	    if avs == "YY" || avs == "YN" || user.open_billing? || user.reseller?
+	    if avs == "YY" || avs == "YN"
 		appr='t'
 	    end
 	else # FIXME , DON'T LOSE FRAUD AND OTHER CODES
 	    proc_appr='f'
-	    desc='Bank Denied' if ! error
+	    desc='Bank Denied (' + results['approved'] + ')' if ! error
+	end
+
+	forced=false
+	if ( ! appr ) && ( user.open_billing? || user.reseller? || auth.card.international )
+	    forced=true
 	end
 
 	trans=results['ordernum']
@@ -118,6 +125,8 @@ class Authorization
 	    results['status'] = 'DATA NOT VERIFIED'
 	end
 
+	results['avs']='' if ! results.has_key? 'avs'
+
 	return Authorization.new( Hash[ 
 				     'should_charge' => order.total,
 				     'sono' => "WEB#{order.db_pk}",
@@ -127,13 +136,13 @@ class Authorization
 				     'transaction' => trans,
 				     'descrip'=>desc,
 				     'card_id'=>card.db_pk,
-				     'allmed_approved'=>appr,
 				     'date_recorded'=>Time.now,
 				     'charged_from' => Socket.gethostbyname( order.ip_addr ).first,
 				     'charged_by' => 'WWW',
 				     'used' => false,
 				     'status'=>results['status'],
 				     'processor_approved'=>proc_appr,
+				     'forced'=>forced,
 				 ] )
     end
 
@@ -156,7 +165,7 @@ class Authorization
     end
 
     def approved?
-	self.allmed_approved && self.processor_approved
+	self.processor_approved	&& ( self.avs_approved? || self.forced )
     end
 
     def avs_explanation

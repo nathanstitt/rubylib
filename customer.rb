@@ -36,7 +36,7 @@ class Customer < DBTables::Users
     end
 
     def Customer.find( code )
-	res =  DB.instance.exec( 'select ' << fields << ' from customers where upper(code) = ' + DB.quote( code.upcase )  )
+	res =  DB.instance.exec( 'select ' << fields << ' from users where upper(code) = ' + DB.quote( code.upcase )  )
 	if res.num_tuples > 0
 	    return Customer.new( Util.DB2Hash( res, res[0] ) )
 	else
