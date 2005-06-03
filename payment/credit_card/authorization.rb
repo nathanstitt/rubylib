@@ -93,37 +93,30 @@ class Authorization
     def Authorization.CreateFromWeb( results, order,card, user )
 
 	error=false
-	appr='f'
+
+	proc_appr=avs_appr='f'
+
 	if results.has_key?( 'error' ) && ! results['error'].empty?
-	    error=true
 	    desc=results['error']
 	elsif results.has_key? 'avs'
-	    desc=Authorization.avs_explain( results['avs'] )
 	    if results['approved']=='APPROVED'
-	        proc_appr='t'
-	        avs=results['avs'][0..1]
-	        if avs == "YY" || avs == "YN" || user.open_billing? || user.reseller?
-		     appr='t'
-	        end
-            end
-	end
-$stderr.puts 'Create:'
-	if results['approved']=='APPROVED'
-	    proc_appr='t'
-	    avs=results['avs'][0..1]
-	    if avs == "YY" || avs == "YN"
-		appr='t'
+		proc_appr='t'
+		if results['avs'][0] == 89
+		    avs_appr='t'
+		end
+	    else
+		desc='Bank Denied (' + results['approved'] + ')'
 	    end
-	else
-	    proc_appr='f'
-	    desc='Bank Denied (' + results['approved'] + ')' if ! error
 	end
-$stderr.puts 'Forced'
+
+$stderr.puts 'Create:'
+
+
 	ccforced='f'
-	if ( ! appr ) && ( user.open_billing? || user.reseller? || card.international )
+	if ( avs_appr == 'f' ) && ( user.open_billing? || user.reseller? || card.international )
 	    ccforced='t'
 	end
-$stderr.puts appr
+$stderr.puts avs_appr
 $stderr.puts user.open_billing?
 $stderr.puts user.reseller?
 $stderr.puts card.international
