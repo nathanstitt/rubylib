@@ -119,9 +119,9 @@ class Authorization
 	    desc='Bank Denied (' + results['approved'] + ')' if ! error
 	end
 
-	ccforced=false
+	ccforced='f'
 	if ( ! appr ) && ( user.open_billing? || user.reseller? || auth.card.international )
-	    ccforced=true
+	    ccforced='t'
 	end
 
 	trans=results['ordernum']
