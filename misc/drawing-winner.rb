@@ -1,11 +1,9 @@
-require 'stringio'
+#!/usr/bin/ruby
 
-require 'nas/db'
-require 'nas/db/row'
-require 'nas/image_size'
-require 'nas/file'
+require 'stringio'
 require 'nas/dbtables/dbtables'
 require 'nas/rmail'
+require 'nas/util'
 
 module NAS
 
@@ -21,7 +19,6 @@ class DrawingWinner
 	max=res.getvalue( 0, 1 ).to_i
 	winning_id=rand( max-min ) + min
 	res = DB.instance.exec( "select * from drawing where id = #{winning_id}" )
-puts "select * from drawing where id = #{winning_id}"
 	raise "Unable to select winner id #: #{winning_id}" if res.nil?
 	@winner=DBTables::Drawing.new( Util.DB2Hash( res, res[0] ) )
 	@month=(Time.now-2592000).strftime('%B')
