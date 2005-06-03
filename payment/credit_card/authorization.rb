@@ -120,13 +120,13 @@ $stderr.puts 'Create:'
 	end
 $stderr.puts 'Forced'
 	ccforced='f'
-	if ( ! appr ) && ( user.open_billing? || user.reseller? || auth.card.international )
+	if ( ! appr ) && ( user.open_billing? || user.reseller? || card.international )
 	    ccforced='t'
 	end
 $stderr.puts appr
 $stderr.puts user.open_billing?
 $stderr.puts user.reseller?
-$stderr.puts auth.card.international
+$stderr.puts card.international
 $stderr.puts 'Forced' + ccforced
 
 	trans=results['ordernum']
