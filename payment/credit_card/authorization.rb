@@ -107,7 +107,7 @@ class Authorization
 	        end
             end
 	end
-
+$stderr.puts 'Create:'
 	if results['approved']=='APPROVED'
 	    proc_appr='t'
 	    avs=results['avs'][0..1]
@@ -118,11 +118,16 @@ class Authorization
 	    proc_appr='f'
 	    desc='Bank Denied (' + results['approved'] + ')' if ! error
 	end
-
+$stderr.puts 'Forced'
 	ccforced='f'
 	if ( ! appr ) && ( user.open_billing? || user.reseller? || auth.card.international )
 	    ccforced='t'
 	end
+$stderr.puts appr
+$stderr.puts user.open_billing?
+$stderr.puts user.reseller?
+$stderr.puts auth.card.international
+$stderr.puts 'Forced' + ccforced
 
 	trans=results['ordernum']
 	if ! trans || trans.empty?
