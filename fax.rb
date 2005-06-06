@@ -96,7 +96,8 @@ class Fax
 			    message.reply.set_body( "Fax send failed.\nError returned was:\n#{error}\n\nDo you wish to retry?(Y/N)" ).send
 			end
 		    else
-			message.reply.set_body( fax.next_question ).send
+			question=fax.next_question
+			message.reply.set_body( question  ).send if question
 		    end
 		end
 	    rescue Exception=>e
@@ -182,6 +183,7 @@ puts "setting #{element} to #{answer}"
 	    command+="#{NAS::LocalConfig::FAX_SPOOL_DIR}/cs.ps "
 	    @page_count=1
 	end
+
 	Dir.glob( "fax-img.*" ).each{ | f |
 	    @page_count+=1
 	    command+="#{f} "
@@ -198,7 +200,7 @@ puts "setting #{element} to #{answer}"
 	`#{command}`
 
 	Dir.chdir( NAS::LocalConfig::FAX_SPOOL_DIR )
-	command = "efax -l 'Alliance Medical 573 782 3889' -d /dev/fax -t T#{@fax_number} "
+	command = "efax -l 'Alliance 573 782 3889' -d /dev/fax -t T#{@fax_number} "
 	Dir.glob( "fax-img.*" ).each{ | f |
 	    command+="#{f} "
 	}
