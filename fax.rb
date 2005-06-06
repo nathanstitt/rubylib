@@ -1,6 +1,6 @@
 
 require 'singleton'
-require 'jabber4r/jabber4r'
+require 'nas/jabber4r/jabber4r'
 require 'nas/fax/cover_sheet'
 
 class Fax
@@ -23,8 +23,7 @@ class Fax
     def initialize( user,file )
 	@failure=false
 	@from_user = user
-	@file_name = file.chomp
-	`cp #{file} #{NAS::LocalConfig::FAX_SPOOL_DIR}/fax.ps`
+	@file_name = file
 	@last_answer_time=Time.at(0)
     end
     
@@ -179,12 +178,6 @@ puts "setting #{element} to #{answer}"
 	next_element.nil? && ! @failure
     end
 
-    def abort
-	Faxes.instance.abort( self )
-	Dir.glob( @file_name + '*' ).each{ | f |
-	    #File.delete( f )
-	}
-    end
 
     def send_fax
 	command="/usr/bin/gs -q -sDEVICE=tiffg3 -dNOPAUSE -sOutputFile=#{NAS::LocalConfig::FAX_SPOOL_DIR}/fax.%03d "
@@ -193,7 +186,7 @@ puts "setting #{element} to #{answer}"
 	    sheet=NAS::Fax::CoverSheet.new( self )
 	    sheet.save_to( "#{NAS::LocalConfig::FAX_SPOOL_DIR}/cs.ps" )
 	end
-	command += "#{NAS::LocalConfig::FAX_SPOOL_DIR}/fax.ps < /dev/null"
+	command += "#{@file_name} < /dev/null"
 	puts command
 	`#{command}`
 	Dir.chdir( NAS::LocalConfig::FAX_SPOOL_DIR )
@@ -202,6 +195,11 @@ puts "setting #{element} to #{answer}"
 	    command+="#{f} "
 	}
 	result=`#{command}`
+	$stderr.puts command
+	$stderr.puts result
+	Dir.glob( "fax.*" ).each{ | f |
+	    File.unlink(f)
+	}
 	case result
 	when 0 then return ''
 	when 1 then return 'The dialed number was busy'
@@ -212,9 +210,6 @@ puts "setting #{element} to #{answer}"
 	else
 	    return 'Unknown status code was returned'
 	end
-
-	puts command
-
     end
 
 

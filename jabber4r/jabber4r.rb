@@ -14,9 +14,9 @@ module Jabber
   DEBUG = false
 end
 
-require "jabber4r/session"
-require "jabber4r/protocol"
-require "jabber4r/roster"
-require "jabber4r/jid"
-require "jabber4r/vcard"
+require "nas/jabber4r/session"
+require "nas/jabber4r/protocol"
+require "nas/jabber4r/roster"
+require "nas/jabber4r/jid"
+require "nas/jabber4r/vcard"
 
