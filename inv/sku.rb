@@ -303,7 +303,6 @@ class SKU
 	res.each do | tuple |
 	    skus.push( INV::SKU.new( Util.DB2Hash( res, tuple ) ) )
 	end
-$stderr.puts sqlstmt
 	skus
     end
 
