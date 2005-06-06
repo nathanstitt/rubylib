@@ -19,7 +19,7 @@ class Fax
 	Array[ 'confirm', '' ],
     ]
 
-    attr_reader :from_user, :file_name
+    attr_reader :from_user, :file_name, :page_count
     attr_accessor :failure, :fax_number, :cover_sheet, :to_name, :to_company, :comments, :last_answer_time, :confirm, :instructions, :from_name, :pid
 
     def initialize( user,file )
@@ -31,12 +31,6 @@ class Fax
     
     def reset
 	@failure=@cover_sheet=@confirm=@fax_number=@from_name=@to_name=@to_company=@comments=nil
-    end
-
-    def page_count
-	command="psselect -p _1 #{@file_name} /dev/null 2>&1"
-	data=`#{command}`
-	data.gsub(/.*Wrote\s+(\d+)\s+pages.*/,'\1').chomp.to_i
     end
 
 
@@ -183,16 +177,28 @@ puts "setting #{element} to #{answer}"
 
     def send_fax
 	command="/usr/bin/gs -q -sDEVICE=tiffg3 -dNOPAUSE -sOutputFile=#{NAS::LocalConfig::FAX_SPOOL_DIR}/fax-img.%03d "
+	@page_count=0
 	if @cover_sheet
 	    command+="#{NAS::LocalConfig::FAX_SPOOL_DIR}/cs.ps "
+	    @page_count=1
+	end
+	Dir.glob( "fax-img.*" ).each{ | f |
+	    @page_count+=1
+	    command+="#{f} "
+	}
+
+	if @cover_sheet
 	    sheet=NAS::Fax::CoverSheet.new( self )
 	    sheet.save_to( "#{NAS::LocalConfig::FAX_SPOOL_DIR}/cs.ps" )
 	end
+
 	command += "#{@file_name} < /dev/null"
+
 	puts command
 	`#{command}`
+
 	Dir.chdir( NAS::LocalConfig::FAX_SPOOL_DIR )
-	command = "efax -d /dev/fax -t T#{@fax_number} "
+	command = "efax -l 'Alliance Medical 573 782 3889' -d /dev/fax -t T#{@fax_number} "
 	Dir.glob( "fax-img.*" ).each{ | f |
 	    command+="#{f} "
 	}
