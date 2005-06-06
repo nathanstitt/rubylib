@@ -7,11 +7,7 @@ class Search
 
 
     class Result
-	attr_accessor :db_pk, :title, :short_descrip, :long_descrip, :drawer
-
-	def thumbnail
-	    INV::Item.get_thumb( db_pk )
-	end
+	attr_accessor :db_pk, :title, :short_descrip, :drawer, :thumbnail
     end
 
     def empty?
@@ -23,7 +19,7 @@ class Search
     REGEX    = Regexp.new( /(\d+)\/(\d+)$/ )
     NO_FIND_REGEX  = Regexp.new( /NOFINDUM/ )
     IS_SKU_REGEX = Regexp.new( /^[0-9]{4,}/ )
-    
+    ERR_REGEX = Regexp.new( /htsearch detected an error/ )
     attr_reader :total_size, :first, :last, :current_page, :total_pages, :results
 
     def is_sku_code( word )
@@ -39,23 +35,35 @@ class Search
 	end
     end
 
-
-
     def do_item_search( word )
-	skus = INV::SKU.find( word )
-	count = 0
-	for sku in skus
-	    if ! sku.items.empty?
-		item = sku.items.first
-		if ! @results.include?( item )
-		    @results.push( item )
-		    count += 1
-		end
-	    end
+	sql=<<-EOS
+	SELECT
+	distinct(item.id),web_file.location,web_file.height,web_file.width,web_file.descrip,
+	item.title,item.short_descrip,item.drawer_id
+	from sku
+	inner join ( sku_items 
+		    join item on ( item.id=sku_items.item ) 
+		    join ( item_file join web_file on item_file.web_file=web_file.id and web_file.file_type=2 )
+		    on ( item_file.item=sku_items.item ) 
+		    )
+	on ( sku_items.sku=sku.id ) 
+	where sku.code like '#{DB.quote(word,false)}%' or sku.code like '#{DB.quote('WEB'+word,false)}%'
+	EOS
+	$stderr.puts sql
+	res = DB.instance.exec( sql )
+
+	res.each do | row |
+	    sr = Result.new
+	    sr.db_pk=row[0]
+	    sr.thumbnail=NAS::LightWeightWebFile.new( *row.slice( 1...5 ) )
+	    sr.drawer= NAS::INV::ItemDrawer.get( row[ 7 ] )
+	    sr.title = row[5]
+	    sr.short_descrip = row[6]
+	    @results.push(sr)
 	end
-	@total_size = count
+
+	@last = @total_size = @results.size
 	@first = 1
-	@last = count
 	@current_page = 1
 	@total_pages = 1
     end
@@ -65,6 +73,7 @@ class Search
 	command += '&page=' + $r['page'].first if $r.has_key? 'page'
 	command += '\''
 	res = `#{command}`
+	raise NAS::Error::Std.new( 'Sorry, but the search feature is temporarily unavailable, please try again later.', res ) if res =~ ERR_REGEX
 	if ( ! ( res =~ NO_FIND_REGEX ) )
 	    lines = res.split("\n")
 	    @total_size = lines[2].to_i
@@ -75,7 +84,6 @@ class Search
 	    current_line = 7
 	    for i in 0..( ( lines.size-7 ) / 3 ) - 1
 		sr = Result.new
-
 		match = REGEX.match( lines[ current_line ] )
 		if ! match || match.length < 3
 		    $stderr.puts "Unable to parse out url #{ lines[ current_line ] }"
@@ -85,15 +93,15 @@ class Search
 		end
 		sr.db_pk = match[2].to_i
 		sr.drawer= NAS::INV::ItemDrawer.get( match[1].to_i )
-
 		sr.title         = lines[ current_line+1 ]
 		sr.short_descrip = lines[ current_line+2 ]
-		@results.push( sr )
-
-		current_line += 3
+		sr.thumbnail=INV::Item.get_thumb( match[2].to_i )
 	    end
+	    @results.push( sr )
+	    current_line += 3
 	end
     end
+
 
 
 end

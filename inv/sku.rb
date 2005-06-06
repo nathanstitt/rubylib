@@ -33,6 +33,7 @@ def INV::Price( sku, customer=nil )
 	    NAS::Error::Log('0 PRICE',"#{sku.code} (#{sku.db_pk}), has 0 for price for no customer caller is: #{caller}" )
 	end
     end
+    ret = sku.price1 if ( ret > sku.price1 && sku.code =~ /WEB/ )
     return ret
 end
 
@@ -302,6 +303,7 @@ class SKU
 	res.each do | tuple |
 	    skus.push( INV::SKU.new( Util.DB2Hash( res, tuple ) ) )
 	end
+$stderr.puts sqlstmt
 	skus
     end
 
