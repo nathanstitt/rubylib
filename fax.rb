@@ -3,6 +3,8 @@ require 'singleton'
 require 'nas/jabber4r/jabber4r'
 require 'nas/fax/cover_sheet'
 
+module NAS
+
 class Fax
 
     ELEMENTS = Array[ 
@@ -61,7 +63,7 @@ class Fax
 	mt = Thread.new do
 	    begin
 		while true
-		    if Time.now-fax.last_answer_time
+		    if Time.now-fax.last_answer_time && ! fax.complete?
 			session.new_message("#{user}@talk.allmed.net").set_body( fax.next_question ).send
 		    end
 		    sleep 15
@@ -180,7 +182,7 @@ puts "setting #{element} to #{answer}"
 
 
     def send_fax
-	command="/usr/bin/gs -q -sDEVICE=tiffg3 -dNOPAUSE -sOutputFile=#{NAS::LocalConfig::FAX_SPOOL_DIR}/fax.%03d "
+	command="/usr/bin/gs -q -sDEVICE=tiffg3 -dNOPAUSE -sOutputFile=#{NAS::LocalConfig::FAX_SPOOL_DIR}/fax-img.%03d "
 	if @cover_sheet
 	    command+="#{NAS::LocalConfig::FAX_SPOOL_DIR}/cs.ps "
 	    sheet=NAS::Fax::CoverSheet.new( self )
@@ -190,14 +192,14 @@ puts "setting #{element} to #{answer}"
 	puts command
 	`#{command}`
 	Dir.chdir( NAS::LocalConfig::FAX_SPOOL_DIR )
-	command = "efax -d /dev/fax -t T#{@number} "
-	Dir.glob( "fax.*" ).each{ | f |
+	command = "efax -d /dev/fax -t T#{@fax_number} "
+	Dir.glob( "fax-img.*" ).each{ | f |
 	    command+="#{f} "
 	}
 	result=`#{command}`
 	$stderr.puts command
 	$stderr.puts result
-	Dir.glob( "fax.*" ).each{ | f |
+	Dir.glob( "fax-img.*" ).each{ | f |
 	    File.unlink(f)
 	}
 	case result
@@ -213,4 +215,6 @@ puts "setting #{element} to #{answer}"
     end
 
 
-end
+end # class FAX
+
+end # module NAS
