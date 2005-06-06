@@ -49,7 +49,6 @@ class Search
 	on ( sku_items.sku=sku.id ) 
 	where sku.code like '#{DB.quote(word,false)}%' or sku.code like '#{DB.quote('WEB'+word,false)}%'
 	EOS
-	$stderr.puts sql
 	res = DB.instance.exec( sql )
 
 	res.each do | row |
@@ -86,7 +85,7 @@ class Search
 		sr = Result.new
 		match = REGEX.match( lines[ current_line ] )
 		if ! match || match.length < 3
-		    $stderr.puts "Unable to parse out url #{ lines[ current_line ] }"
+		    NAS::Error::Log( 'SEARCH', "Unable to parse out url on line #{current_line}\n#{ lines[ current_line ] }\n#{res}" )
 		    num_match = (num_match.to_i-1).to_s
 		    last = (last.to_i-1).to_s
 		    next;
