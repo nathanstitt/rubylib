@@ -19,8 +19,9 @@ class Fax
 	Array[ 'confirm', '' ],
     ]
 
-    attr_reader :from_user, :file_name, :page_count
-    attr_accessor :failure, :fax_number, :cover_sheet, :to_name, :to_company, :comments, :last_answer_time, :confirm, :instructions, :from_name, :pid
+    
+    attr_reader :from_user, :file_name, :page_count, :fax_number
+    attr_accessor :failure, :cover_sheet, :to_name, :to_company, :comments, :last_answer_time, :confirm, :instructions, :from_name, :pid
 
     def initialize( user,file )
 	@failure=false
@@ -28,7 +29,11 @@ class Fax
 	@file_name = file
 	@last_answer_time=Time.at(0)
     end
-    
+    def fax_number=(num)
+	num.gsub!(/^1/,'')
+	num.gsub!(/\D/,'')
+	@fax_number=num
+    end
     def reset
 	@failure=@cover_sheet=@confirm=@fax_number=@from_name=@to_name=@to_company=@comments=nil
     end
@@ -101,7 +106,6 @@ class Fax
 		    end
 		end
 	    rescue Exception=>e
-		$stderr.puts 'Exeception'
 		$stderr.puts e.to_s
 		e.backtrace.each{ | line | $stderr.puts "#{line}\n" }
 		c.wakeup
@@ -117,9 +121,7 @@ class Fax
     end
 
     def number_valid?
-	num = @fax_number.gsub(/^1/,'')
-	num.gsub!(/\D/,'')
-	if num.size == 7 || num.size == 10
+	if @fax_number.size == 7 || @fax_number.size == 10
 	    return true
 	else
 	    return false
@@ -183,7 +185,9 @@ puts "setting #{element} to #{answer}"
 	    command+="#{NAS::LocalConfig::FAX_SPOOL_DIR}/cs.ps "
 	    @page_count=1
 	end
-
+	if @fax_number.size == 10
+		@fax_number = '90,1' + @fax_number
+	end
 	Dir.glob( "fax-img.*" ).each{ | f |
 	    @page_count+=1
 	    command+="#{f} "
@@ -200,11 +204,12 @@ puts "setting #{element} to #{answer}"
 	`#{command}`
 
 	Dir.chdir( NAS::LocalConfig::FAX_SPOOL_DIR )
-	command = "efax -l 'Alliance 573 782 3889' -d /dev/fax -t T#{@fax_number} "
+	command = "efax -l '573 782 3889' -d /dev/fax -t T#{@fax_number} "
 	Dir.glob( "fax-img.*" ).each{ | f |
 	    command+="#{f} "
 	}
 	result=`#{command}`
+	$stderr.puts result
 
 	Dir.glob( "fax-img.*" ).each{ | f |
 	    File.unlink(f)
