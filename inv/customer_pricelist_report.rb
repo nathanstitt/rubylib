@@ -14,7 +14,7 @@ end
 
 class CustomerPricelistPDF < NAS::PDF
 
-    ITEM_W,DESC_W,UM_W,P1_W = *Array[ 35,100,15,20 ]
+    ITEM_W,DESC_W,UM_W,P1_W = *Array[ 35,120,15,20 ]
 
     def initialize( user, skus )
 	super( 'P' )
@@ -32,20 +32,19 @@ class CustomerPricelistPDF < NAS::PDF
 	@shaded=0
 	SetFont( 'Times','', 10 )
 
-	skus.each do | sku |
-
-	    if sku.category != oldcat
+	skus.each do | @sku |
+	    if @sku.category != oldcat
 		@shaded=0
 		self.AddPage
-		AddBookMark( sku.category, 0 )
-		oldcat=sku.category
+		AddBookMark( @sku.category, 0 )
+		oldcat=@sku.category
 	    end
 
-	    if self.GetY > 200
+	    if self.GetY > 250
 		@shaded=0
 		self.AddPage
 	    end
-	    layout_sku( sku )
+	    layout_sku( @sku )
 
 	end
     end
@@ -223,7 +222,8 @@ class VAPCustomerPriceList < CustomerPriceList
 	sql=<<-EOS
 	   SELECT (SELECT c.id from item c, sku_items d where c.id = d.item and d.sku = a.id limit 1),b.category,a.* from sku a, arinvt b
 	      where
-	a.level5 = '5' and a.code=b.item and upper(a.isbn) not like '%X%'
+	a.level5 = '5' and a.code=b.item and 
+	upper(a.isbn) not like '%X%' and upper(a.isbn) not like '%AD%'and upper(a.isbn) not like '%MD%' and upper(a.code) not like '%SS'
 	      order
 	by b.category, a.descrip
         EOS
@@ -245,8 +245,10 @@ class VAPCustomerPriceList < CustomerPriceList
     end
 
     def Header
+	SetFont('Times','I',10)
+	SetXY( 10, 5 )
+	Cell( table_width,5,@sku.category, 0, 1,'R' )
 	SetFont('Times','B',12)
-	SetXY( 10, 10 )
 	Cell( 0,5,"Alliance Medical Items listing for VAP Members", 0, 1,'C' )
 	self.SetFillColor( 131, 135, 160 )
 	self.SetTextColor( 255, 255, 255 )
@@ -263,7 +265,7 @@ class VAPCustomerPriceList < CustomerPriceList
 	SetFont('Times','B',12)
 	Cell( 80,5,"Confidential - for VAP Members only", 0, 0,'C' )
 	SetFont('Times','BI',12)
-	Cell( table_width-120,5,"Page #{self.PageNo} / {nb}", 0, 0,'R' )
+	Cell( table_width-130,5,"Page #{self.PageNo} / {nb}", 0, 0,'R' )
     end
 
 end

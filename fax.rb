@@ -205,12 +205,11 @@ puts "setting #{element} to #{answer}"
 	    command+="#{f} "
 	}
 	result=`#{command}`
-	$stderr.puts command
-	$stderr.puts result
+
 	Dir.glob( "fax-img.*" ).each{ | f |
 	    File.unlink(f)
 	}
-	case result
+	case $?.exitstatus
 	when 0 then return ''
 	when 1 then return 'The dialed number was busy'
 	when 2 then return 'Unknown failure'
