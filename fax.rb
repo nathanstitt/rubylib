@@ -62,8 +62,9 @@ class Fax
 	mt = Thread.new do
 	    begin
 		while true
-		    if Time.now-fax.last_answer_time && ! fax.complete?
-			session.new_message("#{user}@talk.allmed.net").set_body( fax.next_question ).send
+		    msg = fax.next_question
+		    if Time.now-fax.last_answer_time && msg
+			session.new_message("#{user}@talk.allmed.net").set_body( msg ).send
 		    end
 		    sleep 15
 		end
