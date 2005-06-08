@@ -240,14 +240,14 @@ CREATE INDEX barcode_index2 ON barcode(value);
 CREATE INDEX barcode_index3 ON barcode(sku_id);
 
 create table xed_skus (
-  sku_id
+  sku_id int
 	REFERENCES sku(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-  when timestamp not null default now()
+  xedon date  null
 );
-
+create unique index xed_skus_indx1 on xed_skus (sku_id);
 
 CREATE TABLE sku_weight (
   sku_id int NOT NULL

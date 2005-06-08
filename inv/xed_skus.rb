@@ -1,0 +1,61 @@
+require 'nas/dbtables/dbtables'
+require 'nas/util/email'
+require 'nas/inv/sku'
+
+module NAS
+
+module INV
+
+
+
+    class XedSKUS
+
+	def XedSKUS.on_date( date )
+	    sql="select #{SKU.fields} from sku where sku.id in ( select sku_id from xed_skus where xedon = '#{date.strftime('%Y-%m-%d')}')"
+	    res=DB.instance.exec( sql )
+	    res.each do | tuple |
+		yield INV::SKU.new( Util.DB2Hash( res, tuple ) )
+	    end
+	end
+
+	def XedSKUS.update
+	    DB.instance.exec( "insert into xed_skus ( select sku.id from sku where sku.id not in ( select sku_id from xed_skus where xed_skus.sku_id = sku.id ) and upper(sku.isbn) like '%X%')" )
+	end
+
+
+	def XedSKUS.send_notification( email )
+	    sql=<<-EOS
+	    SELECT
+	    item.id,
+		sku.code,sku.descrip,sku.isbn,sku.on_hand,xed_skus.xedon
+		from sku
+	    inner join ( sku_items join item on ( item.id=sku_items.item ) ) on ( sku_items.sku=sku.id ) 
+	    left join xed_skus on ( xed_skus.sku_id = sku.id )
+	    where xed_skus.xedon >= now()-'1 year'::interval
+	    order by xed_skus.xedon desc, item.id, sku.code
+	    EOS
+	    res=DB.instance.exec( sql )
+	    count=0
+	    msg=last_day=''
+	    res.each do | (itemid,code,descrip,isbn,oh,dte) |
+		count+=1
+		if dte != last_day
+		    msg+="<tr><td colspan=\"5\"><b>#{dte}</b></td></tr>\n"
+		    last_day=dte
+		end
+		msg+="<tr><td><a href=\"#{NAS::LocalConfig::SITE_ADDRESS}catalog/item/#{itemid}\">#{itemid}</a></td><td>#{isbn}</td><td>#{oh}</td><td>#{code}</td><td>#{descrip}</td>\n"
+	    end
+	    email=NAS::Util::Email.new( 'website@allmed.net', email, 'Xed Skus' )
+	    email.body = "<center><h3>#{count} X'ed skus still on website</h3></center" <<
+		"<table border=\"0\"><tr><th>Item#</th><th>ISBN</th><th>Onhand</th><th>Code</th><th>Description</th>\n" <<
+		msg
+	    email.sendHTML
+	end
+
+    end # XedSkus
+
+
+
+end # INV
+
+end # NAS
