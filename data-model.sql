@@ -239,6 +239,16 @@ CREATE INDEX barcode_index1 ON barcode(sku_id,value);
 CREATE INDEX barcode_index2 ON barcode(value);
 CREATE INDEX barcode_index3 ON barcode(sku_id);
 
+create table xed_skus (
+  sku_id
+	REFERENCES sku(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  when timestamp not null default now()
+);
+
+
 CREATE TABLE sku_weight (
   sku_id int NOT NULL
 	REFERENCES sku(id)
@@ -955,6 +965,7 @@ create table so_sku_xref(
 	ON UPDATE CASCADE
 );
 CREATE INDEX so_sku_xref_indx1 ON so_sku_xref(sales_order_id,sales_sku_id);
+
 
 
 CREATE SEQUENCE so_tracking_seq;
