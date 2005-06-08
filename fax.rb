@@ -85,7 +85,7 @@ class Fax
 			    fax.reset
 			else
 			    message.reply.set_body( "Ok, sorry things didn't work out.  You might try again later." ).send
-			    fax.failure=true
+			    exit 0
 			    c.wakeup
 			end
 		    else
@@ -96,6 +96,7 @@ class Fax
 			error=fax.send_fax
 			if error.empty?
 			    message.reply.set_body( "Fax was sent successfully, I'm off to send someone else's job now.\nTA TA, AU REVOIR, GOODBYE!!" ).send
+			    exit 0
 			else
 			    fax.failure=true
 			    message.reply.set_body( "Fax send failed.\nError returned was:\n#{error}\n\nDo you wish to retry?(Y/N)" ).send

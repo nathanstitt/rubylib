@@ -37,7 +37,7 @@ class SalesOrder < DBTables::SalesOrder
     end
 
     def SalesOrder.get( sono, socn )
-	h=Hash[ 'number'=>sono, 'custno'=>socn ]
+	h=Hash[ 'number'=>sono.gsub(/\D/,''), 'custno'=>socn ]
 	orders=SalesOrder.matching( h )
 	if orders.empty?
 	    return SalesOrder.new( h )
