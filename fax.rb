@@ -21,13 +21,13 @@ class Fax
 
     
     attr_reader :from_user, :file_name, :page_count, :fax_number
-    attr_accessor :failure, :cover_sheet, :to_name, :to_company, :comments, :last_answer_time, :confirm, :instructions, :from_name, :pid
+    attr_accessor :failure, :cover_sheet, :to_name, :to_company, :comments, :last_access_time, :confirm, :instructions, :from_name, :pid
 
     def initialize( user,file )
 	@failure=false
 	@from_user = user
 	@file_name = file
-	@last_answer_time=Time.at(0)
+	@last_access_time=Time.now
     end
     def fax_number=(num)
 	num.gsub!(/^1/,'')
@@ -63,7 +63,7 @@ class Fax
 	    begin
 		while true
 		    msg = fax.next_question
-		    if Time.now-fax.last_answer_time && msg
+		    if Time.now-fax.last_access_time && msg
 			session.new_message("#{user}@talk.allmed.net").set_body( msg ).send
 		    end
 		    sleep 15
@@ -152,13 +152,13 @@ class Fax
     end
 
     def next_question
+	@last_access_time = Time.now
 	return self.get_element( self.next_element )
     end
 
     def record_answer(answer)
 	element = next_element
-puts "setting #{element} to #{answer}"
-	@last_answer_time = Time.now
+	@last_access_time = Time.now
 	if element == 'cover_sheet'
 	    @cover_sheet = is_affirmative?( answer )
 	elsif element == 'invalid_number'
