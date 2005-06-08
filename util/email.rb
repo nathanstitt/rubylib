@@ -7,7 +7,7 @@ module Util
 
 class Email
 
-    attr_accessor :body, :subject
+    attr_accessor :body, :subject, :cc
 
     def initialize( from, to, subject=NAS::LocalConfig::LOCATION_NAME )
 	@from=from
@@ -24,6 +24,7 @@ class Email
 	msg=RMail::Message.new
 	msg.header.from=@from
 	msg.header.to=@to
+	msg.header.cc=@cc if @cc
 	msg.header.subject=@subject
 	a=RMail::Message.new
 	a.header.add('Content-Type', 'text/html')

@@ -22,8 +22,7 @@ module INV
 	    DB.instance.exec( "insert into xed_skus ( select sku.id from sku where sku.id not in ( select sku_id from xed_skus where xed_skus.sku_id = sku.id ) and upper(sku.isbn) like '%X%')" )
 	end
 
-
-	def XedSKUS.send_notification( email )
+	def XedSKUS.send_notification( emails )
 	    sql=<<-EOS
 	    SELECT
 	    item.id,
@@ -45,7 +44,8 @@ module INV
 		end
 		msg+="<tr><td><a href=\"#{NAS::LocalConfig::SITE_ADDRESS}catalog/item/#{itemid}\">#{itemid}</a></td><td>#{isbn}</td><td>#{oh}</td><td>#{code}</td><td>#{descrip}</td>\n"
 	    end
-	    email=NAS::Util::Email.new( 'website@allmed.net', email, 'Xed Skus' )
+ 	    email=NAS::Util::Email.new( 'website@allmed.net', emails.first, 'Xed Skus' )
+	    email.cc=emails.slice(1..emails.size)
 	    email.body = "<center><h3>#{count} X'ed skus still on website</h3></center" <<
 		"<table border=\"0\"><tr><th>Item#</th><th>ISBN</th><th>Onhand</th><th>Code</th><th>Description</th>\n" <<
 		msg
