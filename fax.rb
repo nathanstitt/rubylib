@@ -186,7 +186,9 @@ puts "setting #{element} to #{answer}"
 	    @page_count=1
 	end
 	if @fax_number.size == 10
-		@fax_number = '90,1' + @fax_number
+	    number = '90,1' + @fax_number.to_s
+	else
+	    number = '90' + @fax_number.to_s
 	end
 	Dir.glob( "fax-img.*" ).each{ | f |
 	    @page_count+=1
@@ -204,7 +206,7 @@ puts "setting #{element} to #{answer}"
 	`#{command}`
 
 	Dir.chdir( NAS::LocalConfig::FAX_SPOOL_DIR )
-	command = "efax -l '573 782 3889' -d /dev/fax -t T#{@fax_number} "
+	command = "efax -l '573 782 3889' -d /dev/fax -t T#{number} "
 	Dir.glob( "fax-img.*" ).each{ | f |
 	    command+="#{f} "
 	}
