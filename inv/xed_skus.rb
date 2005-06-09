@@ -6,8 +6,6 @@ module NAS
 
 module INV
 
-
-
     class XedSKUS
 
 	def XedSKUS.on_date( date )
@@ -42,7 +40,7 @@ module INV
 		    msg+="<tr><td colspan=\"5\"><b>#{dte}</b></td></tr>\n"
 		    last_day=dte
 		end
-		msg+="<tr><td><a href=\"#{NAS::LocalConfig::SITE_ADDRESS}catalog/item/#{itemid}\">#{itemid}</a></td><td>#{isbn}</td><td>#{oh}</td><td>#{code}</td><td>#{descrip}</td>\n"
+		msg+="<tr><td><a href=\"#{NAS::LocalConfig::SITE_ADDRESS}catalog/item/#{itemid}\">#{itemid}</a></td><td>#{isbn}</td><td>#{oh}</td><td><a href=\"#{NAS::LocalConfig::SITE_ADDRESS}catalog/item/edit/#{itemid}\">#{code}</a></td><td>#{descrip}</td>\n"
 	    end
  	    email=NAS::Util::Email.new( 'website@allmed.net', emails.first, 'Xed Skus' )
 	    email.cc=emails.slice(1..emails.size)

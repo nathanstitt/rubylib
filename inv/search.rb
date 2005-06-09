@@ -73,7 +73,7 @@ class Search
 	command += '\''
 	res = `#{command}`
 	raise NAS::Error::Std.new( 'Sorry, but the search feature is temporarily unavailable, please try again later.', res ) if res =~ ERR_REGEX
-	if ( ! ( res =~ NO_FIND_REGEX ) )
+	if res !~ NO_FIND_REGEX
 	    lines = res.split("\n")
 	    @total_size = lines[2].to_i
 	    @first = lines[3].to_i
@@ -95,9 +95,9 @@ class Search
 		sr.title         = lines[ current_line+1 ]
 		sr.short_descrip = lines[ current_line+2 ]
 		sr.thumbnail=INV::Item.get_thumb( match[2].to_i )
+		@results.push( sr )
+		current_line += 3
 	    end
-	    @results.push( sr )
-	    current_line += 3
 	end
     end
 
