@@ -19,7 +19,7 @@ class Email
     def add_attachment( attach, type )
 	@attachments.push( Array[attach, type ] )
     end
-
+    
     def sendHTML
 	msg=RMail::Message.new
 	msg.header.from=@from
@@ -28,7 +28,7 @@ class Email
 	msg.header.subject=@subject
 	a=RMail::Message.new
 	a.header.add('Content-Type', 'text/html')
-
+	
 	a.body=<<-EOM
 		<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 		    <html>
@@ -55,7 +55,13 @@ class Email
 	    msg.add_part(b)
 	end
 	smtp = Net::SMTP.start( NAS::LocalConfig::SMTP_SERVER,25 ) do | smtp |
-	    smtp.send_message( msg.to_s, @from, @to )
+            if @cc
+                to=[ @to ].concat @cc
+            else
+                to=@to
+            end
+	    smtp.send_message( msg.to_s, @from, to )
+      
 	end
     end
     

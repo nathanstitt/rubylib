@@ -16,17 +16,17 @@ module INV
 	    end
 	end
 
-	def nightly_run
+	def XedSKUS.nightly_run
 	    XedSKUS.update
 	    XedSKUS.send_notification( [ 'holly@allmed.net', 'nas@allmed.net','rotht@allmed.net'] )
 	end
 
 	def XedSKUS.update
 	    sql=<<-EOS
-	    insert into xed_skus ( select sku.id from sku where sku.id not in ( select sku_id from xed_skus where xed_skus.sku_id = sku.id
+	    insert into xed_skus ( select sku.id from sku where sku.id not in ( select sku_id from xed_skus where xed_skus.sku_id = sku.id )
 				  and ( 
 				       upper(sku.isbn) like '%X%' or upper(sku.isbn) like '%MD%' or upper(sku.isbn) like '%AD%' 
-				       ) ) )
+				       ) )
 	    EOS
 	    DB.instance.exec( sql )
 	end
