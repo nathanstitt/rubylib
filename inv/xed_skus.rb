@@ -6,7 +6,7 @@ module NAS
 
 module INV
 
-    class XedSKUS
+    module XedSKUS
 
 	def XedSKUS.on_date( date )
 	    sql="select #{SKU.fields} from sku where sku.id in ( select sku_id from xed_skus where xedon = '#{date.strftime('%Y-%m-%d')}')"
@@ -16,8 +16,19 @@ module INV
 	    end
 	end
 
+	def nightly_run
+	    XedSKUS.update
+	    XedSKUS.send_notification( [ 'holly@allmed.net', 'nas@allmed.net','rotht@allmed.net'] )
+	end
+
 	def XedSKUS.update
-	    DB.instance.exec( "insert into xed_skus ( select sku.id from sku where sku.id not in ( select sku_id from xed_skus where xed_skus.sku_id = sku.id ) and upper(sku.isbn) like '%X%')" )
+	    sql=<<-EOS
+	    insert into xed_skus ( select sku.id from sku where sku.id not in ( select sku_id from xed_skus where xed_skus.sku_id = sku.id
+				  and ( 
+				       upper(sku.isbn) like '%X%' or upper(sku.isbn) like '%MD%' or upper(sku.isbn) like '%AD%' 
+				       ) ) )
+	    EOS
+	    DB.instance.exec( sql )
 	end
 
 	def XedSKUS.send_notification( emails )
