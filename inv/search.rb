@@ -31,7 +31,7 @@ class Search
 	if is_sku_code( words )
 	    do_item_search( words )
 	else
-	    do_htsearch( words )
+	    do_htsearch( NAS::WWW::CGI.escape( words ) )
 	end
     end
 
