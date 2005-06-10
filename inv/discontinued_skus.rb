@@ -33,7 +33,7 @@ module INV
 		from sku
 	    inner join ( sku_items join item on ( item.id=sku_items.item ) ) on ( sku_items.sku=sku.id ) 
 	    left join discontinued_skus on ( discontinued_skus.sku_id = sku.id )
-	    where discontinued_skus.occued >= now()-'1 year'::interval
+	    where discontinued_skus.occured >= now()-'1 year'::interval
 	    order by discontinued_skus.occured desc, item.id, sku.code
 	    EOS
 	    res=DB.instance.exec( sql )
