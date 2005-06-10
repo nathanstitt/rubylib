@@ -22,13 +22,15 @@ module INV
 	end
 
 	def XedSKUS.update
-	    sql=<<-EOS
-	    insert into xed_skus ( select sku.id from sku where sku.id not in ( select sku_id from xed_skus where xed_skus.sku_id = sku.id )
-				  and ( 
-				       upper(sku.isbn) like '%X%' or upper(sku.isbn) like '%MD%' or upper(sku.isbn) like '%AD%' 
-				       ) )
-	    EOS
-	    DB.instance.exec( sql )
+            DB.instance.exec( "insert into discontinued_skus ( select sku.id,1 from sku where sku.id not in
+							     ( select sku_id from discontinued_skus where discontinued_skus.sku_id = sku.id )
+							     and upper(sku.isbn) like '%X%' )" )
+            DB.instance.exec( "insert into discontinued_skus ( select sku.id,2 from sku where sku.id not in
+							     ( select sku_id from discontinued_skus where discontinued_skus.sku_id = sku.id )
+							     and upper(sku.isbn) like '%MD%' )" )
+            DB.instance.exec( "insert into discontinued_skus ( select sku.id,3 from sku where sku.id not in
+							     ( select sku_id from discontinued_skus where discontinued_skus.sku_id = sku.id )
+							     and upper(sku.isbn) like '%AD%' )" )
 	end
 
 	def XedSKUS.send_notification( emails )
