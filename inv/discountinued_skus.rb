@@ -29,12 +29,12 @@ module INV
 	    sql=<<-EOS
 	    SELECT
 	    item.id,
-		sku.code,sku.descrip,sku.isbn,sku.on_hand,discountined_skus.occured
+		sku.code,sku.descrip,sku.isbn,sku.on_hand,discountinued_skus.occured
 		from sku
 	    inner join ( sku_items join item on ( item.id=sku_items.item ) ) on ( sku_items.sku=sku.id ) 
-	    left join discountined_skus on ( discountined_skus.sku_id = sku.id )
-	    where discountined_skus.occued >= now()-'1 year'::interval
-	    order by discountined_skus.occured desc, item.id, sku.code
+	    left join discountinued_skus on ( discountinued_skus.sku_id = sku.id )
+	    where discountinued_skus.occued >= now()-'1 year'::interval
+	    order by discountinued_skus.occured desc, item.id, sku.code
 	    EOS
 	    res=DB.instance.exec( sql )
 	    count=0
@@ -47,7 +47,7 @@ module INV
 		end
 		msg+="<tr><td><a href=\"#{NAS::LocalConfig::SITE_ADDRESS}catalog/item/#{itemid}\">#{itemid}</a></td><td>#{isbn}</td><td>#{oh}</td><td><a href=\"#{NAS::LocalConfig::SITE_ADDRESS}catalog/item/edit/#{itemid}\">#{code}</a></td><td>#{descrip}</td>\n"
 	    end
- 	    email=NAS::Util::Email.new( 'website@allmed.net', emails.first, 'Discountined/Xed Skus' )
+ 	    email=NAS::Util::Email.new( 'website@allmed.net', emails.first, 'Discountinued/Xed Skus' )
 	    email.cc=emails.slice(1..emails.size)
 	    email.body = "<center><h3>#{count} X'ed skus still on website</h3></center" <<
 		"<table border=\"0\"><tr><th>Item#</th><th>ISBN</th><th>Onhand</th><th>Code</th><th>Description</th>\n" <<
