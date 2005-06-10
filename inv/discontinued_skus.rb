@@ -49,7 +49,7 @@ module INV
 	    end
  	    email=NAS::Util::Email.new( 'website@allmed.net', emails.first, 'Discontinued/Xed Skus' )
 	    email.cc=emails.slice(1..emails.size)
-	    email.body = "<center><h3>#{cont} X'ed skus still on website</h3></center" <<
+	    email.body = "<center><h3>#{cont} Discontinued/X'ed skus still on website</h3></center" <<
 		"<table border=\"0\"><tr><th>Item#</th><th>ISBN</th><th>Onhand</th><th>Code</th><th>Description</th>\n" <<
 		msg
 	    email.sendHTML
