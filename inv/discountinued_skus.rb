@@ -6,22 +6,14 @@ module NAS
 
 module INV
 
-    module XedSKUS
+    module DiscountinuedSKUS
 
-	def XedSKUS.on_date( date )
-	    sql="select #{SKU.fields} from sku where sku.id in ( select sku_id from xed_skus where xedon = '#{date.strftime('%Y-%m-%d')}')"
-	    res=DB.instance.exec( sql )
-	    res.each do | tuple |
-		yield INV::SKU.new( Util.DB2Hash( res, tuple ) )
-	    end
+	def DiscountinuedSKUS.nightly_run
+	    DiscountinuedSKUS.update
+	    DiscountinuedSKUS.send_notification( [ 'holly@allmed.net', 'nas@allmed.net','rotht@allmed.net'] )
 	end
 
-	def XedSKUS.nightly_run
-	    XedSKUS.update
-	    XedSKUS.send_notification( [ 'holly@allmed.net', 'nas@allmed.net','rotht@allmed.net'] )
-	end
-
-	def XedSKUS.update
+	def DiscountinuedSKUS.update
             DB.instance.exec( "insert into discontinued_skus ( select sku.id,1 from sku where sku.id not in
 							     ( select sku_id from discontinued_skus where discontinued_skus.sku_id = sku.id )
 							     and upper(sku.isbn) like '%X%' )" )
@@ -33,16 +25,16 @@ module INV
 							     and upper(sku.isbn) like '%AD%' )" )
 	end
 
-	def XedSKUS.send_notification( emails )
+	def DiscountinuedSKUS.send_notification( emails )
 	    sql=<<-EOS
 	    SELECT
 	    item.id,
-		sku.code,sku.descrip,sku.isbn,sku.on_hand,xed_skus.xedon
+		sku.code,sku.descrip,sku.isbn,sku.on_hand,discountined_skus.occured
 		from sku
 	    inner join ( sku_items join item on ( item.id=sku_items.item ) ) on ( sku_items.sku=sku.id ) 
-	    left join xed_skus on ( xed_skus.sku_id = sku.id )
-	    where xed_skus.xedon >= now()-'1 year'::interval
-	    order by xed_skus.xedon desc, item.id, sku.code
+	    left join discountined_skus on ( discountined_skus.sku_id = sku.id )
+	    where discountined_skus.occued >= now()-'1 year'::interval
+	    order by discountined_skus.occured desc, item.id, sku.code
 	    EOS
 	    res=DB.instance.exec( sql )
 	    count=0
@@ -55,7 +47,7 @@ module INV
 		end
 		msg+="<tr><td><a href=\"#{NAS::LocalConfig::SITE_ADDRESS}catalog/item/#{itemid}\">#{itemid}</a></td><td>#{isbn}</td><td>#{oh}</td><td><a href=\"#{NAS::LocalConfig::SITE_ADDRESS}catalog/item/edit/#{itemid}\">#{code}</a></td><td>#{descrip}</td>\n"
 	    end
- 	    email=NAS::Util::Email.new( 'website@allmed.net', emails.first, 'Xed Skus' )
+ 	    email=NAS::Util::Email.new( 'website@allmed.net', emails.first, 'Discountined/Xed Skus' )
 	    email.cc=emails.slice(1..emails.size)
 	    email.body = "<center><h3>#{count} X'ed skus still on website</h3></center" <<
 		"<table border=\"0\"><tr><th>Item#</th><th>ISBN</th><th>Onhand</th><th>Code</th><th>Description</th>\n" <<
@@ -63,7 +55,7 @@ module INV
 	    email.sendHTML
 	end
 
-    end # XedSkus
+    end # DiscountinuedSkus
 
 
 
