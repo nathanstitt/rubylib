@@ -64,7 +64,7 @@ class Fax
 		while true
 		    msg = fax.next_question
 		    if Time.now-fax.last_access_time && msg
-			session.new_message("#{user}@talk.allmed.net").set_body( msg ).send
+			session.new_chat_message("#{user}@talk.allmed.net").set_body( msg ).send
 		    end
 		    sleep 15
 		end
@@ -112,7 +112,7 @@ class Fax
 		c.wakeup
 	    end
 	end
-	session.new_message("#{user}@talk.allmed.net").set_body( fax.next_question ).send
+	session.new_chat_message("#{user}@talk.allmed.net").set_body( fax.next_question ).send
 	Thread.stop
 	session.release
     end
