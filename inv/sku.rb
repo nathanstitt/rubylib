@@ -143,7 +143,8 @@ class SKU
 		end
 	    end
 	    h['code'] = new_code
-	    h['on_hand'] = 0
+	    h['on_hand'] = self.on_hand
+	    h['isbn'] = self.isbn
 	    s=SKU.new( h )
 	    s.clone_attributes( self )
 	    s

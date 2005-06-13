@@ -36,10 +36,14 @@ class ParseSO
 	cur_pos = 0
 	while cur_pos < @lines.size-1
 	    results = parse_so( cur_pos )
-	    cur_pos = results.first
-	    so = results[1]
-	    so.printed_by = printed_by
-	    @sos.push( so )
+	    if results.is_a? Array
+		cur_pos = results.first
+		so = results[1]
+		so.printed_by = printed_by
+		@sos.push( so )
+	    else
+		cur_pos=results
+	    end
 	end
 	@sos
     end
@@ -76,9 +80,35 @@ class ParseSO
 	return pos
     end
 
+    def skip_sono(pos)
+	pos+=26
+	continue=true
+	while continue
+	    continue = false
+	    while @lines[ pos ].size < 135
+		pos+=2
+	    end
+	    if @lines[ pos+3 ].slice( 60..68 ) == "Continued"
+		pos+=31
+		continue = true
+	    end
+	end
+	for i in pos..@lines.size-1
+	    if @lines[ i ].slice(58..76) == 'NonTaxable Subtotal'
+		pos = i
+		break
+	    end
+	end
+	pos+=4
+	return pos
+    end
+
     def parse_so( pos )
 	line = @lines[ pos+1 ]
 	sono = line[ 81..line.size ].strip
+	if sono =~ /^B/
+	    return skip_sono(pos)
+	end
 	line = @lines[ pos+3 ]
 	socn = line[ 81..line.size ].strip
 	so = NAS::INV::SalesOrder.get( sono,socn )

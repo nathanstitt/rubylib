@@ -18,7 +18,7 @@
 (defun my-save-and-compile ()
   (interactive "")
   (save-buffer 0)
-  (compile "/usr/local/lib/site_ruby/nas/t/xed_skus_test.rb"))
+  (compile "/usr/local/lib/site_ruby/nas/t/test_hw_invt.rb"))
 
 (defun my-save-and-compile ()
   (interactive "")
@@ -30,8 +30,6 @@
 ;  (save-buffer 0)
 ;  (compile "cd ~/code/allmedweb/test && if [ ! `psql nas < ../lib/data-model.sql 2>&1 | grep  ERR` ]; then  ./test.rb; else echo 'SQL ERROR'; fi;"))
 ;(global-set-key "\C-c\C-d" 'my-full-save-and-compile)
-
-
 
 (defun my-save-and-compile ()
   (interactive "")

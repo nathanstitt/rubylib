@@ -239,15 +239,29 @@ CREATE INDEX barcode_index1 ON barcode(sku_id,value);
 CREATE INDEX barcode_index2 ON barcode(value);
 CREATE INDEX barcode_index3 ON barcode(sku_id);
 
-create table xed_skus (
-  sku_id int
+create table discontinued_sku_types (
+  id smallint primary key,
+  name text not null
+);
+insert into discontinued_sku_types ( id, name ) values ( 1,'Xed->Do NOT USE, no stock' );
+insert into discontinued_sku_types ( id, name ) values ( 2,'MD ->Manufacture discountinued, stock remaining');
+insert into discontinued_sku_types ( id, name ) values ( 3,'AD ->Alliance discountinued, stock remaining');
+  
+create table discontinued_skus (
+  sku_id int not null
 	REFERENCES sku(id)
 	MATCH FULL
 	ON DELETE CASCADE
 	ON UPDATE CASCADE,
-  xedon date  null
+  type smallint not null
+	REFERENCES discontinued_sku_types(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  occured date not null default now()
 );
-create unique index xed_skus_indx1 on xed_skus (sku_id);
+create unique index discontinued_skus_indx1 on discontinued_skus (sku_id,type);
+
 
 CREATE TABLE sku_weight (
   sku_id int NOT NULL
@@ -1198,6 +1212,9 @@ LANGUAGE 'sql';
 
 
 CREATE FUNCTION sbt_date( text ) returns date IMMUTABLE  AS 'select to_date( $1, ''MM/DD/YY'' )' language 'SQL';
+
+
+create FUNCTION on_hand( text ) returns integer AS 'select on_hand from sku where code = substr( $1,4)' language 'SQL';
 
 ----------------  end forum ------------
 
