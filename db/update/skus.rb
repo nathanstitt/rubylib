@@ -56,7 +56,7 @@ module Update
 	        sku.code = arinvt.item
 	    EOS
 	    yield [ 'update existing records', sql ]
-
+	    yield [ 'update web_only skus', "update sku set on_hand=web_onhand( code ), isbn=web_isbn(code) where code like 'WEB%'" ]
 	    sql=<<-EOS
 	    insert into sku 
 	        select distinct on(item) nextval( 'sku_seq'), 

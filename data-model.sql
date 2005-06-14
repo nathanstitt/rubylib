@@ -1214,8 +1214,8 @@ LANGUAGE 'sql';
 CREATE FUNCTION sbt_date( text ) returns date IMMUTABLE  AS 'select to_date( $1, ''MM/DD/YY'' )' language 'SQL';
 
 
-create FUNCTION on_hand( text ) returns integer AS 'select on_hand from sku where code = substr( $1,4)' language 'SQL';
-
+create FUNCTION web_onhand( text ) returns integer AS 'select on_hand from sku where code = substr( $1,4)' language 'SQL';
+create FUNCTION web_isbn( text ) returns integer AS 'select on_hand from sku where code = substr( $1,4)' language 'SQL';
 ----------------  end forum ------------
 
 
