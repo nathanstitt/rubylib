@@ -38,13 +38,14 @@ def INV::Price( sku, customer=nil )
 end
 
 class LightWeightSKU
-    attr_reader :db_pk, :code, :descrip, :um, :price1, :level1, :price2, :level2, :price3, :level3, :price4, :level4, :price5, :level5, :price6, :level6, :discount_price
+    attr_reader :db_pk, :code, :descrip, :um, :price1, :level1, :price2, :level2, :price3, :level3, :price4, :level4, :price5, :level5, :price6, :level6, :discount_price, :on_hand
     attr_accessor :items
 
     def initialize( id, code, descrip,um, prices )
 	( @db_pk, @code, @descrip, @um ) = [ id,code,descrip, um ]
 	els=Array.new
 	cnt=0
+	on_hand=0
 	prices.each{ | el | 
 	   if cnt%2 == 0
 	       els.push( Money.new(el) )
