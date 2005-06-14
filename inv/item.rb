@@ -132,15 +132,9 @@ class Item < ItemBase
 	    else
 		new_sku = s.create_clone( prefix + s.code )
 		if ! new_sku
-		    count=1
-		    new_sku=SKU.find( prefix+('X'*count)+s.code ).first
-		    while ! new_sku || ! new_sku.items.empty?
-			count+=1
-			new_sku=s.create_clone( prefix + ('X'*count) + s.code )
-		    end
+		    new_sku=SKU.find_one( prefix + s.code )
 		end
 		new_sku.webonly = true
-
 		if price.has_key? 'percent'
 		    new_price = Money.new( new_sku.price1 - ( new_sku.price1 * ( price['percent'].to_f / 100 ) ) )
 		elsif price.has_key? 'level'
