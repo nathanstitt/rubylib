@@ -145,7 +145,7 @@ class SKU
 	    h['code'] = new_code
 	    h['on_hand'] = self.on_hand
 	    h['isbn'] = self.isbn
-	    h.each{ |k,v| $stderr.puts h + "=" +v }
+	    h.each{ |k,v| $stderr.puts k.to_s + "=" + v.to_s }
 $stderr.puts self.on_hand
 	    s=SKU.new( h )
 	    s.clone_attributes( self )
