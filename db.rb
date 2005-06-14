@@ -86,6 +86,7 @@ class DB
     end
 
     def insert( sqlstmt, seq )
+	@last_sql = sqlstmt
 	@conn.exec( sqlstmt )
 	seq_value( seq )
     rescue PGError
