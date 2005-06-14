@@ -99,7 +99,7 @@ class ParseSO
 		break
 	    end
 	end
-	pos+=4
+	pos+=3
 	return pos
     end
 
