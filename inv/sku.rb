@@ -45,7 +45,7 @@ class LightWeightSKU
 	( @db_pk, @code, @descrip, @um ) = [ id,code,descrip, um ]
 	els=Array.new
 	cnt=0
-	on_hand=0
+	@on_hand=0
 	prices.each{ | el | 
 	   if cnt%2 == 0
 	       els.push( Money.new(el) )
