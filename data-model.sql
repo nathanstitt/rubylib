@@ -774,7 +774,6 @@ create sequence web_order_seq;
 create table web_order (
   id int default nextval('web_order_seq')  primary key,
   dupskilla int not null,
-
   category_id int null
 	REFERENCES web_order_category(id)
 	MATCH FULL
@@ -809,7 +808,8 @@ create table web_order (
   discount_amount numeric(7,2) not null default '0',
   received_on timestamp not null default now(),
   comments text null,
-  ship_type text not null
+  ship_type text not null,
+  sono text null
 );
 
 create index web_order_indx1 on web_order( category_id );

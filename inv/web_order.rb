@@ -35,6 +35,11 @@ class WebOrder <  DBTables::WebOrder
 	end
     end
 
+    def sono=(num)
+	super(num)
+	DB.instance.exec("update cc_authorizations set sono = #{DB.quote(num)} where  id in ( SELECT authorization_id from web_order_authorizations where web_order_id = #{self.db_pk} )")
+    end
+
     def filed?
 	category_id != WebOrderCategory::NEW_ORDER_CATEGORY_ID
     end

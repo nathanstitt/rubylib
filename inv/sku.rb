@@ -104,6 +104,11 @@ class SKU
 	@discount_price
     end
 
+    def weight
+	return @weight if @weight
+	@weight=DB.instance.singleval("select weight from sku_weight where sku_id = #{db_pk}")
+	return @weight
+    end
 
     def discontinued?
 	( isbn ) && ( ! isbn.empty? ) && ( isbn[0] == 88 ) # X

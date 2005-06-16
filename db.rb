@@ -143,7 +143,11 @@ class DB
 	when INT4_OID
 	    value.to_i
 	when NUMB_OID
-	    Money.new(value)
+	    if value.nil?
+		Money.new(0)
+	    else
+		Money.new(value)
+	    end
 	when BOOL_OID
 	    if value[0] == 102
 		false

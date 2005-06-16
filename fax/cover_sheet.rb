@@ -40,6 +40,7 @@ NP
       GR
    GR
 EOT
+xcord+=20
 
 	end
 	contents.gsub!( /XXXNOTESXXX/, comments )
