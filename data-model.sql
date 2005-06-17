@@ -956,6 +956,8 @@ create table so_sku (
 );
 create unique index so_sku_indx1 on so_sku(bin,req,code,descrip,unit_price,ext_price);
 
+
+
 -- ALTER TABLE so_sku_xref add column req_qty int;
 -- update so_sku set req = '0' where req = '';
 -- UPDATE so_sku_xref set req_qty = ( select cast(b.req as int) from so_sku b where b.id = sales_sku_id );
@@ -980,7 +982,19 @@ create table so_sku_xref(
 );
 CREATE INDEX so_sku_xref_indx1 ON so_sku_xref(sales_order_id,sales_sku_id);
 
+create table so_sku_pickrec (
+  id serial primary key,
+  sku_xref_id int null
+	REFERENCES  so_sku_xref(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  person text not null,
+  qty int not null,
+  occured timestamp not null default now()
+);
 
+CREATE INDEX so_sku_pickrec_indx1 on so_sku_pickrec(sku_xref_id);
 
 CREATE SEQUENCE so_tracking_seq;
 create table so_tracking (

@@ -6,7 +6,7 @@ module NAS
     def File.urlify( obj, style=nil )
 	ret = "<img src=\"#{LocalConfig::MANAGED_FILES_URL}#{obj.location}\" border=\"0\" height=\"#{obj.height}\" width=\"#{obj.width}\""
 	ret += ' class="'  + style + '" ' if style
-	if ! obj.descrip.empty?
+	if obj.descrip && ! obj.descrip.empty?
 	    ret += ' alt="' + obj.descrip + '" ' 
 	    ret += ' title="' + obj.descrip + '" ' 
 	end

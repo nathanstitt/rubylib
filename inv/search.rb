@@ -43,7 +43,7 @@ class Search
 	from sku
 	inner join ( sku_items 
 		    join item on ( item.id=sku_items.item ) 
-		    join ( item_file join web_file on item_file.web_file=web_file.id and web_file.file_type=2 )
+		    left join ( item_file join web_file on item_file.web_file=web_file.id and web_file.file_type=2 )
 		    on ( item_file.item=sku_items.item ) 
 		    )
 	on ( sku_items.sku=sku.id ) 
