@@ -19,8 +19,8 @@ class CreditCard <  DBTables::CreditCards
     end
 
     def address
-	ret=address1
-	ret += "\n" + address2 if address2 && ! address2.empty?
+	ret="#{name} #{address1}\n"
+	ret += "#{address2}\n" if address2 && ! address2.empty?
 	ret += "\n#{city} #{state}, #{zip}"
 	return ret
     end
