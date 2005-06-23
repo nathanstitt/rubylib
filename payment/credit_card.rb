@@ -20,7 +20,7 @@ class CreditCard <  DBTables::CreditCards
 
     def address
 	ret="#{name} #{address1}\n"
-	ret += "#{address2}\n" if address2 && ! address2.empty?
+	ret += "#{address2}\n" if address2 && address2.size > 1 # for some reason this gets a solidary space quite a bit
 	ret += "\n#{city} #{state}, #{zip}"
 	return ret
     end
