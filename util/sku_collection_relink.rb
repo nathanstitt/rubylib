@@ -1,15 +1,10 @@
 #!/usr/bin/ruby
 
-
-
 require 'nas/db'
 require 'nas/inv/item'
 require 'nas/inv/sku'
 
-
-
-res=NAS::DB.instance.exec("SELECT id,sku_id from sku_collection where item_id = 2538")
-
+res=NAS::DB.instance.exec("SELECT id,sku_id from sku_collection where item_id = #{NAS::LocalConfig::DB::XED_SKU_ID} or item_id = #{NAS::LocalConfig::NON_EXISTENT_ITEM}")
 res.each do | row |
     begin
 	sku=NAS::INV::SKU.new( row[1].to_i )
