@@ -1,4 +1,5 @@
 require 'nas/db'
+require 'nas/log'
 require 'nas/util'
 require 'nas/inv/so_sku'
 require 'nas/dbtables/dbtables'
@@ -8,11 +9,11 @@ module NAS
 module INV
 
 class SalesOrder < DBTables::SalesOrder
- 
 
     attr_reader :printed_by, :picked_by, :shipped_by, :printed_on, :picked_on, :shipped_on
 
     def destroy
+	Log.add( 'SalesOrder.destroy', caller.join("\n") )
     	DB.instance.exec( 'delete from sales_order where id = ' + pk.to_s )
     end
 
@@ -36,11 +37,20 @@ class SalesOrder < DBTables::SalesOrder
 	end
     end
 
+    def SalesOrder.find( sono )
+	orders=SalesOrder.matching( Hash[ 'number'=>sono ] )
+	if orders.empty?
+	    return nil
+	else
+	    return orders.first
+	end
+    end
+
     def SalesOrder.get( sono, socn )
 	h=Hash[ 'number'=>sono.gsub(/\D/,''), 'custno'=>socn ]
 	orders=SalesOrder.matching( h )
 	if orders.empty?
-	    return SalesOrder.new( h )
+ 	    return SalesOrder.new( h )
 	else
 	    return orders.first
 	end

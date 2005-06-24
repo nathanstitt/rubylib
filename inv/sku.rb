@@ -2,7 +2,6 @@
 require 'nas/db'
 require 'nas/inv/attribute'
 
-
 module NAS
 
 module INV

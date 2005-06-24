@@ -23,6 +23,17 @@ create table error_log (
 CREATE INDEX error_log_indx1 on error_log(emailed);
 CREATE INDEX error_log_indx2 on error_log(occured);
 
+
+create table general_log (
+  id serial not null primary key,
+  type text not null,
+  occured timestamp not null default now(),
+  message text not null
+);
+CREATE INDEX general_log_indx2 on general_log(occured);
+
+
+
 create table table_update (
   id int not null primary key,
   date_entered timestamp not null default now(),
@@ -605,7 +616,7 @@ CREATE INDEX users_roles_index1 ON users_roles( role_id );
 CREATE INDEX users_roles_index2 ON users_roles( user_id );
 CREATE UNIQUE INDEX users_roles_index3 ON users_roles( role_id,user_id );
 
--- copy users_roles (role_id,user_id ) from stdin;
+-- copy users_rolesn (role_id,user_id ) from stdin;
 -- 1	1
 -- 2	1
 -- 3	1
