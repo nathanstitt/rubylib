@@ -18,11 +18,11 @@ class CreditCard <  DBTables::CreditCards
 	card_num
     end
 
-    def address
-	return self.address1 # QUICK FIX NAS
+    def authorization_address
+	return self.address1
     end
 
-    def full_address
+    def address
 	ret="#{name}\n#{address1}\n"
 	ret += "#{address2}\n" if address2 && address2.size > 1 # for some reason this gets a solidary space quite a bit
 	ret += "#{city} #{state}, #{zip}"
