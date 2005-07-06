@@ -691,6 +691,19 @@ create table my_list_collection (
 	ON UPDATE CASCADE
 );
 
+create table quick_list_collection (
+  user_id int not null
+	REFERENCES users(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE,
+  collection_id int not null
+  	REFERENCES sku_collection(id)
+	MATCH FULL
+	ON DELETE CASCADE
+	ON UPDATE CASCADE
+);
+
 create SEQUENCE corp_accounts_seq;
 create table corp_accounts (
   id int default nextval('corp_accounts_seq')  primary key,

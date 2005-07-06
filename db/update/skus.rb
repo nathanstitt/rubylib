@@ -51,7 +51,8 @@ module Update
 		price6 = arinvt.price6, 
 		level6 = arinvt.glevel6,
 		isbn   = arinvt.isbn,
-		on_hand= arinvt.onhand
+		on_hand= arinvt.onhand,
+	        category=arinvt.category
 	    where
 	        sku.code = arinvt.item
 	    EOS
@@ -71,7 +72,8 @@ module Update
 		price5,glevel5,
 		price6,glevel6,
 		isbn,
-		onhand
+		onhand,
+                category
 	    from 
 	        arinvt 
 	    where 

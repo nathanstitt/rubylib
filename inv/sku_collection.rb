@@ -264,7 +264,8 @@ module INV
 	     sku.code, sku.descrip, sku.um, sku.price1, sku.level1, sku.price2, sku.level2, sku.price3, sku.level3,
 	     sku.price4, sku.level4, sku.price5, sku.level5, sku.price6, sku.level6,
 	     item.title, item.short_descrip,
-	     web_file.location, web_file.height, web_file.width, web_file.descrip,item.drawer_id
+	     web_file.location, web_file.height, web_file.width, web_file.descrip,item.drawer_id,
+	     sku.category
            from
 	     #{self.table}
 	      left outer join sku_collection on #{self.table}.collection_id = sku_collection.id 
@@ -274,9 +275,6 @@ module INV
            where
               #{table}.collection_id = sku_collection.id and #{table}.#{field_name}=#{DB.quote( @ticket.to_s )} order by sku_collection.present_order asc
            EOS
-						 
-						 
-	    
 	    res = DB.instance.exec( sql )
 	    res.each do | row |
 		file=nil
@@ -285,7 +283,7 @@ module INV
 		end
 		sku=LightWeightSKU.new( row[6].to_i, row[7], row[8],row[9],row[ 10...21 ] )
 		item = LightWeightItem.new( row[1].to_i, row[22],row[23],file,row[28].to_i )
-		category = LightWeightCategory.new( row[5].to_i,nil,nil,nil )
+		category = LightWeightCategory.new( row[5].to_i,row[29],nil,nil )
 		h=Util.DB2Hash( res, row[0...10] )
 		h['id']=row[0].to_i
 
@@ -300,6 +298,10 @@ module INV
 	    else
 		return true
 	    end
+	end
+
+	def sort( &block )
+	    @refs.sort!{ | x,y | block.call( x,y ) }
 	end
 
 	def empty?
@@ -438,7 +440,21 @@ module INV
 	    super( usr )
 	    self.user=usr
 	end
-    end # class UserCart
+    end # class MyList
+
+
+
+    class QuickList < UserCart
+	TABLE = 'quick_list_collection'
+	def table
+	    TABLE
+	end
+
+	def initialize( usr )
+	    super( usr )
+	    self.user=usr
+	end
+    end # class QuickList
 
 
     class CorpList < SKU_Collection
@@ -508,7 +524,8 @@ module INV
 	     sku.price4, sku.level4, sku.price5, sku.level5, sku.price6, sku.level6,
 	     item.title, item.short_descrip,
 	     web_file.location, web_file.height, web_file.width, web_file.descrip,
-	     #{TABLE}.only_state,#{TABLE}.max_qty,#{TABLE}.interval,item.drawer_id
+	     #{TABLE}.only_state,#{TABLE}.max_qty,#{TABLE}.interval,item.drawer_id,
+	     sku.category
              from
 	      #{TABLE}
 	      left outer join sku_collection on ( #{TABLE}.collection_id = sku_collection.id )
@@ -518,6 +535,7 @@ module INV
              where
               corp_list_collection.corp_id = #{DB.quote( @ticket.to_s )} order by sku_collection.present_order asc
              EOS
+
 	    res = DB.instance.exec( sql )
 	    res.each do | row |
 		file=nil
@@ -526,7 +544,7 @@ module INV
 		end
 		sku=LightWeightSKU.new( row[6].to_i, row[7], row[8],row[9],row[ 10...21 ] )
 		item = LightWeightItem.new( row[1].to_i, row[22],row[23],file,row[31].to_i )
-		category = LightWeightCategory.new( row[5].to_i,nil,nil,nil )
+		category = LightWeightCategory.new( row[5].to_i,row[32],nil,nil )
 		h=Util.DB2Hash( res, row[0...10] )
 		h['id']=row[0].to_i
 

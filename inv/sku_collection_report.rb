@@ -9,24 +9,35 @@ module INV
 class SkuCollectionPDFReport < NAS::PDF
 
     ITEM_W,DESC_W,UM_W,P1_W,LIM_W = *Array[ 35,100,15,20,30 ]
+    attr_reader :user, :category
 
-    def initialize( user, list )
+    def initialize( user, list, show_cats=false )
 	super( 'P' )
 	@user=user
 	@list=list
 	@time=Time.new
-	self.AddPage
+
 	self.SetAutoPageBreak( 0 )
 	self.AliasNbPages
 	self.SetFillColor( 204, 204, 204 )
 	@shaded=0
+	oldcat=@category=nil
 	SetFont( 'Times','', 10 )
 	@list.each do | ref |
-	    layout_sku( ref )
-	    if self.GetY > 200
+	    if show_cats 
+		@category=ref.category.name
+		if  @category != oldcat
+		    @shaded=0
+		    self.AddPage
+		    AddBookMark( @category, 0 )
+		    oldcat=@category
+		end
+	    end
+	    if self.GetY.nil? || self.GetY > 200
 		@shaded=0
 		self.AddPage
 	    end
+	    layout_sku( ref )
 	end
     end
 
@@ -81,9 +92,9 @@ class SkuCollectionPDFReport < NAS::PDF
     end
 
     def Header
-	SetFont('Times','B',12)
+	SetFont('Times','BI',12)
 	SetXY( 10, 10 )
-	Cell( 0,5,"Alliance Medical Items listing for: #{@user.name}", 0, 1,'C' )
+	Cell( self.table_width ,5,self.page_heading, 0, 1,'R' )
 	self.SetFillColor( 131, 135, 160 )
 	self.SetTextColor( 255, 255, 255 )
 	Cell( ITEM_W,6, 'Item'        , 1, 0, 'L', 1 )
@@ -130,19 +141,20 @@ class SkuCollectionXlsReport
 	ws.format_column( 2, 65, default )
 	ws.format_column( 3, 10, centered )
 	ws.format_column( 4, 15, right )
-	ws.write(0,0,['View','Item','Description','U/M','Price']  )
+	ws.format_column( 5, 65, default )
+	ws.write(0,0,['View','Item','Description','U/M','Price','Category']  )
 	if @list.is_a? CorpList
-	    ws.format_column( 5, 30, default )
-	    ws.write(0,5, 'Limits' ) 
+	    ws.format_column( 6, 30, default )
+	    ws.write(0,6, 'Limits' ) 
 	end
 	ws.format_row( 0, 18, heading )
 	y=1
 	@list.each do | ref |
 	    sku=ref.sku
 	    ws.write_url(y, 0, NAS::LocalConfig::SITE_ADDRESS + 'catalog/item/' + ref.category_id.to_s + '/' +  ref.item_id.to_s ,'X',url )
-	    ws.write( y,1,[ sku.code,sku.descrip, sku.um, sku.price(user).to_f ] )
+	    ws.write( y,1,[ sku.code,sku.descrip, sku.um, sku.price(user).to_f,ref.category.name ] )
 	    if @list.is_a? CorpList
-		ws.write( y,5, ref.extra.to_s )
+		ws.write( y,6, ref.extra.to_s )
 	    end
 	    y+=1
 	end
@@ -165,6 +177,18 @@ class SkuCollectionXlsReport
 
 end
 
+class SkuCollectionGenericPDFReport < SkuCollectionPDFReport
+    def page_heading
+	self.category
+    end
+end
+
+class SkuCollectionPersonalizedPDFReport < SkuCollectionPDFReport
+    def page_heading
+	"Alliance Medical Items listing for: #{self.user.name}"
+    end
+end
+
 
 class SkuCollectionReport
 
@@ -174,7 +198,7 @@ class SkuCollectionReport
     end
 
     def asPDF
-	@pdf=SkuCollectionPDFReport.new( @user,@list ) if ! @pdf
+	@pdf=SkuCollectionPersonalizedPDFReport.new( @user,@list ) if ! @pdf
 	return @pdf
     end
 
@@ -184,6 +208,35 @@ class SkuCollectionReport
     end
 
 end
+
+
+class CategorizedSkuCollectionReport < SkuCollectionReport
+
+    def initialize( user,list )
+	@user=user
+	@list=list
+	@list.sort{ |x,y|
+		  if ( x.category && y.category )
+		      x.category.name <=> y.category.name
+		  else
+		      x.category_id <=> y.category_id
+		  end
+	      }
+	$stderr.puts @list
+
+    end
+
+    def asPDF
+	@pdf=SkuCollectionGenericPDFReport.new( @user,@list,true ) if ! @pdf
+	return @pdf
+    end
+
+    def asXLS
+	@xls=SkuCollectionXlsReport.new(@user,@list ) if ! @xls
+	return @xls
+    end
+end
+
 
 
 end # module INV
