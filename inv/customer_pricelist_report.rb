@@ -280,7 +280,7 @@ if __FILE__ == $0
 	$stderr.puts "usage: #{$0} customer_code"
 	exit 1;
     end
-    cust=NAS::Customer.find( ARGV[1] )
+    cust=NAS::Customer.find( ARGV[0] )
     pdf=CompleteCustomerPriceList.new( cust )
     bad=pdf.bad_category_items
     if ! bad.empty?
