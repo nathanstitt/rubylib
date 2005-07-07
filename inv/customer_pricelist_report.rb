@@ -281,7 +281,7 @@ if __FILE__ == $0
 	exit 1;
     end
     cust=NAS::Customer.find( ARGV[0] )
-    pdf=CompleteCustomerPriceList.new( cust )
+    pdf=NAS::INV::CompleteCustomerPriceList.new( cust )
     bad=pdf.bad_category_items
     if ! bad.empty?
 	$stderr.puts "The following items are in a category with less than 10 items in it.\nTherefore, the category almost certainly is incorrect."
