@@ -156,7 +156,6 @@ class CustomerPricelistXLS
     def price(sku)
 	sku.price(@user)
     end
-
     def output
 	@output.string
     end
@@ -189,7 +188,7 @@ class CustomerPriceList < CustomerPricelistPDF
     end
 
     def asPDF
-	self
+self
     end
 
     def asXLS
@@ -277,10 +276,23 @@ end # module NAS
 
 
 if __FILE__ == $0
- 
-
-    cust=NAS::Customer.find( 'ACADIA' )
-    rpt=NAS::INV::VAPCustomerPriceList.new
-    rpt.asPDF.display
-
+    if ARGV.size < 1
+	$stderr.puts "usage: #{$0} customer_code"
+	exit 1;
+    end
+    cust=NAS::Customer.find( ARGV[1] )
+    pdf=CompleteCustomerPriceList.new( cust )
+    bad=pdf.bad_category_items
+    if ! bad.empty?
+	$stderr.puts "The following items are in a category with less than 10 items in it.\nTherefore, the category almost certainly is incorrect."
+	bad.each{ | b | 
+	    $stderr.puts sprintf("%-20s%s",b.first,b.last)
+	}
+    end
+    if File.exists? pdf.filename
+	$stderr.puts "#{pdf.filename} exists, and I'm cowardly refusing to overwrite it.\nPlease move it away."
+    else
+	pdf.save
+    end
 end
+
