@@ -276,7 +276,8 @@ end # module NAS
 
 
 if __FILE__ == $0
-    if ARGV.size < 1
+    ARGV.each{ | e | puts e }
+    if ARGV.size < 2
 	$stderr.puts "usage: #{$0} customer_code"
 	exit 1;
     end
