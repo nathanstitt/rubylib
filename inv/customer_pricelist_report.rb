@@ -180,7 +180,7 @@ class CustomerPriceList < CustomerPricelistPDF
 
     def bad_category_items
 	ret=Array.new
-	res=DB.instance.exec( "select item,category from arinvt where category in ( select category from arinvt where upper(isbn) not like '%X%' and upper(item) not like '%SS%' group by category having count(*) < 10 ) and upper(isbn) not like '%X%' and upper(item) not like '%SS%' limit 100 order by b.category, a.descrip" )
+	res=DB.instance.exec( "select item,category from arinvt where category in ( select category from arinvt where upper(isbn) not like '%X%' and upper(item) not like '%SS%' group by category having count(*) < 10 ) and upper(isbn) not like '%X%' and upper(item) not like '%SS%' limit 100 order by category, descrip" )
 	res.result.each do | tupl |
 	    ret.push( tupl )
 	end
