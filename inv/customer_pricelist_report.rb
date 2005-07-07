@@ -74,7 +74,7 @@ class CustomerPricelistPDF < NAS::PDF
     end
 
     def filename
-	@time.strftime( "./%b-%Y.pdf" )
+	@user.code + '-' + @time.strftime( "./%b-%Y.pdf" )
     end
 
     def layout_sku( sku )
