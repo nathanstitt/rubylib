@@ -199,9 +199,25 @@ self
 end # class CustomerPriceList
 
 
-class CompleteCustomerPriceList < CustomerPriceList
+class UnClothedCustomerPriceList < CustomerPriceList
     def initialize(user)
 	res=NAS::DB.instance.exec("SELECT (SELECT c.id from item c, sku_items d where c.id = d.item and d.sku = a.id limit 1),b.category,a.* from sku a, arinvt b where upper(a.isbn) not like '%X%' and upper(a.isbn) not like '%AD%'and upper(a.isbn) not like '%MD%' and upper(a.code) not like '%SS' and a.code=b.item and b.category != 'CLOTHING & PROTECTIVE EQUIPMENT' order by b.category, a.descrip")
+	skus=Array.new
+	res.result.each do | tupl |
+	    h=Util.DB2Hash( res, tupl )
+	    sku=NAS::INV::SKU.new( h )
+	    sku.item_id = tupl[0].to_i if ! tupl[0].nil?
+	    sku.category = tupl[1]
+	    skus.push sku 
+	end
+	super( user, skus )
+    end
+end
+
+
+class CompleteCustomerPriceList < CustomerPriceList
+    def initialize(user)
+	res=NAS::DB.instance.exec("SELECT (SELECT c.id from item c, sku_items d where c.id = d.item and d.sku = a.id limit 1),b.category,a.* from sku a, arinvt b where upper(a.isbn) not like '%X%' and upper(a.isbn) not like '%AD%'and upper(a.isbn) not like '%MD%' and upper(a.code) not like '%SS' and a.code=b.item order by b.category, a.descrip")
 	skus=Array.new
 	res.result.each do | tupl |
 	    h=Util.DB2Hash( res, tupl )
@@ -274,25 +290,4 @@ end # module INV
 end # module NAS
 
 
-
-if __FILE__ == $0
-    if ARGV.size < 1
-	$stderr.puts "usage: #{$0} customer_code"
-	exit 1;
-    end
-    cust=NAS::Customer.find( ARGV[0] )
-    pdf=NAS::INV::CompleteCustomerPriceList.new( cust )
-    bad=pdf.bad_category_items
-    if ! bad.empty?
-	$stderr.puts "The following items are in a category with less than 10 items in it.\nTherefore, the category almost certainly is incorrect."
-	bad.each{ | b | 
-	    $stderr.puts sprintf("%-20s%s",b.first,b.last)
-	}
-    end
-    if File.exists? pdf.filename
-	$stderr.puts "#{pdf.filename} exists, and I'm cowardly refusing to overwrite it.\nPlease move it away."
-    else
-	pdf.save
-    end
-end
 
