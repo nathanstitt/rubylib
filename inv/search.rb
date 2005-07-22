@@ -71,6 +71,7 @@ class Search
 	command = SEARCH + ' \'words=' + words
 	command += '&page=' + $r['page'].first if $r.has_key? 'page'
 	command += '\''
+	$stderr.puts command
 	res = `#{command}`
 	raise NAS::Error::Std.new( 'Sorry, but the search feature is temporarily unavailable, please try again later.', res ) if res =~ ERR_REGEX
 	if res !~ NO_FIND_REGEX
@@ -79,7 +80,10 @@ class Search
 	    @first = lines[3].to_i
 	    @last = lines[4].to_i
 	    @current_page = lines[5].to_i
-	    @total_pages = lines[6].to_i
+	    (@total_pages,rem) = @total_size.divmod( 10 )
+	    if 0 != rem
+		@total_pages += 1
+	    end
 	    current_line = 7
 	    for i in 0..( ( lines.size-7 ) / 3 ) - 1
 		sr = Result.new
