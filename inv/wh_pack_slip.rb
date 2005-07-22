@@ -211,7 +211,7 @@ end
 
 
 class WHPackagePackSlip < WHPackSlip
-    SKUWIDTHS=[ 35,50,110 ]
+    SKUWIDTHS=[ 15,3,15,50,110 ]
 
     def add_type
 	super( 'PACKAGE ONLY packing slip','( lists ONLY items in the attached mixed-contents package )' )
@@ -221,9 +221,11 @@ class WHPackagePackSlip < WHPackSlip
        super
        return if @suppress_headings
        self.SetLargeFont
-       Cell( SKUWIDTHS[0], 5, 'Number in Package', 'B', 0, 'C' )
-       Cell( SKUWIDTHS[1], 5, 'Item', 'B', 0,'C' )
-       Cell( SKUWIDTHS[2], 5, 'Description', 'B', 1 )
+       Cell( SKUWIDTHS[0], 5, 'Req Qty', 'B', 0, 'C' )
+       Cell( SKUWIDTHS[1], 5, '',    'B', 0)
+       Cell( SKUWIDTHS[2], 5, 'Pkg Qty', 'B', 0, 'C' )
+       Cell( SKUWIDTHS[3], 5, 'Item', 'B', 0,'C' )
+       Cell( SKUWIDTHS[4], 5, 'Description', 'B', 1 )
        self.SetStdFont
    end
 
@@ -231,9 +233,11 @@ class WHPackagePackSlip < WHPackSlip
    def add_sku( sku )
        return if sku.qty_shipped == 0
        self.SetFixedFont
-       Cell( SKUWIDTHS[0], 5, sku.qty_shipped.to_s, 0, 0, 'C' )
-       Cell( SKUWIDTHS[1], 5, sku.code, 0, 0, 'C' )
-       Cell( SKUWIDTHS[2], 5, sku.descrip, 0, 1, 'L' )
+       Cell( SKUWIDTHS[0], 5, sku.req.to_s, 0, 0, 'C' )
+       Cell( SKUWIDTHS[1], 5, '',    '', 0 )
+       Cell( SKUWIDTHS[2], 5, sku.qty_shipped.to_s, 0, 0, 'C' )
+       Cell( SKUWIDTHS[3], 5, sku.code, 0, 0, 'C' )
+       Cell( SKUWIDTHS[4], 5, sku.descrip, 0, 1, 'L' )
    end
 
 end
@@ -256,9 +260,9 @@ class WHHandPrintPackSlip < WHPackSlip
        return if @suppress_headings
        self.SetLargeFont
        Cell( SKUWIDTHS[0], 5, 'Req', 'B', 0,'C' )
-       Cell( SKUWIDTHS[1], 5, '',    'B', 0)
+       Cell( SKUWIDTHS[1], 5, '',    '', 0)
        Cell( SKUWIDTHS[2], 5, 'Ship', 'B', 0,'C' )
-       Cell( SKUWIDTHS[3], 5, '',    'B', 0)
+       Cell( SKUWIDTHS[3], 5, '',    '', 0)
        Cell( SKUWIDTHS[4], 5, 'Back', 'B', 0,'C' )
        Cell( SKUWIDTHS[5], 5, 'Item', 'B', 0,'C' )
        Cell( SKUWIDTHS[6], 5, 'Description', 'B', 1 )
@@ -271,9 +275,9 @@ class WHHandPrintPackSlip < WHPackSlip
        self.SetFixedFont
        Cell( SKUWIDTHS[0], 5, sku.req.to_s, 0, 0, 'C' )
        Cell( SKUWIDTHS[1], 8, '', 0, 0, 'C' )
-       Cell( SKUWIDTHS[2], 5, '', 'B', 0, 'C' )
+       Cell( SKUWIDTHS[2], 5, '', '', 0, 'C' )
        Cell( SKUWIDTHS[3], 8, '', 0, 0, 'C' )
-       Cell( SKUWIDTHS[4], 5, '', 'B', 0, 'C' )
+       Cell( SKUWIDTHS[4], 5, '', '', 0, 'C' )
        Cell( SKUWIDTHS[5], 8, sku.code, 0, 0, 'C' )
        Cell( SKUWIDTHS[6], 8, sku.descrip, 0, 1, 'L' )
    end
