@@ -71,7 +71,6 @@ class Search
 	command = SEARCH + ' \'words=' + words
 	command += '&page=' + $r['page'].first if $r.has_key? 'page'
 	command += '\''
-	$stderr.puts command
 	res = `#{command}`
 	raise NAS::Error::Std.new( 'Sorry, but the search feature is temporarily unavailable, please try again later.', res ) if res =~ ERR_REGEX
 	if res !~ NO_FIND_REGEX
