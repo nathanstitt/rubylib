@@ -158,12 +158,12 @@ class User <  Customer
     end
 
     def quick_list
-	@quicklist if @quicklist
+	return @quicklist if @quicklist
 	@quicklist=NAS::INV::QuickList.new( self )
     end
 
     def items_list
-	@mylist if @mylist
+	return @mylist if @mylist
 	@mylist=NAS::INV::MyList.new( self )
     end
 

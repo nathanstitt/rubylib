@@ -17,7 +17,6 @@ module INV
 	    super( var )
 	end
 
-
 	def SkuRef.load( var, sku, item, category )
 	    sr=SkuRef.new( var )
 	    sr.set_objs( sku,item,category)
@@ -114,7 +113,7 @@ module INV
 
 	def save_order
 	    cnt = 5
-	    @refs.reverse.each{ | s |
+	    @refs.each{ | s |
 		s.present_order = cnt
 		cnt+=5
 	    }
@@ -335,7 +334,7 @@ module INV
 	def default_present_order
 	    ret=1000
 	    @refs.each{ | ref |
-		ret = ref.present_order-1 if ref.present_order < ret
+		ret = ref.present_order-1 if ref.present_order <= ret
 	    }
 	    ret
 	end

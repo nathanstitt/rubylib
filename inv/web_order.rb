@@ -123,7 +123,7 @@ class WebOrder <  DBTables::WebOrder
     def WebOrder.pending_with_dupkilla( killa )
 	return  WebOrder.find_one_matching( 'dupskilla'=> killa,'category_id'=>WebOrderCategory::NEW_ORDER_CATEGORY_ID )
     end
-
+    
     def WebOrder.place( user, ip, payment, cred_card, shiptype, cart, dupskilla, name, email, phone, bill_address, comments, ship_address=nil )
 	data=Hash[
 	    'user_id'=>user.db_pk,
@@ -184,11 +184,11 @@ class WebOrder <  DBTables::WebOrder
     end
 
     def WebOrder.number_in_category( category )
-	NAS::DB.instance.singleval("select count(*) from web_order where category_id = #{category.db_pk}")
+	NAS::DB.instance.singleval("select count(*) from web_order where category_id = #{category.db_pk} and received_on < now()-'2 minutes'::interval")
     end
 
     def WebOrder.category_index( category, index )
-	NAS::INV::WebOrder.matching_sql("category_id = #{category.db_pk} order by id asc limit 1 offset #{DB.quote(index)}").first
+	NAS::INV::WebOrder.matching_sql("category_id = #{category.db_pk}  and received_on < now()-'2 minutes'::interval order by id asc limit 1 offset #{DB.quote(index)}").first
     end
 
     def user

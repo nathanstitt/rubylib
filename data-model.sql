@@ -798,7 +798,7 @@ create table web_order_msgs (
 create sequence web_order_seq;
 create table web_order (
   id int default nextval('web_order_seq')  primary key,
-  dupskilla int not null,
+  dupskilla int null,
   category_id int null
 	REFERENCES web_order_category(id)
 	MATCH FULL
@@ -838,7 +838,8 @@ create table web_order (
 );
 
 create index web_order_indx1 on web_order( category_id );
-create unique index web_order_indx2 on web_order( dupskilla,category_id );
+CREATE INDEX web_order_indx2 on web_order( category_id, received_on );
+create unique index web_order_indx3 on web_order( dupskilla,category_id );
 
 create table web_order_charges(
   web_order_id int not null
