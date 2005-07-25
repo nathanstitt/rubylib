@@ -57,7 +57,7 @@ Content-Disposition: attachment;
 
 EOS
 
-encode64( report.pdf ).each_line{ | line |
+Base64.encode64( report.pdf ).each_line{ | line |
     msg+=line.chomp
     msg+="\r\n"
 }
@@ -72,5 +72,4 @@ end
 res = s.post( msg )
 
 puts res if res[0..2] != '240'
-
 

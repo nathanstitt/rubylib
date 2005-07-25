@@ -143,8 +143,12 @@ class SalesOrder < DBTables::SalesOrder
 	@other_copies
     end
 
+    def set_picked
+	self.printed=0
+    end
+
     def SalesOrder.unpicked
-	res=DB.instance.exec( "select #{fields} from sales_order where picked is null" )
+	res=DB.instance.exec( "select #{fields} from sales_order where picked is null and printed is not null and canceled is null" )
 	res.each do | tuple |
 	    yield SalesOrder.new( NAS::Util.DB2Hash( res, tuple ) ) 
 	end

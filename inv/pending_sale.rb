@@ -19,7 +19,7 @@ class PendingSale
     def subtotal
 	tot = Money.new
 	for s in @skus
-	    tot += s.total
+	    tot += s.discounted_total
 	end
 	tot
     end

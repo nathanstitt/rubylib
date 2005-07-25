@@ -9,8 +9,7 @@ module INV
 class SaleSKU
     DB_TABLE = 'sale_skus'
 
-    attr_accessor :code, :descrip, :um,  :qty, :db_pk, :discount
-    attr_writer   :price
+    attr_accessor :code, :descrip, :um,  :qty, :db_pk, :discount, :price
 
     def SaleSKU.fields
 	'id, sale_id, code, descrip, um, price, qty, discount, returned, tax'
@@ -27,16 +26,25 @@ class SaleSKU
 	    @sale_id  = val.sale_id if val.respond_to? :sale_id
 	    @descrip  = val.descrip
 	    @um       = val.um
-	    @price    = val.undiscounted_price
+	    @price    = val.price
 	    @qty      = val.qty
 	    @returned = val.returned?
-	    @discount = val.discount
+	    if val.is_a? SKU
+		@discount=0
+	    else
+		@discount=val.discount
+	    end
 	elsif val
 	    res = DB.instance.exec( 'select ' + SaleSKU.fields + ' from sale_skus where id = ' + val.to_s )
 	    if res.status == PGresult::TUPLES_OK && res.num_tuples == 1
 		array_set( res.result.first )
 	    end
 	end
+    end
+
+
+    def discounted?
+	@discount!=0
     end
 
     def tax
@@ -48,7 +56,7 @@ class SaleSKU
     end
 
     def each
-	[ :code, :descrip, :um, :undiscounted_price, :discount, :price, :qty, :total ].each{ | m |
+	[ :code, :descrip, :um, :discount, :price, :qty, :total ].each{ | m |
 	    yield self.method( m ).call
 	}
     end
@@ -116,29 +124,17 @@ class SaleSKU
 	@sale
     end
 
-    def price
-	@price.discount( @discount )
-    end
-
     def total
-	price * qty
+	@price * qty
     end
 
-    def total_with_tax
-	total + tax
+    def discounted_total
+	( @price * qty ).discount( @discount )
     end
 
-
-    def undiscounted_price
-	@price
-    end
 
     def formated_discount
 	discount.to_s + '%'
-    end
-
-    def undiscounted_total
-	undiscounted_price * qty
     end
 
 

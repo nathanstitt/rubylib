@@ -23,12 +23,12 @@
 (defun my-save-and-compile ()
   (interactive "")
   (save-buffer 0)
-  (compile "/usr/local/lib/site_ruby/nas/t/test_sales_report.rb"))
+  (compile "make  -C ~/code/build -k"))
 
 (defun my-save-and-compile ()
   (interactive "")
   (save-buffer 0)
-  (compile "/usr/local/lib/site_ruby/nas/t/test_reorder_report.rb"))
+  (compile "/usr/local/lib/site_ruby/nas/t/test_wh_ship.rb"))
 
 ;(defun my-full-save-and-compile ()
 ;  (interactive "")

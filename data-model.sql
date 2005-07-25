@@ -226,7 +226,8 @@ CREATE TABLE sku (
    last_order date not null,
    order_point int not null,
    on_hand int not null,
-   isbn text null
+   isbn text null,
+   category text null,
 );
 CREATE UNIQUE INDEX sku_index1 ON sku(code);
 

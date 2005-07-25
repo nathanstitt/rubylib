@@ -113,6 +113,7 @@ class ParseSO
 	socn = line[ 81..line.size ].strip
 	so = NAS::INV::SalesOrder.get( sono,socn )
 	so.picked=nil
+	so.canceled=false
 	so.partial = ( ( @lines[pos+8] =~ /PARTIAL/ ) != nil )
 	get_addresses( so, pos+11 )
 	get_so_details( so, pos+21 )
