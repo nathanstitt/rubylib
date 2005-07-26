@@ -186,34 +186,32 @@ module INV
 	    return ret
         end
 
-        def tax
+	def tax_rate
 	    if @user && user.logged_in?
-		subtotal * @user.tax_rate
+		return @user.tax_rate
 	    elsif @zip
 		rate = NAS::SalesTax.get_rate( @zip )
 		if rate
-		    subtotal * rate
+		    return rate
 		else
-		    Money.new
+		    return Money.new
 		end
-	    else
-		Money.new
 	    end
+	    return Money.new
+	end
+
+        def tax
+	    return subtotal * tax_rate
         end
 
 	def charges
 	    h=Hash.new
-
 	    if @user && ( @user.reseller? || @user.open_billing? )
 		h['Fuel Surcharge']=NAS::LocalConfig::FUEL_SURCHARGE if NAS::LocalConfig::FUEL_SURCHARGE > 0
 	    end
-
 	    h['Shipping']=self.shipping if self.shipping > 0
-
-	    h['Tax']=self.tax if self.tax > 0
-
+	    h["#{sprintf('%.3f',tax_rate*100)}% Tax"]=self.tax if self.tax > 0
 	    h['Handling']=self.handling if self.handling > 0
-
 	    return h
 	end
 
