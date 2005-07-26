@@ -194,10 +194,10 @@ module INV
 		if rate
 		    return rate
 		else
-		    return Money.new
+		    return 0
 		end
 	    end
-	    return Money.new
+	    return 0
 	end
 
         def tax
