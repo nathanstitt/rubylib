@@ -12,8 +12,8 @@ class CreditCard <  DBTables::CreditCards
 
     def initialize(var)
 	super(var)
-	if self.year.size == 2
-	    self.year= "20#{self.year}"
+	if self.year.size > 2
+	    self.year=self.year[ self.year.size-2, 2 ]
 	end
     end
 
