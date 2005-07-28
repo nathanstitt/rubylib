@@ -96,7 +96,7 @@ XBase_each_row( VALUE self ) {
       if (rb_block_given_p() == Qfalse ) {
 	      rb_raise(rb_eTypeError, "each_row requires a block");
       }
-
+      VALUE num;
       dbf_t dbf = get_dbf( self );
       int rowlen =  dbf->FieldCount();
       xbShort rc = dbf.d->GetFirstRecord();
@@ -110,11 +110,20 @@ XBase_each_row( VALUE self ) {
 			      rb_ary_push( row, rb_str_new2( fld ) );
 			      break;
 		      case 'N':
-			      if ( dbf->GetFieldDecimal ( i ) ){
-				      rb_ary_push( row,  rb_float_new(  round ( dbf->GetFloatField( i ) * 100 ) / 100 ) );
-			      } else {
-				      rb_ary_push( row,   INT2NUM( dbf->GetLongField( i ) ) );
+			      switch ( dbf->GetFieldDecimal ( i ) ) {
+			      case 1:
+				      num=rb_float_new( round ( dbf->GetFloatField( i ) * 10 ) / 10 );
+				      break;
+			      case 2:
+				      num=rb_float_new( round ( dbf->GetFloatField( i ) * 100 ) / 100 );
+				      break;
+			      case 3:
+				      num=rb_float_new( round ( dbf->GetFloatField( i ) * 1000 ) / 1000 );
+				      break;
+			      default:
+				      num=INT2NUM( dbf->GetLongField( i ) );
 			      }
+			      rb_ary_push( row, num );
 			      break;
 		      case 'L':
 			      if ( fld[0] == 'T' ){
