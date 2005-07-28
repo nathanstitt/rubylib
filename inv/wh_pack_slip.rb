@@ -275,9 +275,9 @@ class WHHandPrintPackSlip < WHPackSlip
        self.SetFixedFont
        Cell( SKUWIDTHS[0], 5, sku.req.to_s, 0, 0, 'C' )
        Cell( SKUWIDTHS[1], 8, '', 0, 0, 'C' )
-       Cell( SKUWIDTHS[2], 5, '', '', 0, 'C' )
+       Cell( SKUWIDTHS[2], 5, '', 'B', 0, 'C' )
        Cell( SKUWIDTHS[3], 8, '', 0, 0, 'C' )
-       Cell( SKUWIDTHS[4], 5, '', '', 0, 'C' )
+       Cell( SKUWIDTHS[4], 5, '', 'B', 0, 'C' )
        Cell( SKUWIDTHS[5], 8, sku.code, 0, 0, 'C' )
        Cell( SKUWIDTHS[6], 8, sku.descrip, 0, 1, 'L' )
    end
