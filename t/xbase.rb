@@ -7,14 +7,17 @@ class Money_test < Test::Unit::TestCase
 
 
     def setup 
-	@d = XBase.new( '/home/nas/sbt/ARINVT01.DBF' )
+	@d = XBase.new( '/home/nas/code/ruby/lib/xbase/test.dbf')
     end
     
      def test_size
  	i = 0
  	@d.each_row do | row |
  	    i+=1 
-	     row.each{ |fld | puts fld if fld.is_a? Time }
+	     #puts row[ 22 ] 
+	     row.each{ | fld | 
+		 puts "#{fld.class} : #{fld}"
+	     }
 	     break if i > 100
  	end
 # 	assert_equal( @d.size, i )
@@ -23,17 +26,17 @@ class Money_test < Test::Unit::TestCase
     def test_rows
 	i=0
  	@d.each_field{ | type,field |
-# 	    puts type + ': ' + field
+ 	    puts i.to_s + " : " + type + ': ' + field
  	    i+=1
  	}
     end
 
     def test_seek
-	@d.record=23
+#	@d.record=23
     end
 
     def test_update
-	@d.record=3
+#	@d.record=3
 #	@d[9]='MONF'
     end
 
