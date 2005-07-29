@@ -94,8 +94,8 @@ class WHPickList < WHShipmentForm
 
    def add_comments
        self.SetLargeFont
-       for line in @so.comments.split("\n")
-	   Cell( 0, 5, line, 0, 2 )
+       @so.comments.split("\n").each do | line |
+	   Cell( 0, 5, escape(line), 0, 2 )
        end
    end
 
